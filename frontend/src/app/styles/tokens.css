@@ -27,11 +27,17 @@
 
   /* ACENTOS POR ESTÁGIO */
   --slt-stage-nebula: #8fa8ff;
+  --slt-stage-nebula-halo: rgba(130, 150, 255, 0.4);
   --slt-stage-protostar: #a98bff;
+  --slt-stage-protostar-halo: rgba(170, 130, 255, 0.45);
   --slt-stage-main-sequence: #ffe08a;
+  --slt-stage-main-sequence-halo: rgba(255, 205, 120, 0.5);
   --slt-stage-red-giant: #ff9a7a;
+  --slt-stage-red-giant-halo: rgba(255, 130, 100, 0.5);
   --slt-stage-supernova: #ff7ad9;
+  --slt-stage-supernova-halo: rgba(255, 140, 230, 0.6);
   --slt-stage-cooling-nebula: #7fd8ff;
+  --slt-stage-cooling-nebula-halo: rgba(110, 200, 255, 0.45);
 
   /* BORDAS E RAIOS */
   --slt-border: rgba(150, 180, 255, 0.18);
