@@ -1,8 +1,8 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.annotation.GerenciarAnotacoesService;
-import dev.amigoes.starlighttimer.core.annotation.domain.Anotacao;
-import dev.amigoes.starlighttimer.core.identity.usecase.ConsultarIdentidadeService;
+import dev.amigoes.starlighttimer.service.annotation.GerenciarAnotacoesService;
+import dev.amigoes.starlighttimer.model.domain.annotation.Anotacao;
+import dev.amigoes.starlighttimer.service.identity.ConsultarIdentidadeService;
 import dev.amigoes.starlighttimer.records.annotation.AnotacaoResponse;
 import dev.amigoes.starlighttimer.records.annotation.CriarAnotacaoCommand;
 import dev.amigoes.starlighttimer.records.annotation.CriarAnotacaoRequest;

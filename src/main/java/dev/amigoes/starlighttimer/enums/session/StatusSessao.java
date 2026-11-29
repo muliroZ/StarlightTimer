@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer.enums.session;
 
-import dev.amigoes.starlighttimer.core.session.domain.TransicaoInvalidaException;
+import dev.amigoes.starlighttimer.exceptions.TransicaoInvalidaException;
 
 import java.util.Map;
 import java.util.Set;

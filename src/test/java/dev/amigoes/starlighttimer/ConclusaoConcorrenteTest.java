@@ -1,9 +1,9 @@
 package dev.amigoes.starlighttimer;
 
 import dev.amigoes.starlighttimer.config.UsuarioLocalConfig;
-import dev.amigoes.starlighttimer.core.session.domain.TransicaoInvalidaException;
-import dev.amigoes.starlighttimer.core.session.usecase.EncerrarSessoesVencidasService;
-import dev.amigoes.starlighttimer.core.session.usecase.GerenciarSessaoService;
+import dev.amigoes.starlighttimer.exceptions.TransicaoInvalidaException;
+import dev.amigoes.starlighttimer.service.session.EncerrarSessoesVencidasService;
+import dev.amigoes.starlighttimer.service.session.GerenciarSessaoService;
 import dev.amigoes.starlighttimer.enums.session.AcaoSessao;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,7 +1,7 @@
 package dev.amigoes.starlighttimer;
 
 import dev.amigoes.starlighttimer.config.RelogioAjustavel;
-import dev.amigoes.starlighttimer.core.session.usecase.EncerrarSessoesVencidasService;
+import dev.amigoes.starlighttimer.service.session.EncerrarSessoesVencidasService;
 import dev.amigoes.starlighttimer.enums.session.StatusSessao;
 import dev.amigoes.starlighttimer.enums.session.TipoSessao;
 import dev.amigoes.starlighttimer.enums.social.AcaoPedidoAmizade;
@@ -37,6 +37,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -109,6 +110,27 @@ class FluxoApiTest extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject("""
                 SELECT quantidade FROM ganho_xp WHERE usuario_id = ? AND origem_insignia IS NOT NULL
                 """, Integer.class, conta.id())).isEqualTo(50);
+    }
+
+    @Test
+    void historicoReconstroiPausaComFiltrosDeDataOpcionais() throws Exception {
+        Conta conta = cadastrarELogar();
+        UUID sessao = iniciarFoco(conta.token(), DURACAO_FOCO);
+        pausar(conta.token(), sessao);
+        LocalDate dia = jdbc.queryForObject("SELECT dia_local FROM sessao WHERE id = ?", LocalDate.class, sessao);
+
+        mvc.perform(autorizar(get(SESSOES), conta.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens[0].id").value(sessao.toString()))
+                .andExpect(jsonPath("$.itens[0].pausaIniciadaEm").exists());
+
+        mvc.perform(autorizar(get(SESSOES).param("dataFim", dia.toString()), conta.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens[0].id").value(sessao.toString()));
+
+        mvc.perform(autorizar(get(SESSOES).param("dataInicio", dia.plusDays(1).toString()), conta.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens").isEmpty());
     }
 
     @Test

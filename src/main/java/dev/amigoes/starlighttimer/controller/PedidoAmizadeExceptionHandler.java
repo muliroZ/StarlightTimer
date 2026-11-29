@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.social.domain.RegraAmizadeVioladaExcecao;
+import dev.amigoes.starlighttimer.exceptions.RegraAmizadeVioladaExcecao;
 import dev.amigoes.starlighttimer.exceptions.ConflitoException;
 import dev.amigoes.starlighttimer.exceptions.RecursoNaoEncontradoException;
 

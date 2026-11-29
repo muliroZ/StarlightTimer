@@ -1,7 +1,7 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.identity.currentuser.UsuarioAtualPort;
-import dev.amigoes.starlighttimer.core.progression.usecase.ConsultarProgressaoService;
+import dev.amigoes.starlighttimer.service.identity.UsuarioAtualPort;
+import dev.amigoes.starlighttimer.service.progression.ConsultarProgressaoService;
 import dev.amigoes.starlighttimer.records.progression.ProgressaoResponse;
 
 import org.springframework.web.bind.annotation.GetMapping;

@@ -1,6 +1,5 @@
 package dev.amigoes.starlighttimer.events.kafka.outbox;
 
-import dev.amigoes.starlighttimer.core.interfaces.GravadorEventos;
 import dev.amigoes.starlighttimer.events.kafka.EventoEnvelope;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -11,7 +10,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.ZoneOffset;
 
 @Component
-public class GravadorOutbox implements GravadorEventos {
+public class GravadorOutbox {
 
     private final OutboxRepository repository;
     private final ObjectMapper objectMapper;
@@ -21,7 +20,6 @@ public class GravadorOutbox implements GravadorEventos {
         this.objectMapper = objectMapper;
     }
 
-    @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void gravar(EventoEnvelope<?> evento) {
         String payloadJson = serializarEvento(evento);

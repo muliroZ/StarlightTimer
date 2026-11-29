@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.identity.domain.EmailJaCadastradoException;
+import dev.amigoes.starlighttimer.exceptions.EmailJaCadastradoException;
 
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.core.Ordered;

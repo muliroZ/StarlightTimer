@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer.records.annotation;
 
-import dev.amigoes.starlighttimer.core.annotation.domain.Anotacao;
+import dev.amigoes.starlighttimer.model.domain.annotation.Anotacao;
 
 import java.time.Instant;
 import java.time.LocalDate;

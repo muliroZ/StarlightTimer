@@ -4,58 +4,57 @@ Este guia segue o contexto do projeto (`AGENTS.md` na raiz ou `Contexo.md` nas n
 
 ## 1. Arquitetura e dependências
 
-Os cinco módulos do backend ficam em `core`. O domínio de cada módulo é escrito em Java puro e usa tipos como os enums, records puros e exceções do projeto. Invariantes e transições de estado ficam no domínio. Os serviços coordenam os casos de uso e delimitam suas transações com Spring.
+A API usa Spring MVC. Controllers chamam serviços diretamente. Os serviços coordenam os casos de uso e delimitam as transações. Regras e transições do modelo de negócio são escritas em Java puro. Entidades JPA representam o schema e são convertidas por mapeadores.
 
-Controllers chamam os serviços diretamente. As chamadas entre módulos usam operações públicas, como a verificação de posse de uma sessão, ou eventos internos. O pacote de persistência de cada módulo reúne entidades JPA, mapeadores e repositórios Spring Data ou JDBC. Os repositórios podem compor operações customizadas quando precisam acessar várias tabelas.
+As chamadas entre módulos passam pelas operações públicas dos serviços ou por eventos internos. Os repositórios usam Spring Data, `EntityManager` ou JDBC conforme a operação.
 
 ## 2. Organização dos pacotes
 
 ```text
 dev.amigoes.starlighttimer/
-├── core/
+├── controller/
+├── service/
 │   ├── annotation/
-│   │   ├── domain/
-│   │   ├── persistence/
-│   │   └── GerenciarAnotacoesService.java
 │   ├── identity/
-│   │   ├── currentuser/
-│   │   ├── domain/
-│   │   ├── persistence/
-│   │   └── usecase/
 │   ├── progression/
 │   ├── session/
-│   │   ├── domain/
-│   │   ├── persistence/
-│   │   └── usecase/
 │   └── social/
-├── controller/
+├── repository/
+│   ├── annotation/
+│   ├── identity/
+│   ├── progression/
+│   ├── session/
+│   └── social/
+├── model/
+│   ├── domain/       # Por módulo
+│   └── jpa/         # Entidades, chaves e mapeadores por módulo
+├── records/
+├── enums/
+├── exceptions/
 ├── events/
 │   └── kafka/
+│       ├── payloads/
 │       └── outbox/
-├── exceptions/
-├── enums/
-├── records/
 ├── config/
 └── StarlighttimerApplication.java
 ```
 
 Os pacotes usam nomes em inglês. Modelos, métodos, campos e mensagens usam português. Identificadores evitam acentos e cedilha. Constantes persistidas em enums seguem os valores definidos nas migrations.
 
-- `core/<module>/domain` contém modelos, regras e exceções específicas do módulo. O serviço pode ficar na raiz do módulo quando há um único caso de uso.
-- `core/<module>/persistence` reúne entidades, mapeadores e repositórios. Por exemplo, `SessaoRepository` oferece operações sobre sessões e seus registros de evento.
-- `core/identity/currentuser` reúne `UsuarioAtualPort` e suas duas implementações selecionadas por perfil.
-- `controller` contém controllers e handlers HTTP. Comandos e DTOs ficam em `records/<module>`. Os enums também são agrupados por módulo.
-- `events` reúne os eventos de aplicação, seus tipos auxiliares e listeners. `SessaoConcluida` dispara a concessão de XP. `SessaoEvento` faz parte do histórico do timer e fica em `core/session/domain`.
-- `events/kafka` contém o envelope, os metadados e os enums do contrato Kafka. Em `events/kafka/outbox` ficam a entidade, o repositório e o publicador agendado.
-- `exceptions` contém as exceções comuns. `config` reúne as configurações transversais.
+- `controller` reúne endpoints e handlers HTTP. Comandos, respostas e outros records ficam em `records/<module>`, e enums em `enums/<module>`.
+- `service/<module>` reúne os serviços Spring. `service/identity` contém também `UsuarioAtualPort` e suas implementações para JWT e para o perfil local.
+- `repository/<module>` agrupa operações de persistência. `SessaoRepository` grava a sessão e seu registro de evento; `CirculoSocialRepository` reúne pedidos, amizades e bloqueios. Progressão usa `CatalogoProgressaoRepository` para os catálogos e `ProgressaoRepository` para histórico, XP e conquistas.
+- `model/domain/<module>` contém os modelos e regras em Java puro. `SessaoEvento` fica nesse pacote por representar o histórico do timer. Entidades JPA, chaves e mapeadores ficam em `model/jpa/<module>`.
+- `events` reúne eventos internos, listeners e o fluxo Kafka. `SessaoConcluida` dispara a concessão de XP. Os contratos Kafka ficam em `events/kafka`, com a gravação e a publicação em `events/kafka/outbox`.
+- `exceptions` contém exceções de domínio, e `config` reúne as configurações transversais.
 
 ## 3. Implementar um caso de uso
 
-1. Modele as regras em `core/<module>/domain` e injete `Clock` nos serviços que precisam consultar a hora.
-2. Implemente a operação no serviço, com as dependências no construtor e a transação adequada ao fluxo.
-3. Agrupe operações de banco relacionadas no mesmo repositório. Use uma implementação customizada do Spring Data para operações que precisam de lógica de persistência própria. Declare `@Table(name = ...)` nas entidades JPA e use mapeadores para converter entre entidade e domínio.
+1. Modele as regras em `model/domain/<module>` e injete `Clock` nos serviços que precisam consultar a hora.
+2. Implemente a operação em `service/<module>`, com dependências no construtor e a transação adequada ao fluxo.
+3. Agrupe operações de banco relacionadas em `repository/<module>`. Declare `@Table(name = ...)` nas entidades JPA e use mapeadores para converter entre entidade e domínio.
 4. No controller, injete o serviço e use Bean Validation para formato e obrigatoriedade dos dados de entrada. Os handlers em `controller` traduzem exceções para `ProblemDetail` (RFC 9457).
-5. Registre os passos de verificação manual e os resultados no PR.
+5. Registre os passos de verificação e os resultados no PR.
 
 ### Persistência, cache e eventos
 
@@ -230,7 +229,7 @@ Todo JSON tem `versao: 1`. Em `filtros`, `tipo` e `status` usam os valores das m
 
 ## 8. Concessão de progressão na conclusão (D-5, D-6, D-9 e D-11)
 
-O caso de uso da sessão conclui e persiste `sessao` e seu evento na transação corrente, cria `SessaoConcluida` e chama `PublicadorEventosPort.publicar(evento)` antes do commit. O listener de progressão faz `flush` do contexto JPA e executa `ConcederProgressaoService` com propagação `MANDATORY`; assim, falhar a concessão desfaz também a conclusão. O publicador Spring é síncrono. Depois da publicação, `evento.recompensa()` contém `xpGanho`, os códigos das novas insígnias e constelações, `subiuDeNivel` e `novoNivel` para a resposta da conclusão.
+O caso de uso da sessão conclui e persiste `sessao` e seu evento na transação corrente, cria `SessaoConcluida` e chama `ApplicationEventPublisher.publishEvent(evento)` antes do commit. O listener de progressão faz `flush` do contexto JPA e executa `ConcederProgressaoService` com propagação `MANDATORY`; assim, falhar a concessão desfaz também a conclusão. O publicador Spring é síncrono. Depois da publicação, `evento.recompensa()` contém `xpGanho`, os códigos das novas insígnias e constelações, `subiuDeNivel` e `novoNivel` para a resposta da conclusão.
 
 O adaptador de progressão bloqueia a linha de `perfil` antes de ler o histórico, serializando concessões do usuário. O ledger usa os índices únicos de `ganho_xp` para tornar a concessão idempotente. Só depois de gravar as três possíveis origens (`origem_sessao`, `origem_insignia`, `origem_constelacao`) o serviço acrescenta o total concedido a `perfil.xp_total`, na mesma transação. Descanso não ganha XP por sessão, mas pode avançar Cooling Nebula. O histórico lê sessões `COMPLETED` do PostgreSQL, sem Redis, e avalia as 22 métricas de D-9. `insignia_usuario` guarda o melhor progresso, com `desbloqueado_em` explicitamente nulo antes do desbloqueio; `constelacao_usuario` só recebe linhas após cumprir insígnias e estrelas. Reprocessar o evento de foco retorna recompensa zero e não avança métricas; o descanso usa métricas absolutas e as chaves únicas de desbloqueio para não repetir recompensa.
 
