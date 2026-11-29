@@ -1,6 +1,6 @@
 # Guia de desenvolvimento — StarlightTimer
 
-Este guia segue o contexto do projeto (`AGENTS.md` na raiz ou `Contexo.md` nas notas do Obsidian). O ER define o schema e o diagrama de macro-arquitetura define a topologia. As decisões D-1 a D-11 estão em `10-domain-rules-decisions.md` no Obsidian.
+Este guia segue o contexto do projeto. O ER define o schema e o diagrama de macro-arquitetura define a topologia. As decisões D-1 a D-11 estão em `10-domain-rules-decisions.md` no Obsidian.
 
 ## 1. Arquitetura e dependências
 
@@ -77,6 +77,8 @@ openssl rand -base64 48
 
 Antes de subir o Docker Compose ou iniciar a aplicação, preencha as variáveis em `.env`. Todos os perfis, inclusive `local`, exigem `JWT_SECRET` com pelo menos 32 bytes em UTF-8 e `JWT_VALIDITY_TIME` positivo. Use a saída do OpenSSL como valor de `JWT_SECRET` e mantenha `JWT_VALIDITY_TIME=3600000` para uma hora. Mantenha `.env` fora do versionamento.
 
+Gere valores distintos para `DB_API_PASSWORD` e `DB_AUDIT_PASSWORD` com `openssl rand -hex 32`. Em um ambiente com volume existente, preserve os valores de `POSTGRES_DB`, `POSTGRES_USER` e `POSTGRES_PASSWORD` usados pela instância e acrescente as duas senhas de execução ao `.env`.
+
 ### Aplicação completa via Docker Compose
 
 ```bash
@@ -85,12 +87,26 @@ docker compose up -d --build
 
 Abra `http://localhost:8088` ou use a porta configurada em `WEB_PORT`. O serviço `star-web` publica o nginx apenas no loopback. A SPA, as rotas `/api/**` e o Swagger em `/swagger-ui.html` usam a mesma origem e dispensam CORS. A API usa `SERVER_PORT` dentro da rede do Compose.
 
-### Desenvolvimento com Maven e Vite
+O Compose executa as migrations no serviço `star-db-migrate`. Depois, `star-db-permissions` aplica as permissões. A API usa `starlight_api` para acessar as tabelas de negócio do schema `public`. O worker usa `starlight_auditoria` para inserir em `auditoria.evento` e ler a coluna `id` exigida pela deduplicação. O histórico do Flyway fica reservado à administração.
 
-Suba apenas PostgreSQL, Redis e Kafka. Se a stack completa estiver em execução, pare `star-web` e `star-api` com `docker compose stop star-web star-api` antes de iniciar a API pelo Maven.
+### Worker de auditoria
+
+O serviço `star-audit` usa o grupo Kafka `starlight-auditoria` e registra os sete eventos v1 de `starlight.sessoes`, `starlight.pedidos-amizade` e `starlight.perfis`. O worker confirma o offset após a gravação ou a detecção de uma duplicata pelo UUID do evento. Tipos fora do escopo são ignorados. Se uma mensagem auditada estiver inválida ou o banco falhar, o worker registra tópico, partição e offset no log e encerra o consumo sem confirmar a mensagem.
 
 ```bash
-docker compose up -d star-db star-redis star-kafka
+docker compose up -d --build star-audit
+docker compose logs -f star-audit
+```
+
+Para testar o módulo com Go 1.26 ou superior, execute `go test ./...` dentro de `workers/audit`.
+
+### Desenvolvimento com Maven e Vite
+
+Suba PostgreSQL, Redis e Kafka e espere o provisionamento do banco concluir antes de iniciar a API pelo Maven. Se a stack completa estiver em execução, pare `star-web` e `star-api` com `docker compose stop star-web star-api`.
+
+```bash
+docker compose up -d --build star-db-permissions star-redis star-kafka
+docker compose wait star-db-permissions
 ./mvnw -DskipTests compile
 ./mvnw -DskipTests spring-boot:run
 ```
