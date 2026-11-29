@@ -122,6 +122,21 @@ Priorize testes unitários para invariantes de domínio e testes de integração
 
 A CI verifica o build com `-DskipTests verify` durante a adoção inicial. A suíte passa a ser obrigatória quando sua execução na CI for reproduzível. Registre os testes executados e os passos manuais relevantes no PR.
 
+### Swagger e OpenAPI
+
+O springdoc gera a spec OpenAPI a partir dos controllers e dos records de `records/<module>`. Health, Swagger e a spec têm acesso público em todos os perfis.
+
+| Modo | Swagger UI | Spec JSON |
+| --- | --- | --- |
+| Maven | `http://localhost:8081/swagger-ui.html` | `http://localhost:8081/v3/api-docs` |
+| Docker Compose | `http://localhost:8088/swagger-ui.html` | `http://localhost:8088/v3/api-docs` |
+
+No Docker Compose, use a porta de `WEB_PORT` se ela tiver sido alterada. O nginx encaminha o Swagger e a spec à API na mesma origem da SPA.
+
+No perfil `local`, as rotas de negócio funcionam no **Try it out** sem token, com o usuário padrão. O Swagger não oferece campo para `X-Usuario-Id`; para operar como outro usuário, use `curl` conforme [Acesso local sem JWT](#acesso-local-sem-jwt). Fora do `local`, execute `POST /api/v1/auth/login` no próprio Swagger e copie o `accessToken` da resposta. Em seguida, clique em **Authorize** e cole o token, sem o prefixo `Bearer`.
+
+A spec é a referência do contrato da API (**T-10**). No MVP, o frontend não gera tipos a partir dela: cada feature escreve os próprios tipos ao lado das chamadas, espelhando os records de resposta. As convenções de rotas, campos JSON, datas, paginação e erros estão em `12-api-conventions.md`, nas notas da `dev-docs` (**T-9**). Endpoints novos seguem essas convenções. As divergências conhecidas da spec, como status de sucesso e campos obrigatórios, são tratadas na #121.
+
 ### Autenticação
 
 Fora do perfil `local`, envie `Authorization: Bearer <JWT>` nas chamadas protegidas. O token usa HS256, com o UUID de um usuário ativo em `sub`, expiração em `exp` e identificador único em `jti`. No Swagger, use **Authorize** para informar o token.
