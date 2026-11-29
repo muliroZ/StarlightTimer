@@ -18,6 +18,7 @@ func TestLerEventoAuditado(t *testing.T) {
 		{"pedido-amizade-enviado", "starlight.pedidos-amizade", "pedido-amizade", `{"remetente_id":"88888888-8888-8888-8888-888888888888","destinatario_id":"99999999-9999-9999-9999-999999999999"}`},
 		{"pedido-amizade-aceito", "starlight.pedidos-amizade", "pedido-amizade", `{"remetente_id":"88888888-8888-8888-8888-888888888888","destinatario_id":"99999999-9999-9999-9999-999999999999","amizade_id":"cccccccc-cccc-cccc-cccc-cccccccccccc"}`},
 		{"insignia-desbloqueada", "starlight.perfis", "perfil", `{"insignia_id":"cccccccc-cccc-cccc-cccc-cccccccccccc"}`},
+		{"constelacao-desbloqueada", "starlight.perfis", "perfil", `{"constelacao_id":"cccccccc-cccc-cccc-cccc-cccccccccccc"}`},
 	}
 
 	for _, caso := range casos {
