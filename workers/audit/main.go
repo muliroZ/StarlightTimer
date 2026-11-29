@@ -53,7 +53,10 @@ func executar(ctx context.Context) error {
 	kafka, err := kgo.NewClient(
 		kgo.SeedBrokers(brokers...),
 		kgo.ConsumerGroup(grupoAuditoria),
-		kgo.ConsumeTopics("starlight.sessoes"),
+		kgo.ConsumeTopics(
+			"starlight.sessoes",
+			"starlight.pedidos-amizade",
+		),
 		kgo.ConsumeResetOffset(kgo.NewOffset().AtStart()),
 		kgo.AllowAutoTopicCreation(),
 		kgo.DisableAutoCommit(),
