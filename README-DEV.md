@@ -87,7 +87,18 @@ docker compose up -d --build
 
 Abra `http://localhost:8088` ou use a porta configurada em `WEB_PORT`. O serviço `star-web` publica o nginx apenas no loopback. A SPA, as rotas `/api/**` e o Swagger em `/swagger-ui.html` usam a mesma origem e dispensam CORS. A API usa `SERVER_PORT` dentro da rede do Compose.
 
-O Compose executa as migrations no serviço `star-db-migrate`. Depois, `star-db-permissions` aplica as permissões e a API sobe como `starlight_api`. O papel `starlight_auditoria` fica disponível para o worker com permissão de inserir em `auditoria.evento` e de ler a coluna `id` para deduplicar inserções. A API recebe permissões DML nas tabelas de negócio do schema `public`, com o histórico do Flyway reservado à administração.
+O Compose executa as migrations no serviço `star-db-migrate`. Depois, `star-db-permissions` aplica as permissões. A API usa `starlight_api` para acessar as tabelas de negócio do schema `public`. O worker usa `starlight_auditoria` para inserir em `auditoria.evento` e ler a coluna `id` exigida pela deduplicação. O histórico do Flyway fica reservado à administração.
+
+### Worker de auditoria
+
+O serviço `star-audit` usa o grupo Kafka `starlight-auditoria` e registra os sete eventos v1 de `starlight.sessoes`, `starlight.pedidos-amizade` e `starlight.perfis`. O worker confirma o offset após a gravação ou a detecção de uma duplicata pelo UUID do evento. Tipos fora do escopo são ignorados. Se uma mensagem auditada estiver inválida ou o banco falhar, o worker registra tópico, partição e offset no log e encerra o consumo sem confirmar a mensagem.
+
+```bash
+docker compose up -d --build star-audit
+docker compose logs -f star-audit
+```
+
+Para testar o módulo com Go 1.26 ou superior, execute `go test ./...` dentro de `workers/audit`.
 
 ### Desenvolvimento com Maven e Vite
 
