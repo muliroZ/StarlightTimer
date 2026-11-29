@@ -106,8 +106,8 @@ A feature mais mal especificada e a mais cara. Não comecem até que todas estas
 - [x] **T-6** — *Em breve.* Hospedagem para app, banco e frontend estático. Restrições de orçamento vão pesar mais aqui do que a arquitetura.
 - [ ] **T-7** — *Em breve.* Pipeline de CI: a verificação de build em PRs para `dev` e `main` já existe. A obrigatoriedade da suíte automatizada depende da execução reproduzível na CI (Q-4, #76).
 - [ ] **T-8** — *Em breve.* Gestão de segredos. Nada de `application.properties` no git.
-- [ ] **T-9** — *Em breve.* Convenções de API: estrutura de URL, versionamento, paginação, formato de erro, formato de data. Escrevam um documento de convenções de uma página *antes* do décimo endpoint, não depois.
-- [ ] **T-10** — *Em breve.* Geração de OpenAPI, e se os tipos do frontend são gerados a partir dele. Tipos gerados eliminam uma classe inteira de bug de integração por cerca de uma tarde de configuração.
+- [x] **T-9** — Resolvido em [12-api-conventions](12-api-conventions.md): rotas em `/api/v1` com recursos em português no plural e `/me` para o usuário atual, campos em camelCase português, instantes ISO 8601 UTC com sufixo `Em`, paginação `pagina`/`tamanho`/`proximaPagina` e erros sempre em `ProblemDetail` com `type` omitido. Divergências em #117–#121. ✅ 2026-11-28
+- [x] **T-10** — Resolvido em [12-api-conventions](12-api-conventions.md): a spec do springdoc (`/v3/api-docs`, Swagger UI) é a referência do contrato; no MVP os tipos do frontend são escritos à mão por feature, e a geração é reavaliada depois do MVP. Ajustes da spec em #121. ✅ 2026-11-28
 - [ ] **T-11** — *Em breve.* Observabilidade: logging estruturado, rastreamento de erros, monitoramento de disponibilidade.
 - [ ] **T-12** — *Em breve.* Backup e restore do Postgres — e confirmem que o restore foi de fato testado.
 - [x] **T-13** — Resolvido: Redis faz parte da topologia como cache-aside; a aplicação funciona quando ele falha. Ver [Contexo](Contexo.md) §5.
