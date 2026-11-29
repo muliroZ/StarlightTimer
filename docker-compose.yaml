@@ -141,6 +141,25 @@ services:
     networks:
       - starlight
 
+  star-audit:
+    build:
+      context: ./workers/audit
+    restart: unless-stopped
+    depends_on:
+      star-db-permissions:
+        condition: service_completed_successfully
+      star-kafka:
+        condition: service_started
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: star-kafka:29092
+      PGHOST: star-db
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: starlight_auditoria
+      PGPASSWORD: ${DB_AUDIT_PASSWORD:?Configure DB_AUDIT_PASSWORD no .env}
+      PGSSLMODE: disable
+    networks:
+      - starlight
+
   star-kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: star-kafka-ui
