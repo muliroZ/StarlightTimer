@@ -134,6 +134,14 @@ O par contém `accessToken`, `refreshToken`, `tipoToken` (`Bearer`) e `expiraEmS
 
 O logout revoga o refresh token apresentado. Um access token já emitido continua válido durante sua vigência. Se um refresh concorrente vencer o logout do mesmo token, o refresh token sucessor continua válido.
 
+### Frontend e autenticação
+
+Configure `VITE_API_BASE_URL=/api` no `.env` da raiz. Se o seu `.env` ainda usa `/api/v1`, atualize para `/api`. As chamadas do frontend já incluem o prefixo `/v1`. Em desenvolvimento, o Vite encaminha `/api` para `http://localhost:${SERVER_PORT}`, com porta padrão `8081`.
+
+Com PostgreSQL, Redis e Kafka ativos, inicie a API a partir da raiz com `SPRING_PROFILES_ACTIVE=jwt JWT_VALIDITY_TIME=60000 ./mvnw -DskipTests spring-boot:run`. Esse perfil valida o JWT. Para exercitar a renovação após o primeiro 401, aguarde a validade curta e a tolerância de relógio do validador.
+
+Em outro terminal, entre em `frontend/` e execute `bun install --frozen-lockfile` e `bun run dev`. Abra `http://localhost:5173`, a origem permitida pela API por padrão. Para rodar o Vite em outra origem, inclua-a na configuração existente `CORS_ALLOWED_ORIGINS`. Para a SPA publicada, configure o host para encaminhar `/api` à API e servir `index.html` para as rotas do navegador, incluindo `/login` e `/cadastro`.
+
 ### Acesso local sem JWT
 
 Sem perfil ativo explícito, a API usa o perfil `local`. Para iniciar nesse perfil, configure `JWT_SECRET` e `JWT_VALIDITY_TIME` em `.env` conforme os passos de setup. A API cria no startup um usuário padrão (`00000000-0000-0000-0000-000000000001`) com perfil e configurações. Os endpoints de negócio usam esse usuário sem exigir autenticação nem cabeçalhos. As rotas `/api/v1/auth/**` também funcionam em `local` para exercitar o fluxo de login, mas o adaptador local ignora o access token emitido. Use `X-Usuario-Id` para selecionar a conta nas rotas de negócio.

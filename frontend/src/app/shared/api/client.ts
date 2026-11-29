@@ -1,21 +1,62 @@
-const API_URL: string = import.meta.env.VITE_API_BASE_URL ?? "/api";
+import { problemMessage, readProblem } from "./problem";
+import type { ProblemDetail } from "./problem";
 
-export async function makeRequest(endpoint: string) {
-  const path = API_URL + endpoint;
-  const res = await fetch(path);
+const API_URL = (import.meta.env.VITE_API_BASE_URL ?? "/api").replace(/\/+$/, "");
 
-  if (!res.ok) {
-    let reason: string = `Falha na requisição: (HTTP ${res.status})`;
+export class ApiError extends Error {
+  readonly status: number;
+  readonly problem: ProblemDetail | null;
 
-    try {
-      const data = await res.json();
-      reason = data.detail ?? data.title ?? reason;
-    } catch (error) {
-      console.error(error);
-    }
+  constructor(status: number, problem: ProblemDetail | null, message = problemMessage(problem, status)) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.problem = problem;
+  }
+}
 
-    throw Error(reason);
+export type RequestOptions = {
+  method?: string;
+  body?: unknown;
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
+};
+
+export async function apiRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+  const headers = new Headers(options.headers);
+  const body = options.body === undefined ? undefined : JSON.stringify(options.body);
+  if (body !== undefined && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
   }
 
-  return res;
+  let response: Response;
+  try {
+    response = await fetch(API_URL + endpoint, {
+      method: options.method,
+      headers,
+      body,
+      signal: options.signal,
+    });
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    throw new ApiError(0, null);
+  }
+
+  if (!response.ok) throw new ApiError(response.status, await readProblem(response));
+  if (response.status === 204) return undefined as T;
+
+  let text: string;
+  try {
+    text = await response.text();
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    throw new ApiError(0, null);
+  }
+
+  if (!text.trim()) return undefined as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new ApiError(0, null, "Resposta inválida do servidor.");
+  }
 }
