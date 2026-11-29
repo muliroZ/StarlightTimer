@@ -56,6 +56,7 @@ func executar(ctx context.Context) error {
 		kgo.ConsumeTopics(
 			"starlight.sessoes",
 			"starlight.pedidos-amizade",
+			"starlight.perfis",
 		),
 		kgo.ConsumeResetOffset(kgo.NewOffset().AtStart()),
 		kgo.AllowAutoTopicCreation(),
