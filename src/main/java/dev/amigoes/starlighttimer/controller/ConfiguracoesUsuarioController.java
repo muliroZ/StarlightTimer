@@ -1,7 +1,7 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.identity.domain.ConfiguracoesUsuario;
-import dev.amigoes.starlighttimer.core.identity.usecase.ConfiguracoesUsuarioService;
+import dev.amigoes.starlighttimer.model.domain.identity.ConfiguracoesUsuario;
+import dev.amigoes.starlighttimer.service.identity.ConfiguracoesUsuarioService;
 import dev.amigoes.starlighttimer.records.identity.AtualizarConfiguracoesUsuarioRequest;
 import dev.amigoes.starlighttimer.records.identity.ConfiguracoesUsuarioResponse;
 

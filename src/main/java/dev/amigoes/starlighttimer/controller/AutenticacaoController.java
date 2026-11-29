@@ -1,7 +1,7 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.identity.usecase.AutenticacaoService;
-import dev.amigoes.starlighttimer.core.identity.usecase.CadastrarContaService;
+import dev.amigoes.starlighttimer.service.identity.AutenticacaoService;
+import dev.amigoes.starlighttimer.service.identity.CadastrarContaService;
 import dev.amigoes.starlighttimer.records.identity.CadastroContaRequest;
 import dev.amigoes.starlighttimer.records.identity.ContaCriadaResponse;
 import dev.amigoes.starlighttimer.records.identity.LoginRequest;

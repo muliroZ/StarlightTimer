@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.social.usecase.PedidoAmizadeService;
+import dev.amigoes.starlighttimer.service.social.PedidoAmizadeService;
 import dev.amigoes.starlighttimer.records.social.AmizadeResponse;
 import dev.amigoes.starlighttimer.records.social.EnviarPedidoAmizadeRequest;
 import dev.amigoes.starlighttimer.records.social.PedidoAmizadeResponse;

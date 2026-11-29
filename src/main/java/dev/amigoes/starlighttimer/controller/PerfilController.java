@@ -1,7 +1,7 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.identity.domain.Perfil;
-import dev.amigoes.starlighttimer.core.identity.usecase.PerfilService;
+import dev.amigoes.starlighttimer.model.domain.identity.Perfil;
+import dev.amigoes.starlighttimer.service.identity.PerfilService;
 import dev.amigoes.starlighttimer.records.identity.AtualizarPerfilRequest;
 import dev.amigoes.starlighttimer.records.identity.PerfilResponse;
 

@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer.records.social;
 
-import dev.amigoes.starlighttimer.core.social.domain.PedidoAmizade;
+import dev.amigoes.starlighttimer.model.domain.social.PedidoAmizade;
 import dev.amigoes.starlighttimer.enums.social.StatusPedidoAmizade;
 
 import java.time.Instant;

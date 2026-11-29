@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.social.usecase.GerenciarCirculoSocialService;
+import dev.amigoes.starlighttimer.service.social.GerenciarCirculoSocialService;
 import dev.amigoes.starlighttimer.records.social.AmigoResponse;
 import dev.amigoes.starlighttimer.records.social.PedidosPendentesResponse;
 import dev.amigoes.starlighttimer.records.social.PerfilAmigoResponse;

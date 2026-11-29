@@ -1,9 +1,9 @@
 package dev.amigoes.starlighttimer;
 
 import dev.amigoes.starlighttimer.config.UsuarioLocalConfig;
-import dev.amigoes.starlighttimer.core.session.usecase.EncerrarSessoesVencidasService;
-import dev.amigoes.starlighttimer.core.session.usecase.GerenciarSessaoService;
-import dev.amigoes.starlighttimer.core.social.usecase.PedidoAmizadeService;
+import dev.amigoes.starlighttimer.service.session.EncerrarSessoesVencidasService;
+import dev.amigoes.starlighttimer.service.session.GerenciarSessaoService;
+import dev.amigoes.starlighttimer.service.social.PedidoAmizadeService;
 import dev.amigoes.starlighttimer.enums.session.AcaoSessao;
 import dev.amigoes.starlighttimer.enums.session.TipoSessao;
 import dev.amigoes.starlighttimer.enums.social.AcaoPedidoAmizade;

@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer;
 
-import dev.amigoes.starlighttimer.core.identity.usecase.CadastrarUsuarioService;
+import dev.amigoes.starlighttimer.service.identity.CadastrarUsuarioService;
 import dev.amigoes.starlighttimer.records.identity.CadastroUsuarioComando;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

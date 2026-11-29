@@ -1,9 +1,9 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.identity.domain.UsuarioNaoAutenticadoException;
-import dev.amigoes.starlighttimer.core.session.domain.ConclusaoAntecipadaException;
-import dev.amigoes.starlighttimer.core.session.domain.SessaoAtivaExistenteException;
-import dev.amigoes.starlighttimer.core.session.domain.TransicaoInvalidaException;
+import dev.amigoes.starlighttimer.exceptions.UsuarioNaoAutenticadoException;
+import dev.amigoes.starlighttimer.exceptions.ConclusaoAntecipadaException;
+import dev.amigoes.starlighttimer.exceptions.SessaoAtivaExistenteException;
+import dev.amigoes.starlighttimer.exceptions.TransicaoInvalidaException;
 import dev.amigoes.starlighttimer.exceptions.RecursoNaoEncontradoException;
 import dev.amigoes.starlighttimer.exceptions.RegraDeNegocioException;
 

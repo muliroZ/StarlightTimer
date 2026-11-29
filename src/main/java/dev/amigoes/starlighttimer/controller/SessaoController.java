@@ -1,8 +1,8 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.session.domain.SessaoAtivaExistenteException;
-import dev.amigoes.starlighttimer.core.session.usecase.GerenciarSessaoService;
-import dev.amigoes.starlighttimer.core.session.usecase.TransicoesSessaoService;
+import dev.amigoes.starlighttimer.exceptions.SessaoAtivaExistenteException;
+import dev.amigoes.starlighttimer.service.session.GerenciarSessaoService;
+import dev.amigoes.starlighttimer.service.session.TransicoesSessaoService;
 import dev.amigoes.starlighttimer.enums.session.AcaoSessao;
 import dev.amigoes.starlighttimer.records.session.IniciarSessaoRequest;
 import dev.amigoes.starlighttimer.records.session.PaginaSessoesResponse;

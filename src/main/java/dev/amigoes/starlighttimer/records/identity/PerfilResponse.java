@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer.records.identity;
 
-import dev.amigoes.starlighttimer.core.identity.domain.Perfil;
+import dev.amigoes.starlighttimer.model.domain.identity.Perfil;
 
 import java.util.UUID;
 

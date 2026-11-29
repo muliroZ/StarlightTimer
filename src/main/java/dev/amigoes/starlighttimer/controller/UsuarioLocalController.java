@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer.controller;
 
-import dev.amigoes.starlighttimer.core.identity.usecase.CadastrarUsuarioService;
+import dev.amigoes.starlighttimer.service.identity.CadastrarUsuarioService;
 import dev.amigoes.starlighttimer.records.identity.CadastroUsuarioComando;
 import dev.amigoes.starlighttimer.records.identity.CriarUsuarioLocalRequest;
 import dev.amigoes.starlighttimer.records.identity.UsuarioLocalResponse;

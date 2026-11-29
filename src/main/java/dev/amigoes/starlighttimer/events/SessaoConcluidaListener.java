@@ -1,6 +1,6 @@
 package dev.amigoes.starlighttimer.events;
 
-import dev.amigoes.starlighttimer.core.progression.usecase.ConcederProgressaoService;
+import dev.amigoes.starlighttimer.service.progression.ConcederProgressaoService;
 
 import jakarta.persistence.EntityManager;
 import org.springframework.context.event.EventListener;
