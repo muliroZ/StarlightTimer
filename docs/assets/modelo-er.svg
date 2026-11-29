@@ -1,0 +1,539 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1860" height="3086" viewBox="0 0 1860 3086" role="img" aria-labelledby="title description">
+  <title id="title">StarlightTimer — Diagrama entidade-relacionamento</title>
+  <desc id="description">Modelo físico do PostgreSQL. Cada chave estrangeira aponta para a tabela e a coluna de destino. Os schemas public e auditoria são mostrados separadamente.</desc>
+  <rect width="1860" height="3086" fill="#f3f6fc"/>
+  <text x="32" y="55" fill="#1d2c46" font-family="sans-serif" font-size="30" font-weight="700" text-anchor="start">StarlightTimer — Diagrama entidade-relacionamento</text>
+  <text x="32" y="83" fill="#415471" font-family="sans-serif" font-size="17" font-weight="400" text-anchor="start">PostgreSQL · tabelas do Flyway V1–V9 · schema public, exceto auditoria.evento</text>
+  <text x="32" y="109" fill="#415471" font-family="sans-serif" font-size="15" font-weight="400" text-anchor="start">PK = chave primária (implica NOT NULL)   ·   FK → tabela.coluna   ·   Campos sem PK ou NOT NULL aceitam NULL</text>
+  <text x="32" y="159" fill="#654497" font-family="sans-serif" font-size="21" font-weight="700" text-anchor="start">Identidade</text>
+  <g id="public.usuario">
+  <rect x="32" y="176" width="580" height="305" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="33" y="177" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="46" y="202" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">usuario</text>
+  <text x="46" y="237" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="316" y="237" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="316" y="253" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="46" y="279" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">email</text>
+  <text x="316" y="279" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(255)</text>
+  <text x="316" y="295" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE NOT NULL</text>
+  <text x="46" y="321" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">status</text>
+  <text x="316" y="321" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(20)</text>
+  <text x="316" y="337" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT &#x27;ACTIVE&#x27;</text>
+  <text x="46" y="363" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">criado_em</text>
+  <text x="316" y="363" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="316" y="379" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  <text x="46" y="405" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">excluido_em</text>
+  <text x="316" y="405" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <path d="M46 434 H598" stroke="#a9b8d0"/>
+  <text x="46" y="450" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( status IN (&#x27;ACTIVE&#x27;, &#x27;DISABLED&#x27;) )</text>
+  </g>
+  <g id="public.identidade">
+  <rect x="32" y="498" width="580" height="381" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="33" y="499" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="46" y="524" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">identidade</text>
+  <text x="46" y="559" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="316" y="559" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="316" y="575" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="46" y="601" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario_id</text>
+  <text x="316" y="601" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="316" y="617" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="617" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="46" y="643" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">provedor</text>
+  <text x="316" y="643" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(20)</text>
+  <text x="316" y="659" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="685" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id_externo</text>
+  <text x="316" y="685" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  <text x="46" y="727" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">senha_hash</text>
+  <text x="316" y="727" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  <path d="M46 756 H598" stroke="#a9b8d0"/>
+  <text x="46" y="772" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE (provedor, id_externo)</text>
+  <text x="46" y="791" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK (provedor IN (&#x27;PASSWORD&#x27;))</text>
+  <text x="46" y="810" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK (provedor &lt;&gt; &#x27;PASSWORD&#x27; OR (senha_hash IS NOT NULL AND id_externo IS</text>
+  <text x="46" y="829" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  NULL))</text>
+  <text x="46" y="848" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE (usuario_id, provedor)</text>
+  </g>
+  <g id="public.perfil">
+  <rect x="32" y="896" width="580" height="347" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="33" y="897" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="46" y="922" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">perfil</text>
+  <text x="46" y="957" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario_id</text>
+  <text x="316" y="957" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="316" y="973" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE NOT NULL</text>
+  <text x="46" y="973" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="46" y="999" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">nome_exibido</text>
+  <text x="316" y="999" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(50)</text>
+  <text x="316" y="1015" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="1041" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">avatar</text>
+  <text x="316" y="1041" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  <text x="46" y="1083" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">bio</text>
+  <text x="316" y="1083" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  <text x="46" y="1125" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">fuso_horario</text>
+  <text x="316" y="1125" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(40)</text>
+  <text x="316" y="1141" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="1167" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">xp_total</text>
+  <text x="316" y="1167" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="316" y="1183" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT 0</text>
+  <path d="M46 1196 H598" stroke="#a9b8d0"/>
+  <text x="46" y="1212" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK (usuario_id)</text>
+  </g>
+  <g id="public.configuracoes_usuario">
+  <rect x="32" y="1260" width="580" height="362" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="33" y="1261" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="46" y="1286" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">configuracoes_usuario</text>
+  <text x="46" y="1321" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario_id</text>
+  <text x="316" y="1321" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="316" y="1337" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE NOT NULL</text>
+  <text x="46" y="1337" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="46" y="1363" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">foco_em_segundos</text>
+  <text x="316" y="1363" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="316" y="1379" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT 1500</text>
+  <text x="46" y="1405" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">pausa_em_segundos</text>
+  <text x="316" y="1405" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="316" y="1421" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT 300</text>
+  <text x="46" y="1447" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">iniciar_pausa_auto</text>
+  <text x="316" y="1447" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">BOOLEAN</text>
+  <text x="316" y="1463" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT TRUE</text>
+  <text x="46" y="1489" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">som_habilitado</text>
+  <text x="316" y="1489" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">BOOLEAN</text>
+  <text x="316" y="1505" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT TRUE</text>
+  <path d="M46 1518 H598" stroke="#a9b8d0"/>
+  <text x="46" y="1534" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK (usuario_id)</text>
+  <text x="46" y="1553" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( (foco_em_segundos % 300 = 0) AND (foco_em_segundos BETWEEN 900 AND</text>
+  <text x="46" y="1572" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  5400) )</text>
+  <text x="46" y="1591" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( pausa_em_segundos BETWEEN 180 AND 900 )</text>
+  </g>
+  <g id="public.refresh_token">
+  <rect x="32" y="1639" width="580" height="348" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="33" y="1640" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="46" y="1665" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">refresh_token</text>
+  <text x="46" y="1700" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="316" y="1700" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="316" y="1716" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="46" y="1742" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario_id</text>
+  <text x="316" y="1742" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="316" y="1758" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="1758" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="46" y="1784" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">token_hash</text>
+  <text x="316" y="1784" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  <text x="316" y="1800" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="1826" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">expira_em</text>
+  <text x="316" y="1826" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="316" y="1842" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="1868" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">criado_em</text>
+  <text x="316" y="1868" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="316" y="1884" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  <text x="46" y="1910" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">revogado_em</text>
+  <text x="316" y="1910" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="46" y="1952" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">user_agent</text>
+  <text x="316" y="1952" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  </g>
+  <text x="32" y="2022" fill="#086d67" font-family="sans-serif" font-size="21" font-weight="700" text-anchor="start">Auditoria · schema auditoria</text>
+  <g id="auditoria.evento">
+  <rect x="32" y="2039" width="580" height="473" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="33" y="2040" width="578" height="39" rx="9" fill="#e3f4f1" stroke="none"/>
+  <text x="46" y="2065" fill="#086d67" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">auditoria.evento</text>
+  <text x="46" y="2100" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="316" y="2100" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="316" y="2116" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="46" y="2142" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">tipo_evento</text>
+  <text x="316" y="2142" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(40)</text>
+  <text x="316" y="2158" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="2184" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">tipo_agregado</text>
+  <text x="316" y="2184" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(25)</text>
+  <text x="316" y="2200" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="2226" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id_agregado</text>
+  <text x="316" y="2226" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="316" y="2242" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="2268" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">versao_payload</text>
+  <text x="316" y="2268" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="316" y="2284" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="2310" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">criado_em</text>
+  <text x="316" y="2310" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="316" y="2326" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="2352" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">topico</text>
+  <text x="316" y="2352" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(30)</text>
+  <text x="316" y="2368" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="2394" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">payload</text>
+  <text x="316" y="2394" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">JSONB</text>
+  <text x="316" y="2410" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="46" y="2436" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">registrado_em</text>
+  <text x="316" y="2436" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="316" y="2452" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL DEFAULT CURRENT_TIMESTAMP</text>
+  <path d="M46 2465 H598" stroke="#a9b8d0"/>
+  <text x="46" y="2481" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">id é o metadata.id do Kafka. id_agregado é uma referência lógica, sem FK.</text>
+  </g>
+  <text x="640" y="159" fill="#654497" font-family="sans-serif" font-size="21" font-weight="700" text-anchor="start">Sessões e anotações</text>
+  <g id="public.sessao">
+  <rect x="640" y="176" width="580" height="591" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="641" y="177" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="654" y="202" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">sessao</text>
+  <text x="654" y="237" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="924" y="237" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="253" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="654" y="279" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario_id</text>
+  <text x="924" y="279" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="295" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="295" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="654" y="321" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">tipo</text>
+  <text x="924" y="321" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(25)</text>
+  <text x="924" y="337" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="363" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">status</text>
+  <text x="924" y="363" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(20)</text>
+  <text x="924" y="379" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="405" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">duracao_planejada</text>
+  <text x="924" y="405" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="924" y="421" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL DEFAULT 3600</text>
+  <text x="654" y="447" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">tempo_de_foco</text>
+  <text x="924" y="447" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="924" y="463" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="489" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">tempo_de_pausa</text>
+  <text x="924" y="489" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="924" y="505" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="531" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">dia_local</text>
+  <text x="924" y="531" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">DATE</text>
+  <text x="924" y="547" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="573" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">iniciado_em</text>
+  <text x="924" y="573" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="924" y="589" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  <text x="654" y="615" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">terminado_em</text>
+  <text x="924" y="615" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <path d="M654 644 H1206" stroke="#a9b8d0"/>
+  <text x="654" y="660" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( tipo IN (&#x27;FOCUS&#x27;, &#x27;SHORT_BREAK&#x27;, &#x27;LONG_BREAK&#x27;) )</text>
+  <text x="654" y="679" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( status IN (&#x27;RUNNING&#x27;, &#x27;PAUSED&#x27;, &#x27;COMPLETED&#x27;, &#x27;ABANDONED&#x27;) )</text>
+  <text x="654" y="698" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE INDEX idx_sessao_ativa (usuario_id) WHERE status IN (&#x27;RUNNING&#x27;,</text>
+  <text x="654" y="717" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  &#x27;PAUSED&#x27;)</text>
+  <text x="654" y="736" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">INDEX idx_session_desc (usuario_id, iniciado_em DESC)</text>
+  </g>
+  <g id="public.sessao_evento">
+  <rect x="640" y="784" width="580" height="446" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="641" y="785" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="654" y="810" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">sessao_evento</text>
+  <text x="654" y="845" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="924" y="845" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="861" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="654" y="887" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">sessao_id</text>
+  <text x="924" y="887" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="903" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="903" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → sessao.id</text>
+  <text x="654" y="929" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">payload</text>
+  <text x="924" y="929" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  <text x="924" y="945" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="971" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">tipo_evento</text>
+  <text x="924" y="971" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(25)</text>
+  <text x="924" y="987" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="1013" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">ocorrido_em</text>
+  <text x="924" y="1013" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="924" y="1029" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  <text x="654" y="1055" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">reportado_em</text>
+  <text x="924" y="1055" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="654" y="1097" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">origem</text>
+  <text x="924" y="1097" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(25)</text>
+  <text x="924" y="1113" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <path d="M654 1126 H1206" stroke="#a9b8d0"/>
+  <text x="654" y="1142" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( tipo_evento IN (&#x27;INICIADA&#x27;, &#x27;PAUSADA&#x27;, &#x27;RETOMADA&#x27;, &#x27;CONCLUIDA&#x27;,</text>
+  <text x="654" y="1161" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  &#x27;CONCLUSAO_REJEITADA&#x27;, &#x27;ABANDONADA&#x27;) )</text>
+  <text x="654" y="1180" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( origem IN (&#x27;CLIENTE&#x27;, &#x27;SERVIDOR&#x27;, &#x27;AGENDADOR&#x27;) )</text>
+  <text x="654" y="1199" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">INDEX idx_reported_session (sessao_id, reportado_em)</text>
+  </g>
+  <g id="public.anotacao">
+  <rect x="640" y="1247" width="580" height="348" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="641" y="1248" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="654" y="1273" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">anotacao</text>
+  <text x="654" y="1308" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="924" y="1308" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="1324" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="654" y="1350" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario_id</text>
+  <text x="924" y="1350" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="1366" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="1366" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="654" y="1392" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">sessao_id</text>
+  <text x="924" y="1392" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="654" y="1408" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → sessao.id</text>
+  <text x="654" y="1434" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">conteudo</text>
+  <text x="924" y="1434" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  <text x="924" y="1450" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="1476" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">data_anotacao</text>
+  <text x="924" y="1476" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">DATE</text>
+  <text x="924" y="1492" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="1518" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">criado_em</text>
+  <text x="924" y="1518" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="924" y="1534" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  <text x="654" y="1560" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">atualizado_em</text>
+  <text x="924" y="1560" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="924" y="1576" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  </g>
+  <text x="640" y="1630" fill="#654497" font-family="sans-serif" font-size="21" font-weight="700" text-anchor="start">Social</text>
+  <g id="public.pedido_amizade">
+  <rect x="640" y="1647" width="580" height="461" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="641" y="1648" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="654" y="1673" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">pedido_amizade</text>
+  <text x="654" y="1708" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="924" y="1708" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="1724" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="654" y="1750" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">remetente_id</text>
+  <text x="924" y="1750" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="1766" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="1766" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="654" y="1792" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">destinatario_id</text>
+  <text x="924" y="1792" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="1808" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="1808" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="654" y="1834" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">status</text>
+  <text x="924" y="1834" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(20)</text>
+  <text x="924" y="1850" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL DEFAULT &#x27;PENDENTE&#x27;</text>
+  <text x="654" y="1876" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">enviado_em</text>
+  <text x="924" y="1876" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="924" y="1892" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  <text x="654" y="1918" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">respondido_em</text>
+  <text x="924" y="1918" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <path d="M654 1947 H1206" stroke="#a9b8d0"/>
+  <text x="654" y="1963" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( status IN (&#x27;ACEITO&#x27;, &#x27;RECUSADO&#x27;, &#x27;PENDENTE&#x27;, &#x27;CANCELADO&#x27;) )</text>
+  <text x="654" y="1982" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( remetente_id &lt;&gt; destinatario_id )</text>
+  <text x="654" y="2001" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE INDEX uq_remetente_destinatario ( LEAST(remetente_id,</text>
+  <text x="654" y="2020" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  destinatario_id), GREATEST(remetente_id, destinatario_id) ) WHERE status</text>
+  <text x="654" y="2039" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  = &#x27;PENDENTE&#x27;</text>
+  <text x="654" y="2058" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">TRIGGER AFTER UPDATE OF status → ao mudar para ACEITO, insere em amizade</text>
+  <text x="654" y="2077" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  com o par ordenado e exclui o pedido.</text>
+  </g>
+  <g id="public.amizade">
+  <rect x="640" y="2125" width="580" height="282" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="641" y="2126" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="654" y="2151" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">amizade</text>
+  <text x="654" y="2186" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="924" y="2186" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="2202" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="654" y="2228" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario1_id</text>
+  <text x="924" y="2228" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="2244" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="2244" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="654" y="2270" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario2_id</text>
+  <text x="924" y="2270" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="2286" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="2286" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="654" y="2312" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">estabelecida_em</text>
+  <text x="924" y="2312" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="924" y="2328" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  <path d="M654 2341 H1206" stroke="#a9b8d0"/>
+  <text x="654" y="2357" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( usuario1_id &lt; usuario2_id )</text>
+  <text x="654" y="2376" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE (usuario1_id, usuario2_id)</text>
+  </g>
+  <g id="public.lista_bloqueio">
+  <rect x="640" y="2424" width="580" height="198" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="641" y="2425" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="654" y="2450" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">lista_bloqueio</text>
+  <text x="654" y="2485" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario_id</text>
+  <text x="924" y="2485" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="2501" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="2501" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="654" y="2527" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">bloqueado_id</text>
+  <text x="924" y="2527" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="2543" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="2543" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <path d="M654 2556 H1206" stroke="#a9b8d0"/>
+  <text x="654" y="2572" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK (usuario_id, bloqueado_id)</text>
+  <text x="654" y="2591" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( usuario_id &lt;&gt; bloqueado_id )</text>
+  </g>
+  <text x="640" y="2657" fill="#654497" font-family="sans-serif" font-size="21" font-weight="700" text-anchor="start">Mensageria · schema public</text>
+  <g id="public.outbox">
+  <rect x="640" y="2674" width="580" height="389" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="641" y="2675" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="654" y="2700" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">outbox</text>
+  <text x="654" y="2735" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="924" y="2735" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="2751" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="654" y="2777" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">tipo_agregado</text>
+  <text x="924" y="2777" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(25)</text>
+  <text x="654" y="2819" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id_agregado</text>
+  <text x="924" y="2819" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="924" y="2835" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="654" y="2861" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">tipo_evento</text>
+  <text x="924" y="2861" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(40)</text>
+  <text x="654" y="2903" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">payload</text>
+  <text x="924" y="2903" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">JSONB</text>
+  <text x="654" y="2945" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">criado_em</text>
+  <text x="924" y="2945" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="924" y="2961" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  <text x="654" y="2987" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">publicado_em</text>
+  <text x="924" y="2987" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="924" y="3003" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT NULL</text>
+  <path d="M654 3016 H1206" stroke="#a9b8d0"/>
+  <text x="654" y="3032" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">id_agregado é uma referência lógica, sem FK.</text>
+  </g>
+  <text x="1248" y="159" fill="#654497" font-family="sans-serif" font-size="21" font-weight="700" text-anchor="start">Progressão</text>
+  <g id="public.limite_nivel">
+  <rect x="1248" y="176" width="580" height="138" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="1249" y="177" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="1262" y="202" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">limite_nivel</text>
+  <text x="1262" y="237" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">nivel</text>
+  <text x="1532" y="237" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="1532" y="253" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="1262" y="279" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">xp_necessario</text>
+  <text x="1532" y="279" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="1532" y="295" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  </g>
+  <g id="public.patente">
+  <rect x="1248" y="331" width="580" height="264" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="1249" y="332" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="1262" y="357" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">patente</text>
+  <text x="1262" y="392" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="1532" y="392" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="408" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="1262" y="434" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">codigo</text>
+  <text x="1532" y="434" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(35)</text>
+  <text x="1532" y="450" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE NOT NULL</text>
+  <text x="1262" y="476" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">nome</text>
+  <text x="1532" y="476" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(35)</text>
+  <text x="1532" y="492" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE NOT NULL</text>
+  <text x="1262" y="518" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">nivel_minimo</text>
+  <text x="1532" y="518" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="1532" y="534" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE NOT NULL</text>
+  <text x="1262" y="534" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → limite_nivel.nivel</text>
+  <text x="1262" y="560" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">imagem_titulo</text>
+  <text x="1532" y="560" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  </g>
+  <g id="public.insignia">
+  <rect x="1248" y="612" width="580" height="432" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="1249" y="613" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="1262" y="638" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">insignia</text>
+  <text x="1262" y="673" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="1532" y="673" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="689" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="1262" y="715" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">codigo</text>
+  <text x="1532" y="715" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(50)</text>
+  <text x="1532" y="731" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE NOT NULL</text>
+  <text x="1262" y="757" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">nome</text>
+  <text x="1532" y="757" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(50)</text>
+  <text x="1532" y="773" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE NOT NULL</text>
+  <text x="1262" y="799" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">descricao</text>
+  <text x="1532" y="799" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  <text x="1262" y="841" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">icone</text>
+  <text x="1532" y="841" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  <text x="1262" y="883" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">xp_recompensa</text>
+  <text x="1532" y="883" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="1532" y="899" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="925" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">criterio_json</text>
+  <text x="1532" y="925" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">JSONB</text>
+  <text x="1532" y="941" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="967" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">tipo_criterio</text>
+  <text x="1532" y="967" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(25)</text>
+  <text x="1262" y="1009" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">contagem_alvo</text>
+  <text x="1532" y="1009" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="1532" y="1025" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL DEFAULT 1</text>
+  </g>
+  <g id="public.constelacao">
+  <rect x="1248" y="1061" width="580" height="390" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="1249" y="1062" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="1262" y="1087" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">constelacao</text>
+  <text x="1262" y="1122" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="1532" y="1122" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="1138" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="1262" y="1164" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">codigo</text>
+  <text x="1532" y="1164" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(30)</text>
+  <text x="1532" y="1180" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE NOT NULL</text>
+  <text x="1262" y="1206" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">nome</text>
+  <text x="1532" y="1206" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">VARCHAR(30)</text>
+  <text x="1532" y="1222" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE NOT NULL</text>
+  <text x="1262" y="1248" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">xp_recompensa</text>
+  <text x="1532" y="1248" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="1532" y="1264" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="1290" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">qtd_estrelas</text>
+  <text x="1532" y="1290" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="1532" y="1306" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="1332" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">qtd_insignias_requeridas</text>
+  <text x="1532" y="1332" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="1532" y="1348" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="1374" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">descricao</text>
+  <text x="1532" y="1374" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  <text x="1262" y="1416" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">asset_svg</text>
+  <text x="1532" y="1416" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TEXT</text>
+  </g>
+  <g id="public.insignia_usuario">
+  <rect x="1248" y="1468" width="580" height="263" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="1249" y="1469" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="1262" y="1494" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">insignia_usuario</text>
+  <text x="1262" y="1529" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario_id</text>
+  <text x="1532" y="1529" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="1545" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="1545" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="1262" y="1571" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">insignia_id</text>
+  <text x="1532" y="1571" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="1587" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="1587" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → insignia.id</text>
+  <text x="1262" y="1613" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">desbloqueado_em</text>
+  <text x="1532" y="1613" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="1262" y="1655" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">contagem_progresso</text>
+  <text x="1532" y="1655" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="1532" y="1671" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <path d="M1262 1684 H1814" stroke="#a9b8d0"/>
+  <text x="1262" y="1700" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK (usuario_id, insignia_id)</text>
+  </g>
+  <g id="public.insignia_constelacao">
+  <rect x="1248" y="1748" width="580" height="179" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="1249" y="1749" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="1262" y="1774" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">insignia_constelacao</text>
+  <text x="1262" y="1809" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">constelacao_id</text>
+  <text x="1532" y="1809" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="1825" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="1825" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → constelacao.id</text>
+  <text x="1262" y="1851" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">insignia_id</text>
+  <text x="1532" y="1851" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="1867" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="1867" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → insignia.id</text>
+  <path d="M1262 1880 H1814" stroke="#a9b8d0"/>
+  <text x="1262" y="1896" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK (constelacao_id, insignia_id)</text>
+  </g>
+  <g id="public.constelacao_usuario">
+  <rect x="1248" y="1944" width="580" height="221" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="1249" y="1945" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="1262" y="1970" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">constelacao_usuario</text>
+  <text x="1262" y="2005" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">constelacao_id</text>
+  <text x="1532" y="2005" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="2021" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="2021" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → constelacao.id</text>
+  <text x="1262" y="2047" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario_id</text>
+  <text x="1532" y="2047" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="2063" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="2063" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="1262" y="2089" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">desbloqueado_em</text>
+  <text x="1532" y="2089" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="1532" y="2105" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  <path d="M1262 2118 H1814" stroke="#a9b8d0"/>
+  <text x="1262" y="2134" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK (constelacao_id, usuario_id)</text>
+  </g>
+  <g id="public.ganho_xp">
+  <rect x="1248" y="2182" width="580" height="522" rx="9" fill="white" stroke="#a9b8d0"/>
+  <rect x="1249" y="2183" width="578" height="39" rx="9" fill="#eeebf9" stroke="none"/>
+  <text x="1262" y="2208" fill="#654497" font-family="monospace" font-size="17" font-weight="700" text-anchor="start">ganho_xp</text>
+  <text x="1262" y="2243" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">id</text>
+  <text x="1532" y="2243" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="2259" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">PK</text>
+  <text x="1262" y="2285" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">usuario_id</text>
+  <text x="1532" y="2285" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1532" y="2301" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="2301" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → usuario.id</text>
+  <text x="1262" y="2327" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">quantidade</text>
+  <text x="1532" y="2327" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">INTEGER</text>
+  <text x="1532" y="2343" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">NOT NULL</text>
+  <text x="1262" y="2369" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">origem_sessao</text>
+  <text x="1532" y="2369" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1262" y="2385" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → sessao.id</text>
+  <text x="1262" y="2411" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">origem_constelacao</text>
+  <text x="1532" y="2411" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1262" y="2427" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → constelacao.id</text>
+  <text x="1262" y="2453" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">origem_insignia</text>
+  <text x="1532" y="2453" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">UUID</text>
+  <text x="1262" y="2469" fill="#2454a6" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">FK → insignia.id</text>
+  <text x="1262" y="2495" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="700" text-anchor="start">atribuido_em</text>
+  <text x="1532" y="2495" fill="#1d2c46" font-family="monospace" font-size="14" font-weight="400" text-anchor="start">TIMESTAMPTZ</text>
+  <text x="1532" y="2511" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">DEFAULT CURRENT_TIMESTAMP</text>
+  <path d="M1262 2524 H1814" stroke="#a9b8d0"/>
+  <text x="1262" y="2540" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">CHECK ( num_nonnulls(origem_sessao, origem_constelacao, origem_insignia) =</text>
+  <text x="1262" y="2559" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  1 )</text>
+  <text x="1262" y="2578" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE INDEX uq_ganho_xp_sessao (origem_sessao) WHERE origem_sessao IS NOT</text>
+  <text x="1262" y="2597" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  NULL</text>
+  <text x="1262" y="2616" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE INDEX uq_ganho_xp_insignia (usuario_id, origem_insignia) WHERE</text>
+  <text x="1262" y="2635" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  origem_insignia IS NOT NULL</text>
+  <text x="1262" y="2654" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">UNIQUE INDEX uq_ganho_xp_constelacao (usuario_id, origem_constelacao)</text>
+  <text x="1262" y="2673" fill="#415471" font-family="monospace" font-size="12" font-weight="400" text-anchor="start">  WHERE origem_constelacao IS NOT NULL</text>
+  </g>
+</svg>

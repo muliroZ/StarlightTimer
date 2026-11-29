@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="720" viewBox="0 0 1240 720" role="img" aria-labelledby="title description">
+  <title id="title">StarlightTimer — Macro-arquitetura</title>
+  <desc id="description">O navegador acessa o nginx, que serve a SPA e encaminha rotas à API. A API registra dados e outbox no PostgreSQL e publica no Kafka. O worker consome o Kafka e grava no schema de auditoria do mesmo PostgreSQL.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#2454a6"/></marker>
+  </defs>
+  <rect width="1240" height="720" fill="#f3f6fc"/>
+  <text x="32" y="53" fill="#1d2c46" font-family="sans-serif" font-size="29" font-weight="700" text-anchor="start">StarlightTimer — Macro-arquitetura</text>
+  <text x="32" y="80" fill="#415471" font-family="sans-serif" font-size="17" font-weight="400" text-anchor="start">Topologia da aplicação no Docker Compose</text>
+  <rect x="656" y="516" width="552" height="158" rx="9" fill="#e6eefb" stroke="#a3b6d9"/>
+  <text x="926" y="542" fill="#1d2c46" font-family="sans-serif" font-size="19" font-weight="700" text-anchor="middle">PostgreSQL · star-db</text>
+  <path d="M225 201 H303" fill="none" stroke="#2454a6" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M530 201 H665" fill="none" stroke="#2454a6" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M935 201 H998" fill="none" stroke="#2454a6" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="7 5"/>
+  <path d="M718 269 V581" fill="none" stroke="#2454a6" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M892 269 V332" fill="none" stroke="#2454a6" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M1003 386 H1066" fill="none" stroke="#2454a6" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M1137 443 V581" fill="none" stroke="#2454a6" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="264" y="185" fill="#2454a6" font-family="sans-serif" font-size="14" font-weight="400" text-anchor="middle">HTTP</text>
+  <text x="597" y="154" fill="#2454a6" font-family="sans-serif" font-size="15" font-weight="700" text-anchor="middle">Proxy HTTP</text>
+  <text x="597" y="175" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="middle">/api/**</text>
+  <text x="597" y="194" fill="#415471" font-family="sans-serif" font-size="12" font-weight="400" text-anchor="middle">Swagger / OpenAPI</text>
+  <text x="700" y="323" fill="#2454a6" font-family="sans-serif" font-size="14" font-weight="400" text-anchor="end">Lê dados de negócio</text>
+  <text x="700" y="345" fill="#2454a6" font-family="sans-serif" font-size="14" font-weight="400" text-anchor="end">Grava dados e outbox</text>
+  <text x="700" y="367" fill="#2454a6" font-family="sans-serif" font-size="14" font-weight="400" text-anchor="end">na mesma transação</text>
+  <text x="910" y="309" fill="#2454a6" font-family="sans-serif" font-size="14" font-weight="400" text-anchor="start">Publica pendências do outbox</text>
+  <text x="1034" y="370" fill="#2454a6" font-family="sans-serif" font-size="12" font-weight="400" text-anchor="middle">Consome</text>
+  <text x="1119" y="479" fill="#2454a6" font-family="sans-serif" font-size="14" font-weight="400" text-anchor="end">Insere com deduplicação por ID</text>
+  <rect x="32" y="145" width="193" height="112" rx="9" fill="white" stroke="#a9b8d0"/>
+  <text x="46" y="175" fill="#1d2c46" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="start">Navegador</text>
+  <text x="46" y="198" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">SPA · React + TypeScript</text>
+  <rect x="303" y="132" width="227" height="138" rx="9" fill="white" stroke="#a9b8d0"/>
+  <text x="317" y="162" fill="#1d2c46" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="start">nginx · star-web</text>
+  <text x="317" y="185" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Serve a SPA e os assets</text>
+  <text x="317" y="205" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Proxy reverso na mesma origem</text>
+  <text x="317" y="225" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Loopback · 8088 por padrão</text>
+  <rect x="665" y="125" width="270" height="144" rx="9" fill="white" stroke="#a9b8d0"/>
+  <text x="679" y="155" fill="#1d2c46" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="start">API · star-api</text>
+  <text x="679" y="178" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Java + Spring Boot</text>
+  <text x="679" y="198" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Módulos de negócio e eventos internos</text>
+  <text x="679" y="218" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Publicador agendado do outbox</text>
+  <rect x="998" y="145" width="210" height="112" rx="9" fill="white" stroke="#a9b8d0"/>
+  <text x="1012" y="175" fill="#1d2c46" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="start">Redis · star-redis</text>
+  <text x="1012" y="198" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Cache configurado</text>
+  <text x="1012" y="218" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Padrão previsto · cache-aside</text>
+  <rect x="832" y="332" width="171" height="111" rx="9" fill="white" stroke="#a9b8d0"/>
+  <text x="846" y="362" fill="#1d2c46" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="start">Kafka</text>
+  <text x="846" y="385" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">star-kafka</text>
+  <text x="846" y="405" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Tópicos de domínio</text>
+  <text x="846" y="425" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Envelope v1</text>
+  <rect x="1066" y="332" width="142" height="111" rx="9" fill="white" stroke="#a9b8d0"/>
+  <text x="1080" y="362" fill="#1d2c46" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="start">star-audit</text>
+  <text x="1080" y="385" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Worker Go</text>
+  <text x="1080" y="405" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Auditoria</text>
+  <rect x="675" y="581" width="247" height="75" rx="9" fill="white" stroke="#a9b8d0"/>
+  <text x="689" y="611" fill="#1d2c46" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="start">public</text>
+  <text x="689" y="634" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Tabelas de negócio e outbox</text>
+  <rect x="945" y="581" width="244" height="75" rx="9" fill="white" stroke="#a9b8d0"/>
+  <text x="959" y="611" fill="#1d2c46" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="start">auditoria</text>
+  <text x="959" y="634" fill="#415471" font-family="sans-serif" font-size="13" font-weight="400" text-anchor="start">Tabela evento</text>
+  <text x="32" y="419" fill="#1d2c46" font-family="sans-serif" font-size="19" font-weight="700" text-anchor="start">Fluxo de auditoria</text>
+  <text x="32" y="448" fill="#415471" font-family="sans-serif" font-size="15" font-weight="400" text-anchor="start">O worker confirma o offset após gravar o evento ou detectar uma duplicata.</text>
+  <text x="32" y="474" fill="#415471" font-family="sans-serif" font-size="15" font-weight="400" text-anchor="start">Os schemas usam papéis de banco separados para API e auditoria.</text>
+  <text x="32" y="568" fill="#1d2c46" font-family="sans-serif" font-size="19" font-weight="700" text-anchor="start">Cache-aside</text>
+  <text x="32" y="597" fill="#415471" font-family="sans-serif" font-size="15" font-weight="400" text-anchor="start">Em caso de miss, a API lê o PostgreSQL e pode popular o Redis.</text>
+  <text x="32" y="623" fill="#415471" font-family="sans-serif" font-size="15" font-weight="400" text-anchor="start">A seta tracejada indica o fluxo de cache previsto.</text>
+</svg>
