@@ -1,0 +1,93 @@
+.stellar-timer {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.stellar-timer__star {
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 200px);
+}
+
+.stellar-timer__star > * {
+  grid-area: 1 / 1;
+}
+
+.stellar-timer__ring {
+  display: block;
+  inline-size: 100%;
+  fill: none;
+  stroke-width: 2;
+}
+
+.stellar-timer__track {
+  stroke: var(--slt-border);
+}
+
+.stellar-timer__arc {
+  stroke: var(--stage-ring);
+  stroke-linecap: butt;
+  transition: stroke-dashoffset .9s linear;
+}
+
+.stellar-timer__halo {
+  inline-size: min(100%, calc(var(--stage-core-size) + var(--stage-glow)));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--stage-halo);
+  filter: blur(18px);
+  opacity: .5;
+  animation: slt-halo 6.5s ease-in-out infinite alternate;
+}
+
+.stellar-timer__core {
+  inline-size: var(--stage-core-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--slt-text-bright), var(--stage-ring) 70%);
+  box-shadow: 0 0 var(--stage-glow) var(--stage-halo);
+  animation: slt-pulse 3.4s ease-in-out infinite alternate;
+}
+
+.stellar-timer__remaining {
+  color: var(--slt-text-bright);
+  font: 300 52px / 1 var(--slt-font-ibm-plex-mono), monospace;
+  letter-spacing: .04em;
+}
+
+.stellar-timer__stage {
+  color: var(--slt-text-muted);
+  font: 400 12px var(--slt-font-ibm-plex-mono), monospace;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+@keyframes slt-pulse {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes slt-halo {
+  from {
+    transform: scale(1);
+    opacity: .5;
+  }
+
+  to {
+    transform: scale(1.18);
+    opacity: .15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stellar-timer__core,
+  .stellar-timer__halo {
+    animation: none;
+  }
+}
