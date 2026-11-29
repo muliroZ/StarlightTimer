@@ -1,8 +1,10 @@
 # Guia de desenvolvimento — StarlightTimer
 
-Este guia segue o contexto do projeto. O ER define o schema e o diagrama de macro-arquitetura define a topologia. As decisões D-1 a D-11 estão em `10-domain-rules-decisions.md` no Obsidian.
+Este guia segue o contexto do projeto. O [ER original](docs/assets/modelo-er.png) mostra as entidades e seus relacionamentos. O [diagrama de macro-arquitetura](docs/assets/macro-arquitetura.svg) mostra a topologia e os fluxos de dados. A [cena original do macro](docs/assets/Macro-arquitetura.md) pode ser aberta no Obsidian com o Excalidraw. As decisões D-1 a D-11 estão em `10-domain-rules-decisions.md` no Obsidian.
 
 ## 1. Arquitetura e dependências
+
+O ER original já inclui identidade por senha, outbox e auditoria. Ainda há diferenças de detalhe entre o desenho e as [migrations Flyway](src/main/resources/db/migration). Por exemplo, os limites de foco e pausa são restrições de `configuracoes_usuario` na V1, e `ganho_xp` tem FKs para `sessao`, `constelacao` e `insignia` na V3.
 
 A API usa Spring MVC. Controllers chamam serviços diretamente. Os serviços coordenam os casos de uso e delimitam as transações. Regras e transições do modelo de negócio são escritas em Java puro. Entidades JPA representam o schema e são convertidas por mapeadores.
 
@@ -59,7 +61,7 @@ Os pacotes usam nomes em inglês. Modelos, métodos, campos e mensagens usam por
 ### Persistência, cache e eventos
 
 - Mudanças de schema começam no ER e viram uma nova migration Flyway. Nunca edite migrations já mergeadas em `dev`; mantenha `ddl-auto=validate`.
-- PostgreSQL é a fonte da verdade. Redis usa cache-aside; escritas invalidam o cache e falha de cache é tratada como miss. A validação de conclusão de sessão lê estado autoritativo do banco.
+- PostgreSQL é a fonte da verdade. Redis está configurado, e o padrão previsto para as leituras cacheadas é cache-aside. Nesse padrão, escritas invalidam as chaves correspondentes e falhas de cache são tratadas como miss. A validação de conclusão de sessão lê estado autoritativo do banco.
 - A progressão reage a eventos internos de conclusão, com XP consistente na mesma transação da sessão. O ledger `ganho_xp` é append-only e `perfil.xp_total` é seu cache transacional.
 - Eventos externos são gravados no outbox na transação de negócio e publicados depois no Kafka. Consumidores precisam ser idempotentes. A tabela de outbox deve estar no ER antes da migration (BL-12).
 - O aceite de amizade atualiza o status do pedido; o trigger cria a amizade e exclui o pedido. O repositório faz flush, e o caso de uso carrega a amizade para a resposta.
