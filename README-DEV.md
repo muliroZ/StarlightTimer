@@ -1,8 +1,10 @@
 # Guia de desenvolvimento — StarlightTimer
 
-Este guia segue o contexto do projeto. O [diagrama entidade-relacionamento](docs/assets/modelo-er.svg) define os schemas da aplicação. O [diagrama de macro-arquitetura](docs/assets/macro-arquitetura.svg) mostra a topologia e os fluxos de dados. As decisões D-1 a D-11 estão em `10-domain-rules-decisions.md` no Obsidian.
+Este guia segue o contexto do projeto. O [ER original](docs/assets/modelo-er.png) mostra as entidades e seus relacionamentos. O [diagrama de macro-arquitetura](docs/assets/macro-arquitetura.svg) mostra a topologia e os fluxos de dados. A [cena original do macro](docs/assets/Macro-arquitetura.md) pode ser aberta no Obsidian com o Excalidraw. As decisões D-1 a D-11 estão em `10-domain-rules-decisions.md` no Obsidian.
 
 ## 1. Arquitetura e dependências
+
+O ER original já inclui identidade por senha, outbox e auditoria. Ainda há diferenças de detalhe entre o desenho e as [migrations Flyway](src/main/resources/db/migration). Por exemplo, os limites de foco e pausa são restrições de `configuracoes_usuario` na V1, e `ganho_xp` tem FKs para `sessao`, `constelacao` e `insignia` na V3.
 
 A API usa Spring MVC. Controllers chamam serviços diretamente. Os serviços coordenam os casos de uso e delimitam as transações. Regras e transições do modelo de negócio são escritas em Java puro. Entidades JPA representam o schema e são convertidas por mapeadores.
 
