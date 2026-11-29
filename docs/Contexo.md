@@ -693,6 +693,8 @@ Consulte [[Backlog]] para andamento, issues e marcos. Esta seção mantém a ref
 | **A-2** Cadastro | No MVP, cadastro e login usam apenas e-mail e senha. O login fica disponível após o cadastro, sem confirmação de e-mail. | [#66](https://github.com/muliroZ/StarlightTimer/issues/66) |
 | **T-2** Versões               | Java 21, Spring Boot 4.1.1                                                     | `pom.xml`                     |
 | **T-3** Migrations            | Flyway                                                                         | `pom.xml`                     |
+| **T-9** Convenções de API | Rotas, campos JSON, datas, paginação e erros `ProblemDetail` definidos em [12-api-conventions](12-api-conventions.md) | [#82](https://github.com/muliroZ/StarlightTimer/issues/82) |
+| **T-10** OpenAPI | Spec do springdoc como referência do contrato; tipos do frontend à mão no MVP | [#82](https://github.com/muliroZ/StarlightTimer/issues/82) |
 | **Q-2** Branches e review     | `main`/`dev`/`<tipo>/*`                                                        | Doc 06                        |
 | **Q-3** Rastreador de issues  | GitHub Issues com templates e triagem automática                               | `.github/`                    |
 | **D-1 a D-11**                | Regras fechadas; curva até nível 60, 12 patentes, 22 insígnias, 6 constelações | [10-domain-rules-decisions](10-domain-rules-decisions) |
