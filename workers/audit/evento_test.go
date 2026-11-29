@@ -13,6 +13,7 @@ func TestLerEventoAuditado(t *testing.T) {
 		payload  string
 	}{
 		{"sessao-concluida", "starlight.sessoes", "sessao", `{"usuario_id":"88888888-8888-8888-8888-888888888888","tipo_sessao":"FOCUS","tempo_de_foco_segundos":1500}`},
+		{"sessao-iniciada", "starlight.sessoes", "sessao", `{"usuario_id":"88888888-8888-8888-8888-888888888888","tipo_sessao":"FOCUS","duracao_planejada_segundos":1500}`},
 	}
 
 	for _, caso := range casos {

@@ -29,6 +29,7 @@ type origemEvento struct {
 
 var eventosAuditados = map[string]origemEvento{
 	"sessao-concluida": {"starlight.sessoes", "sessao"},
+	"sessao-iniciada":  {"starlight.sessoes", "sessao"},
 }
 
 func lerEvento(topico string, mensagem []byte) (evento, bool, error) {
