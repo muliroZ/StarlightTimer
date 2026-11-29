@@ -32,6 +32,7 @@ var eventosAuditados = map[string]origemEvento{
 	"sessao-iniciada":        {"starlight.sessoes", "sessao"},
 	"sessao-abandonada":      {"starlight.sessoes", "sessao"},
 	"pedido-amizade-enviado": {"starlight.pedidos-amizade", "pedido-amizade"},
+	"pedido-amizade-aceito":  {"starlight.pedidos-amizade", "pedido-amizade"},
 }
 
 func lerEvento(topico string, mensagem []byte) (evento, bool, error) {
