@@ -49,7 +49,7 @@ public class GerenciarCirculoSocialService {
             throw new RecursoNaoEncontradoException("Amigo nao encontrado");
         }
         var perfil = identidade.obterPerfilPublico(amigoId);
-        var resumoProgressao = progressao.consultar(amigoId);
+        var resumoProgressao = progressao.consultarPublico(amigoId);
         return PerfilAmigo.de(perfil, resumoProgressao);
     }
 

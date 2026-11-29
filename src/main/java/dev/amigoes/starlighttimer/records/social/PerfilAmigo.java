@@ -1,7 +1,7 @@
 package dev.amigoes.starlighttimer.records.social;
 
 import dev.amigoes.starlighttimer.records.identity.ResumoPerfilPublico;
-import dev.amigoes.starlighttimer.records.progression.ResumoProgressao;
+import dev.amigoes.starlighttimer.records.progression.ResumoProgressaoPublica;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -30,14 +30,13 @@ public record PerfilAmigo(
         constelacoes = List.copyOf(constelacoes);
     }
 
-    public static PerfilAmigo de(ResumoPerfilPublico perfil, ResumoProgressao progressao) {
+    public static PerfilAmigo de(ResumoPerfilPublico perfil, ResumoProgressaoPublica progressao) {
         var patente = new Patente(
                 progressao.patente().codigo(),
                 progressao.patente().nome(),
                 progressao.patente().imagemTitulo()
         );
         var insigniasDesbloqueadas = progressao.insignias().stream()
-                .filter(ResumoProgressao.Insignia::desbloqueada)
                 .map(item -> new Insignia(
                         item.codigo(),
                         item.nome(),
@@ -47,7 +46,6 @@ public record PerfilAmigo(
                 ))
                 .toList();
         var constelacoesDesbloqueadas = progressao.constelacoes().stream()
-                .filter(ResumoProgressao.Constelacao::desbloqueada)
                 .map(item -> new Constelacao(
                         item.codigo(),
                         item.nome(),

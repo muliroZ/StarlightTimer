@@ -1,5 +1,6 @@
 package dev.amigoes.starlighttimer.core.progression.persistence;
 
+import dev.amigoes.starlighttimer.records.progression.AgregadosFoco;
 import dev.amigoes.starlighttimer.records.progression.DadosPerfilProgressao;
 import dev.amigoes.starlighttimer.records.progression.HistoricoProgressao;
 
@@ -39,6 +40,23 @@ public class ProgressaoRepository {
                 rs.getObject("sessao_id", UUID.class),
                 rs.getObject("criado_em", java.time.OffsetDateTime.class).toInstant()), usuarioId);
         return new HistoricoProgressao(ZoneId.of(fuso), ciclos, notas);
+    }
+
+    public AgregadosFoco carregarAgregadosFoco(UUID usuarioId) {
+        var totais = jdbc.queryForObject("""
+                SELECT COUNT(*) AS estrelas, COALESCE(SUM(tempo_de_foco), 0) AS segundos
+                  FROM sessao
+                 WHERE usuario_id = ? AND status = 'COMPLETED' AND tipo = 'FOCUS'
+                """, (rs, n) -> new long[]{rs.getLong("estrelas"), rs.getLong("segundos")}, usuarioId);
+        var dias = jdbc.query("""
+                SELECT DISTINCT dia_local
+                  FROM sessao
+                 WHERE usuario_id = ? AND status = 'COMPLETED' AND tipo = 'FOCUS'
+                 ORDER BY dia_local DESC
+                """, (rs, n) -> rs.getDate("dia_local").toLocalDate(), usuarioId);
+        long estrelas = totais == null ? 0L : totais[0];
+        long segundos = totais == null ? 0L : totais[1];
+        return new AgregadosFoco(estrelas, segundos, dias);
     }
 
     public int bloquearEObterTotal(UUID usuarioId) {
