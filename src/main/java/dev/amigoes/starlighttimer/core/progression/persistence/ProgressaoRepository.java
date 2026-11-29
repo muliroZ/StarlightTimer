@@ -7,8 +7,10 @@ import dev.amigoes.starlighttimer.records.progression.HistoricoProgressao;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -43,20 +45,20 @@ public class ProgressaoRepository {
     }
 
     public AgregadosFoco carregarAgregadosFoco(UUID usuarioId) {
-        var totais = jdbc.queryForObject("""
-                SELECT COUNT(*) AS estrelas, COALESCE(SUM(tempo_de_foco), 0) AS segundos
+        var dias = new ArrayList<LocalDate>();
+        long[] totais = new long[2];
+        jdbc.query("""
+                SELECT dia_local, COUNT(*) AS estrelas, COALESCE(SUM(tempo_de_foco), 0) AS segundos
                   FROM sessao
                  WHERE usuario_id = ? AND status = 'COMPLETED' AND tipo = 'FOCUS'
-                """, (rs, n) -> new long[]{rs.getLong("estrelas"), rs.getLong("segundos")}, usuarioId);
-        var dias = jdbc.query("""
-                SELECT DISTINCT dia_local
-                  FROM sessao
-                 WHERE usuario_id = ? AND status = 'COMPLETED' AND tipo = 'FOCUS'
+                 GROUP BY dia_local
                  ORDER BY dia_local DESC
-                """, (rs, n) -> rs.getDate("dia_local").toLocalDate(), usuarioId);
-        long estrelas = totais == null ? 0L : totais[0];
-        long segundos = totais == null ? 0L : totais[1];
-        return new AgregadosFoco(estrelas, segundos, dias);
+                """, rs -> {
+            dias.add(rs.getDate("dia_local").toLocalDate());
+            totais[0] += rs.getLong("estrelas");
+            totais[1] += rs.getLong("segundos");
+        }, usuarioId);
+        return new AgregadosFoco(totais[0], totais[1], dias);
     }
 
     public int bloquearEObterTotal(UUID usuarioId) {
