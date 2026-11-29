@@ -5,6 +5,7 @@ import dev.amigoes.starlighttimer.core.session.usecase.EncerrarSessoesVencidasSe
 import dev.amigoes.starlighttimer.enums.session.StatusSessao;
 import dev.amigoes.starlighttimer.enums.session.TipoSessao;
 import dev.amigoes.starlighttimer.enums.social.AcaoPedidoAmizade;
+import dev.amigoes.starlighttimer.records.identity.AtualizarPerfilRequest;
 import dev.amigoes.starlighttimer.records.identity.CadastroContaRequest;
 import dev.amigoes.starlighttimer.records.identity.ContaCriadaResponse;
 import dev.amigoes.starlighttimer.records.identity.LoginRequest;
@@ -242,6 +243,65 @@ class FluxoApiTest extends AbstractIntegrationTest {
                 """, Long.class, amizade.usuario1Id(), amizade.usuario2Id())).isEqualTo(1L);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM pedido_amizade WHERE id = ?", Long.class, pedido))
                 .isZero();
+    }
+
+    @Test
+    void perfilDeAmigoExpoeMatrizL5EOcultaPrivadosNaoAmigosEBloqueados() throws Exception {
+        Conta usuario = cadastrarELogar();
+        Conta amigo = cadastrarELogar();
+
+        mvc.perform(autorizar(patch("/api/v1/me/perfil"), amigo.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(new AtualizarPerfilRequest(null, null, "Foco nas estrelas", null))))
+                .andExpect(status().isOk());
+
+        UUID sessao = iniciarFoco(amigo.token(), DURACAO_FOCO);
+        relogio.avancar(Duration.ofSeconds(DURACAO_FOCO));
+        transicionar(amigo.token(), sessao, StatusSessao.COMPLETED)
+                .andExpect(status().isOk());
+
+        mvc.perform(autorizar(get("/api/v1/amigos/{id}/perfil", amigo.id()), usuario.token()))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+
+        var envio = mvc.perform(autorizar(post(PEDIDOS), usuario.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(new EnviarPedidoAmizadeRequest(amigo.id()))))
+                .andExpect(status().isCreated());
+        UUID pedido = lerResposta(envio, PedidoAmizadeResponse.class).id();
+
+        mvc.perform(autorizar(patch(PEDIDOS + "/{id}", pedido), amigo.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(new ResponderPedidoAmizadeRequest(AcaoPedidoAmizade.ACEITAR))))
+                .andExpect(status().isOk());
+
+        mvc.perform(autorizar(get("/api/v1/amigos/{id}/perfil", amigo.id()), usuario.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(amigo.id().toString()))
+                .andExpect(jsonPath("$.nomeExibido").value("Pessoa de teste"))
+                .andExpect(jsonPath("$.bio").value("Foco nas estrelas"))
+                .andExpect(jsonPath("$.nivel").value(2))
+                .andExpect(jsonPath("$.patente.codigo").exists())
+                .andExpect(jsonPath("$.xpTotal").value(75))
+                .andExpect(jsonPath("$.estrelasForjadas").value(1))
+                .andExpect(jsonPath("$.segundosEmOrbit").value(1500))
+                .andExpect(jsonPath("$.orbitAtual").value(1))
+                .andExpect(jsonPath("$.insignias.length()").value(1))
+                .andExpect(jsonPath("$.insignias[0].progresso").doesNotExist())
+                .andExpect(jsonPath("$.constelacoes.length()").value(0))
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.fusoHorario").doesNotExist())
+                .andExpect(jsonPath("$.xpAtual").doesNotExist())
+                .andExpect(jsonPath("$.xpDoProximoNivel").doesNotExist())
+                .andExpect(jsonPath("$.xpParaProximoNivel").doesNotExist())
+                .andExpect(jsonPath("$.anotacoes").doesNotExist());
+
+        mvc.perform(autorizar(post("/api/v1/me/bloqueios/{usuarioId}", usuario.id()), amigo.token()))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(autorizar(get("/api/v1/amigos/{id}/perfil", amigo.id()), usuario.token()))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
     @Test

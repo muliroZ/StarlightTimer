@@ -3,6 +3,7 @@ package dev.amigoes.starlighttimer.controller;
 import dev.amigoes.starlighttimer.core.social.usecase.GerenciarCirculoSocialService;
 import dev.amigoes.starlighttimer.records.social.AmigoResponse;
 import dev.amigoes.starlighttimer.records.social.PedidosPendentesResponse;
+import dev.amigoes.starlighttimer.records.social.PerfilAmigoResponse;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -28,6 +29,11 @@ public class CirculoSocialController {
     @GetMapping("/me/amigos")
     public List<AmigoResponse> listarAmigos() {
         return circulo.listarAmigos().stream().map(AmigoResponse::de).toList();
+    }
+
+    @GetMapping("/amigos/{id}/perfil")
+    public PerfilAmigoResponse obterPerfilAmigo(@PathVariable UUID id) {
+        return PerfilAmigoResponse.de(circulo.obterPerfilAmigo(id));
     }
 
     @GetMapping("/me/pedidos")

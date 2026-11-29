@@ -34,6 +34,6 @@ public class ConsultarIdentidadeService {
     public ResumoPerfilPublico obterPerfilPublico(UUID id) {
         var perfil = perfis.buscarPorUsuarioId(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Perfil nao encontrado"));
-        return new ResumoPerfilPublico(id, perfil.getNomeExibido(), perfil.getAvatar());
+        return new ResumoPerfilPublico(id, perfil.getNomeExibido(), perfil.getAvatar(), perfil.getBio());
     }
 }
