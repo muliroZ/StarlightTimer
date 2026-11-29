@@ -78,11 +78,25 @@ openssl rand -base64 48
 
 Antes de subir o Docker Compose ou iniciar a aplicação, preencha as variáveis em `.env`. Todos os perfis, inclusive `local`, exigem `JWT_SECRET` com pelo menos 32 bytes em UTF-8 e `JWT_VALIDITY_TIME` positivo. Use a saída do OpenSSL como valor de `JWT_SECRET` e mantenha `JWT_VALIDITY_TIME=3600000` para uma hora. Mantenha `.env` fora do versionamento.
 
+### Aplicação completa via Docker Compose
+
 ```bash
-docker compose up -d
+docker compose up -d --build
+```
+
+Abra `http://localhost:8088` ou use a porta configurada em `WEB_PORT`. O serviço `star-web` publica o nginx apenas no loopback. A SPA, as rotas `/api/**` e o Swagger em `/swagger-ui.html` usam a mesma origem e dispensam CORS. A API usa `SERVER_PORT` dentro da rede do Compose.
+
+### Desenvolvimento com Maven e Vite
+
+Suba apenas PostgreSQL, Redis e Kafka. Se a stack completa estiver em execução, pare `star-web` e `star-api` com `docker compose stop star-web star-api` antes de iniciar a API pelo Maven.
+
+```bash
+docker compose up -d star-db star-redis star-kafka
 ./mvnw -DskipTests compile
 ./mvnw -DskipTests spring-boot:run
 ```
+
+Neste modo, a API atende em `http://localhost:8081` por padrão e publica o health em `http://localhost:8081/actuator/health`. O Vite serve a SPA em `http://localhost:5173` quando iniciado conforme os passos de frontend abaixo.
 
 No Windows, use `mvnw.cmd`:
 
@@ -140,7 +154,7 @@ Configure `VITE_API_BASE_URL=/api` no `.env` da raiz. Se o seu `.env` ainda usa 
 
 Com PostgreSQL, Redis e Kafka ativos, inicie a API a partir da raiz com `SPRING_PROFILES_ACTIVE=jwt JWT_VALIDITY_TIME=60000 ./mvnw -DskipTests spring-boot:run`. Esse perfil valida o JWT. Para exercitar a renovação após o primeiro 401, aguarde a validade curta e a tolerância de relógio do validador.
 
-Em outro terminal, entre em `frontend/` e execute `bun install --frozen-lockfile` e `bun run dev`. Abra `http://localhost:5173`, a origem permitida pela API por padrão. Para rodar o Vite em outra origem, inclua-a na configuração existente `CORS_ALLOWED_ORIGINS`. Para a SPA publicada, configure o host para encaminhar `/api` à API e servir `index.html` para as rotas do navegador, incluindo `/login` e `/cadastro`.
+Em outro terminal, entre em `frontend/` e execute `bun install --frozen-lockfile` e `bun run dev`. Abra `http://localhost:5173`, a origem permitida pela API por padrão. Para rodar o Vite em outra origem, inclua-a na configuração existente `CORS_ALLOWED_ORIGINS`. Na [aplicação completa via Docker Compose](#aplicação-completa-via-docker-compose), `star-web` encaminha `/api/**` à API e serve a SPA também no acesso direto a rotas como `/login` e `/cadastro`.
 
 ### Acesso local sem JWT
 
