@@ -2,91 +2,59 @@
 
 Este guia segue o contexto do projeto (`AGENTS.md` na raiz ou `Contexo.md` nas notas do Obsidian). O ER define o schema e o diagrama de macro-arquitetura define a topologia. As decisões D-1 a D-11 estão em `10-domain-rules-decisions.md` no Obsidian.
 
-As camadas e os módulos usam nomes em inglês. A camada vem primeiro: `domain/progression`, `domain/session`, `app/session` e `adapters/session`. Nomes de domínio, métodos, campos e mensagens de exceção continuam em português; os sufixos de papel das classes usam inglês, como Service, Controller e Repository.
-
 ## 1. Arquitetura e dependências
 
-O backend usa arquitetura hexagonal por módulo de feature, com eventos internos entre módulos e Kafka via transactional outbox para consumidores externos.
+A API usa Spring MVC. Controllers chamam serviços diretamente. Os serviços coordenam os casos de uso e delimitam as transações. Regras e transições do modelo de negócio são escritas em Java puro. Entidades JPA representam o schema e são convertidas por mapeadores.
 
-O fluxo de dependência aponta para o núcleo:
-
-`adapters → app → domain`
-
-- `domain` contém modelos, invariantes, eventos e exceções, usando apenas Java e tipos do próprio domínio. Não importa Spring, JPA, Redis ou Kafka.
-- `app` contém portas e serviços que orquestram os casos de uso. Depende do domínio e das próprias portas. Serviços podem usar `@Service` e `@Transactional`; outros imports do Spring ficam fora dessa camada.
-- `adapters` implementa as portas de saída e traduz entradas externas para chamadas às portas de entrada.
-- `shared`, dentro de cada camada, contém tipos transversais e não importa módulos de feature. Beans e configurações transversais ficam em `config`.
-
-Um módulo acessa outro apenas por sua porta de entrada pública ou por evento de domínio interno. Não importa modelos, entidades JPA, repositórios ou serviços internos de outro módulo.
+As chamadas entre módulos passam pelas operações públicas dos serviços ou por eventos internos. Os repositórios usam Spring Data, `EntityManager` ou JDBC conforme a operação.
 
 ## 2. Organização dos pacotes
 
-O pacote base é `dev.amigoes.starlighttimer`. Os módulos do MVP são `identity`, `session`, `annotation`, `progression` e `social`. Tipos transversais ficam em `shared` dentro da camada correspondente; configurações transversais ficam em `config`.
-
-Cada camada é dividida por módulo. Dentro do módulo, use as subpastas em inglês correspondentes ao papel da classe:
-
 ```text
 dev.amigoes.starlighttimer/
-├── domain/
-│   ├── identity/
-│   ├── session/
-│   │   ├── entities/
-│   │   ├── enums/
-│   │   ├── events/
-│   │   └── exceptions/
+├── controller/
+├── service/
 │   ├── annotation/
+│   ├── identity/
 │   ├── progression/
-│   │   ├── entities/
-│   │   └── services/
-│   ├── social/
-│   └── shared/
-│       └── exceptions/
-├── app/
 │   ├── session/
-│   │   ├── dto/
-│   │   ├── ports/
-│   │   │   ├── in/
-│   │   │   └── out/
-│   │   └── usecases/
+│   └── social/
+├── repository/
+│   ├── annotation/
+│   ├── identity/
 │   ├── progression/
-│   └── shared/
-│       └── ports/out/
-├── adapters/
 │   ├── session/
-│   │   ├── in/web/
-│   │   └── out/persistence/
-│   ├── progression/
-│   └── shared/
-│       └── out/events/
+│   └── social/
+├── model/
+│   ├── domain/       # Por módulo
+│   └── jpa/         # Entidades, chaves e mapeadores por módulo
+├── records/
+├── enums/
+├── exceptions/
+├── events/
+│   └── kafka/
+│       ├── payloads/
+│       └── outbox/
 ├── config/
 └── StarlighttimerApplication.java
 ```
 
-Pacotes, pastas de camada e módulos usam inglês. Nomes de domínio, métodos, campos e mensagens de exceção usam português; sufixos que indicam o papel da classe usam inglês (Service, Controller, Repository, Mapper, Adapter, Entity, Request, Response, UseCase, Command, Port e Exception). Identificadores não têm acentos nem `ç`. Constantes de enum copiam exatamente os valores das migrations; nomes impostos por frameworks e o ponto de entrada gerado permanecem como estão.
+Os pacotes usam nomes em inglês. Modelos, métodos, campos e mensagens usam português. Identificadores evitam acentos e cedilha. Constantes persistidas em enums seguem os valores definidos nas migrations.
 
-| Papel | Exemplo |
-| --- | --- |
-| Modelo e evento | `Sessao`, `SessaoConcluida` |
-| Porta de entrada e comando | `IniciarSessaoUseCase`, `IniciarSessaoCommand` |
-| Serviço de aplicação | `IniciarSessaoService` |
-| Porta de saída | `SalvarSessaoPort` |
-| Persistência | `SessaoEntity`, `SessaoJpaRepository`, `SessaoMapper`, `SessaoPersistenceAdapter` |
-| Web | `SessaoController`, `IniciarSessaoRequest`, `SessaoResponse` |
-| Exceção | `DuracaoInvalidaException` |
-
-A árvore mostra a convenção para os módulos do MVP; diretórios sem implementação não precisam de classes artificiais. `PublicadorEventosPort` fica em `app/shared/ports/out`, e seu adaptador Spring em `adapters/shared/out/events`. `SessaoConcluida` é o contrato público em `domain/session/events`; a progressão reconhece foco por `ehFoco()`, sem importar `domain/session/enums`.
+- `controller` reúne endpoints e handlers HTTP. Comandos, respostas e outros records ficam em `records/<module>`, e enums em `enums/<module>`.
+- `service/<module>` reúne os serviços Spring. `service/identity` contém também `UsuarioAtualPort` e suas implementações para JWT e para o perfil local.
+- `repository/<module>` agrupa operações de persistência. `SessaoRepository` grava a sessão e seu registro de evento; `CirculoSocialRepository` reúne pedidos, amizades e bloqueios. Progressão usa `CatalogoProgressaoRepository` para os catálogos e `ProgressaoRepository` para histórico, XP e conquistas.
+- `model/domain/<module>` contém os modelos e regras em Java puro. `SessaoEvento` fica nesse pacote por representar o histórico do timer. Entidades JPA, chaves e mapeadores ficam em `model/jpa/<module>`.
+- `events` reúne eventos internos, listeners e o fluxo Kafka. `SessaoConcluida` dispara a concessão de XP. Os contratos Kafka ficam em `events/kafka`, com a gravação e a publicação em `events/kafka/outbox`.
+- `exceptions` contém exceções de domínio, e `config` reúne as configurações transversais.
 
 ## 3. Implementar um caso de uso
 
-1. Modele as invariantes e transições em `domain/<module>`. Injete `Clock` para leituras de tempo; não use `Instant.now()` ou `LocalDate.now()` sem relógio.
-2. Defina a porta de entrada e o comando em `app/<module>/ports/in`; declare as necessidades externas em `app/<module>/ports/out`.
-3. Implemente a orquestração em `app/<module>/usecases`, com dependências recebidas pelo construtor e a transação necessária ao fluxo.
-4. Implemente as portas de saída em `adapters/<module>/out`. Entidades JPA são separadas dos modelos de domínio, convertidas por mapeadores e declaram `@Table(name = ...)` explicitamente.
-5. Implemente o controlador em `adapters/<module>/in/web`, dependendo da porta de entrada. Receba e devolva DTOs próprios (`record`), com Bean Validation para formato e obrigatoriedade.
-6. Traduza exceções de domínio para `ProblemDetail` (RFC 9457) em `adapters/shared/in/web`. Invariantes de negócio permanecem no domínio.
-7. Registre os passos de verificação manual e os resultados no PR.
-
-Evite interfaces especulativas, mediadores genéricos, CQRS e event sourcing completo. Um catálogo somente leitura pode ter uma única porta de leitura.
+1. Modele as regras em `model/domain/<module>` e injete `Clock` nos serviços que precisam consultar a hora.
+2. Implemente a operação em `service/<module>`, com dependências no construtor e a transação adequada ao fluxo.
+3. Agrupe operações de banco relacionadas em `repository/<module>`. Declare `@Table(name = ...)` nas entidades JPA e use mapeadores para converter entre entidade e domínio.
+4. No controller, injete o serviço e use Bean Validation para formato e obrigatoriedade dos dados de entrada. Os handlers em `controller` traduzem exceções para `ProblemDetail` (RFC 9457).
+5. Registre os passos de verificação e os resultados no PR.
 
 ### Persistência, cache e eventos
 
@@ -94,20 +62,40 @@ Evite interfaces especulativas, mediadores genéricos, CQRS e event sourcing com
 - PostgreSQL é a fonte da verdade. Redis usa cache-aside; escritas invalidam o cache e falha de cache é tratada como miss. A validação de conclusão de sessão lê estado autoritativo do banco.
 - A progressão reage a eventos internos de conclusão, com XP consistente na mesma transação da sessão. O ledger `ganho_xp` é append-only e `perfil.xp_total` é seu cache transacional.
 - Eventos externos são gravados no outbox na transação de negócio e publicados depois no Kafka. Consumidores precisam ser idempotentes. A tabela de outbox deve estar no ER antes da migration (BL-12).
-- O aceite de amizade atualiza o status do pedido; o trigger cria a amizade e exclui o pedido. O adaptador conhece esse comportamento, faz flush e carrega a amizade para a resposta.
+- O aceite de amizade atualiza o status do pedido; o trigger cria a amizade e exclui o pedido. O repositório faz flush, e o caso de uso carrega a amizade para a resposta.
 
 ## 4. Ambiente local e verificação
 
 Pré-requisitos: Java 21, Docker, Docker Compose e Git. Use sempre o Maven Wrapper do repositório.
 
-Copie `.env.example` para `.env` e preencha as variáveis do ambiente. Não versione segredos.
+Copie `.env.example` para `.env`.
 
 ```bash
 cp .env.example .env
-docker compose up -d
+openssl rand -base64 48
+```
+
+Antes de subir o Docker Compose ou iniciar a aplicação, preencha as variáveis em `.env`. Todos os perfis, inclusive `local`, exigem `JWT_SECRET` com pelo menos 32 bytes em UTF-8 e `JWT_VALIDITY_TIME` positivo. Use a saída do OpenSSL como valor de `JWT_SECRET` e mantenha `JWT_VALIDITY_TIME=3600000` para uma hora. Mantenha `.env` fora do versionamento.
+
+### Aplicação completa via Docker Compose
+
+```bash
+docker compose up -d --build
+```
+
+Abra `http://localhost:8088` ou use a porta configurada em `WEB_PORT`. O serviço `star-web` publica o nginx apenas no loopback. A SPA, as rotas `/api/**` e o Swagger em `/swagger-ui.html` usam a mesma origem e dispensam CORS. A API usa `SERVER_PORT` dentro da rede do Compose.
+
+### Desenvolvimento com Maven e Vite
+
+Suba apenas PostgreSQL, Redis e Kafka. Se a stack completa estiver em execução, pare `star-web` e `star-api` com `docker compose stop star-web star-api` antes de iniciar a API pelo Maven.
+
+```bash
+docker compose up -d star-db star-redis star-kafka
 ./mvnw -DskipTests compile
 ./mvnw -DskipTests spring-boot:run
 ```
+
+Neste modo, a API atende em `http://localhost:8081` por padrão e publica o health em `http://localhost:8081/actuator/health`. O Vite serve a SPA em `http://localhost:5173` quando iniciado conforme os passos de frontend abaixo.
 
 No Windows, use `mvnw.cmd`:
 
@@ -123,15 +111,70 @@ Para empacotar ou executar a verificação de build:
 ./mvnw -DskipTests verify
 ```
 
-**Política vigente (§10.1 do contexto):** até a entrega de 06/11/2026, assistentes de IA não escrevem, alteram nem executam testes automatizados. A restrição permanece até a seção ser explicitamente atualizada; a passagem da data não libera testes por si só.
+**Política de testes (Q-4).** Assistentes de IA podem executar os testes relevantes. Podem escrever ou alterar testes quando a tarefa pedir, quando a política do projeto exigir ou para cobrir uma regressão concreta que a suíte existente não detecta.
 
-Use verificação manual: requisições HTTP, consultas SQL e inspeção de logs, com resultado esperado e observado no PR. Não altere arquivos de teste, dependências ou plugins de teste durante essa restrição.
+Priorize testes unitários para invariantes de domínio e testes de integração para persistência e transações. A primeira cobertura inclui conclusão e abandono de sessão, concessão única de XP, autorização de anotações e aceite de amizade via trigger. Use PostgreSQL via Testcontainers e inclua Redis nos cenários de cache. Mantenha o Docker disponível para os testes com containers.
+
+```bash
+./mvnw test
+```
+
+A CI verifica o build com `-DskipTests verify` durante a adoção inicial. A suíte passa a ser obrigatória quando sua execução na CI for reproduzível. Registre os testes executados e os passos manuais relevantes no PR.
+
+### Swagger e OpenAPI
+
+O springdoc gera a spec OpenAPI a partir dos controllers e dos records de `records/<module>`. Health, Swagger e a spec têm acesso público em todos os perfis.
+
+| Modo | Swagger UI | Spec JSON |
+| --- | --- | --- |
+| Maven | `http://localhost:8081/swagger-ui.html` | `http://localhost:8081/v3/api-docs` |
+| Docker Compose | `http://localhost:8088/swagger-ui.html` | `http://localhost:8088/v3/api-docs` |
+
+No Docker Compose, use a porta de `WEB_PORT` se ela tiver sido alterada. O nginx encaminha o Swagger e a spec à API na mesma origem da SPA.
+
+No perfil `local`, as rotas de negócio funcionam no **Try it out** sem token, com o usuário padrão. O Swagger não oferece campo para `X-Usuario-Id`; para operar como outro usuário, use `curl` conforme [Acesso local sem JWT](#acesso-local-sem-jwt). Fora do `local`, execute `POST /api/v1/auth/login` no próprio Swagger e copie o `accessToken` da resposta. Em seguida, clique em **Authorize** e cole o token, sem o prefixo `Bearer`.
+
+A spec é a referência do contrato da API (**T-10**). No MVP, o frontend não gera tipos a partir dela: cada feature escreve os próprios tipos ao lado das chamadas, espelhando os records de resposta. As convenções de rotas, campos JSON, datas, paginação e erros estão em `12-api-conventions.md`, nas notas da `dev-docs` (**T-9**). Endpoints novos seguem essas convenções. As divergências conhecidas da spec, como status de sucesso e campos obrigatórios, são tratadas na #121.
+
+### Autenticação
+
+Fora do perfil `local`, envie `Authorization: Bearer <JWT>` nas chamadas protegidas. O token usa HS256, com o UUID de um usuário ativo em `sub`, expiração em `exp` e identificador único em `jti`. No Swagger, use **Authorize** para informar o token.
+
+A configuração de assinatura é obrigatória em todos os perfis, inclusive `local`.
+
+- `JWT_SECRET` é o segredo de assinatura, com pelo menos 32 bytes em UTF-8. Gere o valor com `openssl rand -base64 48`.
+- `JWT_VALIDITY_TIME` deve ser positivo. O valor `3600000` representa uma hora em milissegundos.
+- `JWT_REFRESH_VALIDITY_TIME` deve ser positivo. O padrão `2592000000` representa 30 dias em milissegundos.
+- `CORS_ALLOWED_ORIGINS` aceita origens separadas por vírgula. O padrão de desenvolvimento é `http://localhost:5173`.
+
+Health, Swagger e as quatro operações de autenticação têm acesso público. As operações abaixo recebem JSON via POST. O servidor ignora o cabeçalho `Authorization` nesses POSTs, inclusive quando o Bearer expirou.
+
+| Rota | Campos do corpo | Resposta |
+| --- | --- | --- |
+| `/api/v1/auth/cadastro` | `email`, `senha`, `nomeExibido`, `fusoHorario` | `201` com `id`, `email`, `nomeExibido` e `fusoHorario` |
+| `/api/v1/auth/login` | `email`, `senha` | `200` com o par de tokens |
+| `/api/v1/auth/refresh` | `refreshToken` | `200` com um novo par de tokens |
+| `/api/v1/auth/logout` | `refreshToken` | `204`, inclusive se o token já foi revogado |
+
+No cadastro, informe um fuso IANA e uma senha de pelo menos 8 caracteres e até 72 bytes em UTF-8. O servidor armazena o hash BCrypt da senha e responde `409` para um e-mail já cadastrado. O login responde `401` com a mesma mensagem para credenciais inválidas.
+
+O par contém `accessToken`, `refreshToken`, `tipoToken` (`Bearer`) e `expiraEmSegundos` (do access token). O servidor persiste apenas o hash SHA-256 do refresh token e registra o `User-Agent` de login ou refresh quando fornecido. Substitua os dois tokens a cada refresh bem-sucedido. Se o refresh token for desconhecido, expirado ou já revogado, o refresh responde `401`.
+
+O logout revoga o refresh token apresentado. Um access token já emitido continua válido durante sua vigência. Se um refresh concorrente vencer o logout do mesmo token, o refresh token sucessor continua válido.
+
+### Frontend e autenticação
+
+Configure `VITE_API_BASE_URL=/api` no `.env` da raiz. Se o seu `.env` ainda usa `/api/v1`, atualize para `/api`. As chamadas do frontend já incluem o prefixo `/v1`. Em desenvolvimento, o Vite encaminha `/api` para `http://localhost:${SERVER_PORT}`, com porta padrão `8081`.
+
+Com PostgreSQL, Redis e Kafka ativos, inicie a API a partir da raiz com `SPRING_PROFILES_ACTIVE=jwt JWT_VALIDITY_TIME=60000 ./mvnw -DskipTests spring-boot:run`. Esse perfil valida o JWT. Para exercitar a renovação após o primeiro 401, aguarde a validade curta e a tolerância de relógio do validador.
+
+Em outro terminal, entre em `frontend/` e execute `bun install --frozen-lockfile` e `bun run dev`. Abra `http://localhost:5173`, a origem permitida pela API por padrão. Para rodar o Vite em outra origem, inclua-a na configuração existente `CORS_ALLOWED_ORIGINS`. Na [aplicação completa via Docker Compose](#aplicação-completa-via-docker-compose), `star-web` encaminha `/api/**` à API e serve a SPA também no acesso direto a rotas como `/login` e `/cadastro`.
 
 ### Acesso local sem JWT
 
-Sem perfil ativo explícito, a API usa o perfil `local`. Nesse perfil, ela cria no startup um usuário padrão (`00000000-0000-0000-0000-000000000001`) com perfil e configurações. Os endpoints de negócio usam esse usuário sem exigir autenticação nem cabeçalhos.
+Sem perfil ativo explícito, a API usa o perfil `local`. Para iniciar nesse perfil, configure `JWT_SECRET` e `JWT_VALIDITY_TIME` em `.env` conforme os passos de setup. A API cria no startup um usuário padrão (`00000000-0000-0000-0000-000000000001`) com perfil e configurações. Os endpoints de negócio usam esse usuário sem exigir autenticação nem cabeçalhos. As rotas `/api/v1/auth/**` também funcionam em `local` para exercitar o fluxo de login, mas o adaptador local ignora o access token emitido. Use `X-Usuario-Id` para selecionar a conta nas rotas de negócio.
 
-Para criar outro usuário local, chame `POST /api/v1/usuarios/local` com `email`, `nomeExibido` e `fusoHorario` IANA. A resposta `201` contém o `id`. Envie `X-Usuario-Id: <id>` nas chamadas seguintes para selecionar esse usuário. O cabeçalho é opcional e só funciona no perfil `local`; IDs inexistentes ou inativos recebem `404`. Fora desse perfil, o adaptador atual continua devolvendo `401` até a integração de JWT. Não use o perfil `local` em ambiente exposto a usuários externos.
+Para criar outro usuário local, chame `POST /api/v1/usuarios/local` com `email`, `nomeExibido` e `fusoHorario` IANA. A resposta `201` contém o `id`. Envie `X-Usuario-Id: <id>` nas chamadas seguintes para selecionar esse usuário. O cabeçalho é opcional e só funciona no perfil `local`; IDs inexistentes ou inativos recebem `404`. Não use o perfil `local` em ambiente exposto a usuários externos.
 
 ```bash
 curl -i http://localhost:8081/api/v1/me/perfil
@@ -149,7 +192,7 @@ Para verificar um CRUD, crie uma anotação com `POST /api/v1/anotacoes` (`conte
 - Crie a branch a partir de `dev`, no padrão `<tipo>/<numero-da-issue>-<descricao>`, como `fix/21-alinha-guia-contexto`.
 - Use Conventional Commits: `<tipo>(<escopo>): <resumo>`. Os escopos de commit continuam em português conforme o contexto; são independentes dos nomes dos pacotes e incluem áreas como `docs`, `infra` e `ci`.
 - Abra PR para `dev` e preencha o template. Use `Closes #N` quando o PR resolver a issue e cite IDs de decisões sem renomeá-los.
-- Na seção de validação, marque os passos manuais realizados ou a revisão documental e descreva o resultado. Compilações usam `-DskipTests`.
+- Na seção de validação, registre os testes executados, passos manuais ou revisão documental e descreva o resultado.
 - Atualize a documentação no mesmo PR quando mudar uma decisão ou fluxo e marque a opção correspondente no template.
 - Não faça commit, push ou merge direto em `dev` ou `main`.
 
@@ -186,7 +229,7 @@ Todo JSON tem `versao: 1`. Em `filtros`, `tipo` e `status` usam os valores das m
 
 ## 8. Concessão de progressão na conclusão (D-5, D-6, D-9 e D-11)
 
-O caso de uso da sessão conclui e persiste `sessao` e seu evento na transação corrente, cria `SessaoConcluida` e chama `PublicadorEventosPort.publicar(evento)` antes do commit. O listener de progressão faz `flush` do contexto JPA e executa `ConcederProgressaoService` com propagação `MANDATORY`; assim, falhar a concessão desfaz também a conclusão. O publicador Spring é síncrono. Depois da publicação, `evento.recompensa()` contém `xpGanho`, os códigos das novas insígnias e constelações, `subiuDeNivel` e `novoNivel` para a resposta da conclusão.
+O caso de uso da sessão conclui e persiste `sessao` e seu evento na transação corrente, cria `SessaoConcluida` e chama `ApplicationEventPublisher.publishEvent(evento)` antes do commit. O listener de progressão faz `flush` do contexto JPA e executa `ConcederProgressaoService` com propagação `MANDATORY`; assim, falhar a concessão desfaz também a conclusão. O publicador Spring é síncrono. Depois da publicação, `evento.recompensa()` contém `xpGanho`, os códigos das novas insígnias e constelações, `subiuDeNivel` e `novoNivel` para a resposta da conclusão.
 
 O adaptador de progressão bloqueia a linha de `perfil` antes de ler o histórico, serializando concessões do usuário. O ledger usa os índices únicos de `ganho_xp` para tornar a concessão idempotente. Só depois de gravar as três possíveis origens (`origem_sessao`, `origem_insignia`, `origem_constelacao`) o serviço acrescenta o total concedido a `perfil.xp_total`, na mesma transação. Descanso não ganha XP por sessão, mas pode avançar Cooling Nebula. O histórico lê sessões `COMPLETED` do PostgreSQL, sem Redis, e avalia as 22 métricas de D-9. `insignia_usuario` guarda o melhor progresso, com `desbloqueado_em` explicitamente nulo antes do desbloqueio; `constelacao_usuario` só recebe linhas após cumprir insígnias e estrelas. Reprocessar o evento de foco retorna recompensa zero e não avança métricas; o descanso usa métricas absolutas e as chaves únicas de desbloqueio para não repetir recompensa.
 
@@ -202,7 +245,7 @@ Para verificar manualmente quando #31 estiver integrado: conclua um foco de 25 m
 
 `GET /api/v1/me/sessao-ativa` devolve 200 ou 204. `GET /api/v1/sessoes` aceita `pagina` a partir de zero, `tamanho` de 1 a 100 e filtros opcionais `dataInicio` e `dataFim` em ISO 8601, sobre `dia_local`. O resultado contém `itens`, `pagina`, `tamanho` e `proximaPagina`. O acesso a uma sessão de outro usuário devolve 404.
 
-A autenticação JWT ainda não está integrada. No perfil `local`, esses endpoints usam o usuário padrão ou o UUID selecionado pelo cabeçalho opcional. Para verificar manualmente, inicie uma sessão e confira `INICIADA` e `dia_local` no banco; repita o POST e confira 409 com o mesmo ID; pause, retome e confira `ocorrido_em` e `reportado_em` distintos; tente concluir cedo e confira 409 e `CONCLUSAO_REJEITADA`; conclua no tempo e compare a recompensa com `ganho_xp`; depois confira a recuperação, a paginação filtrada, o 404 para sessão alheia e o encerramento pelo job. A compilação local usa `sh ./mvnw -DskipTests compile` enquanto o wrapper não tiver permissão de execução.
+No perfil `local`, esses endpoints usam o usuário padrão ou o UUID selecionado pelo cabeçalho opcional. Para verificar manualmente, inicie uma sessão e confira `INICIADA` e `dia_local` no banco; repita o POST e confira 409 com o mesmo ID; pause, retome e confira `ocorrido_em` e `reportado_em` distintos; tente concluir cedo e confira 409 e `CONCLUSAO_REJEITADA`; conclua no tempo e compare a recompensa com `ganho_xp`; depois confira a recuperação, a paginação filtrada, o 404 para sessão alheia e o encerramento pelo job. A compilação local usa `sh ./mvnw -DskipTests compile` enquanto o wrapper não tiver permissão de execução.
 
 `GET /api/v1/me/progressao` pode ser consultado no perfil `local`, sem login. A resposta contém `nivel`, `patente` (`codigo`, `nome`, `imagemTitulo`), `xpTotal`, `xpAtual` dentro do nível, `xpDoProximoNivel` como limite acumulado e `xpParaProximoNivel` como saldo faltante. No nível 60, os dois campos de próximo nível são `null`. Também devolve `estrelasForjadas`, `segundosEmOrbit`, `horasEmOrbit` com duas casas decimais e `orbitAtual` em dias lógicos consecutivos. Para cada insígnia, a resposta inclui código, nome, descrição, ícone, contagem atual, alvo e instante de desbloqueio; para cada constelação, inclui o total de estrelas, a meta de estrelas, o número de insígnias do grupo desbloqueadas, a meta de insígnias e o instante de desbloqueio.
 
@@ -222,7 +265,7 @@ Verificação manual: envie GET e PATCH aos quatro endpoints, com e sem `X-Usuar
 
 `PATCH /api/v1/amizades/pedidos/{id}` recebe `acao` (`ACEITAR`, `RECUSAR` ou `CANCELAR`). Só o destinatário pode aceitar ou recusar; só o remetente pode cancelar. O serviço valida a transição de estado antes de atualizar a linha. Na aceitação, a aplicação altera somente `pedido_amizade.status`; o trigger da migration V5 cria a `amizade` com os UUIDs em ordem canônica e remove o pedido na mesma transação. O adaptador limpa o contexto JPA após o `UPDATE` e consulta a amizade para a resposta. Recusa e cancelamento mantêm o pedido com o status e `respondido_em` atualizados.
 
-As ações usam `ConsultarIdentidadePort` para obter o usuário atual. No perfil `local`, crie um segundo usuário pelo endpoint local e selecione cada participante pelo cabeçalho `X-Usuario-Id`. Verifique envio, aceite, recusa, cancelamento e o efeito do trigger no PostgreSQL. Fora do perfil `local`, a identidade continua indisponível até BL-05.
+As ações usam `ConsultarIdentidadePort` para obter o usuário atual. No perfil `local`, crie um segundo usuário pelo endpoint local e selecione cada participante pelo cabeçalho `X-Usuario-Id`. Verifique envio, aceite, recusa, cancelamento e o efeito do trigger no PostgreSQL.
 
 ### Círculo social (#34)
 
