@@ -1,6 +1,7 @@
 package dev.amigoes.starlighttimer.core.social.usecase;
 
 import dev.amigoes.starlighttimer.core.identity.usecase.ConsultarIdentidadeService;
+import dev.amigoes.starlighttimer.core.progression.usecase.ConsultarProgressaoService;
 import dev.amigoes.starlighttimer.core.social.domain.RegraAmizadeVioladaExcecao;
 import dev.amigoes.starlighttimer.core.social.persistence.AmizadeRepository;
 import dev.amigoes.starlighttimer.core.social.persistence.BloqueioRepository;
@@ -9,6 +10,7 @@ import dev.amigoes.starlighttimer.exceptions.RecursoNaoEncontradoException;
 import dev.amigoes.starlighttimer.records.identity.ResumoPerfilPublico;
 import dev.amigoes.starlighttimer.records.social.Amizade;
 import dev.amigoes.starlighttimer.records.social.PedidosPendentes;
+import dev.amigoes.starlighttimer.records.social.PerfilAmigo;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,19 +22,35 @@ import java.util.UUID;
 @Service
 public class GerenciarCirculoSocialService {
     private final ConsultarIdentidadeService identidade;
+    private final ConsultarProgressaoService progressao;
     private final AmizadeRepository amizades;
     private final PedidoAmizadeRepository pedidos;
     private final BloqueioRepository bloqueios;
     private final Clock relogio;
 
-    public GerenciarCirculoSocialService(ConsultarIdentidadeService identidade, AmizadeRepository amizades,
-                                        PedidoAmizadeRepository pedidos, BloqueioRepository bloqueios,
-                                        Clock relogio) {
+    public GerenciarCirculoSocialService(ConsultarIdentidadeService identidade, ConsultarProgressaoService progressao,
+                                         AmizadeRepository amizades, PedidoAmizadeRepository pedidos,
+                                         BloqueioRepository bloqueios, Clock relogio) {
         this.identidade = identidade;
+        this.progressao = progressao;
         this.amizades = amizades;
         this.pedidos = pedidos;
         this.bloqueios = bloqueios;
         this.relogio = relogio;
+    }
+
+    @Transactional(readOnly = true)
+    public PerfilAmigo obterPerfilAmigo(UUID amigoId) {
+        UUID usuarioId = identidade.obterUsuarioAtual();
+        if (usuarioId.equals(amigoId)
+                || !identidade.existeUsuarioAtivo(amigoId)
+                || !bloqueios.buscarEntre(usuarioId, amigoId).isEmpty()
+                || amizades.buscarEntre(usuarioId, amigoId).isEmpty()) {
+            throw new RecursoNaoEncontradoException("Amigo nao encontrado");
+        }
+        var perfil = identidade.obterPerfilPublico(amigoId);
+        var resumoProgressao = progressao.consultar(amigoId);
+        return PerfilAmigo.de(perfil, resumoProgressao);
     }
 
     @Transactional(readOnly = true)
