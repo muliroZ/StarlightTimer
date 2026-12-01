@@ -4,6 +4,7 @@ import dev.amigoes.starlighttimer.exceptions.RecursoNaoEncontradoException;
 import dev.amigoes.starlighttimer.model.domain.progression.CurvaDeNiveis;
 import dev.amigoes.starlighttimer.records.progression.DadosPerfilProgressao;
 import dev.amigoes.starlighttimer.records.progression.HistoricoProgressao.Ciclo;
+import dev.amigoes.starlighttimer.records.progression.ResumoDiaResponse;
 import dev.amigoes.starlighttimer.records.progression.ResumoProgressao;
 import dev.amigoes.starlighttimer.records.progression.ResumoProgressaoPublica;
 import dev.amigoes.starlighttimer.repository.progression.CatalogoProgressaoRepository;
@@ -159,5 +160,24 @@ public class ConsultarProgressaoService {
             esperado = esperado.minusDays(1);
         }
         return sequencia;
+    }
+
+    @Transactional(readOnly = true)
+    public ResumoDiaResponse consultarResumoDia(UUID usuarioId) {
+        ZoneId fuso = repositorio.buscarFusoHorario(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Perfil nao encontrado"));
+
+        LocalDate diaLocal = relogio.instant().atZone(fuso).toLocalDateTime()
+                .minusHours(4).toLocalDate();
+
+        var estatisticas = repositorio.carregarEstatisticasDia(usuarioId, diaLocal);
+        var diasAtivos = repositorio.listarDiasFocoConcluido(usuarioId);
+
+        return new ResumoDiaResponse(
+                diaLocal,
+                estatisticas.estrelasHoje(),
+                estatisticas.tempoFocoHojeEmSegundos(),
+                orbitAtual(diasAtivos, fuso, relogio)
+        );
     }
 }
