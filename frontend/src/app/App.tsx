@@ -7,6 +7,8 @@ import RedirectIfAuthenticated from "../features/auth/RedirectIfAuthenticated";
 import RequireAuth from "../features/auth/RequireAuth";
 import { restoreSession } from "../features/auth/session";
 import ConstelacoesPage from "../features/constellations/ConstelacoesPage";
+import AmigosPage from "../features/friends/AmigosPage";
+import PerfilAmigoPage from "../features/friends/PerfilAmigoPage";
 import StarLogPage from "../features/history/StarLogPage";
 import PerfilPage from "../features/profile/PerfilPage";
 import ProfilePage from "../features/profile/ProfilePage";
@@ -33,6 +35,8 @@ export default function App() {
             <Route path="/anotacoes" element={<AnotacoesPage />} />
             <Route path="/perfil" element={<ProfilePage />} />
             <Route path="/constelacoes" element={<ConstelacoesPage />} />
+            <Route path="/amigos" element={<AmigosPage />} />
+            <Route path="/amigos/:id" element={<PerfilAmigoPage />} />
             <Route path="/configuracoes" element={<PerfilPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

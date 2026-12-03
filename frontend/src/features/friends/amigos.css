@@ -1,0 +1,579 @@
+.amigos-page {
+  display: grid;
+  gap: 1.5rem;
+  box-sizing: border-box;
+  inline-size: min(100%, 60rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem) 4rem;
+  color: var(--slt-text);
+  color-scheme: dark;
+}
+
+.amigos-page :focus-visible {
+  outline: 2px solid var(--slt-link);
+  outline-offset: 3px;
+}
+
+.amigos-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.amigos-page__header {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.amigos-back-link {
+  justify-self: start;
+  color: var(--slt-link);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.amigos-back-link:hover {
+  color: var(--slt-link-hover);
+  text-decoration: underline;
+}
+
+.amigos-eyebrow {
+  margin: 0;
+  color: var(--slt-text-faint);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.amigos-page__title {
+  margin: 0;
+  color: var(--slt-text-bright);
+  font-size: clamp(1.75rem, 5vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.amigos-top-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+}
+
+.amigos-card {
+  display: grid;
+  align-content: start;
+  gap: 0.85rem;
+  padding: 1.25rem;
+  background: var(--slt-panel);
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-card);
+}
+
+.amigos-card__title {
+  margin: 0;
+  color: var(--slt-text-bright);
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.amigos-hint {
+  margin: 0;
+  color: var(--slt-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.amigos-codigo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.amigos-codigo {
+  flex: 1 1 14rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--slt-panel-alt);
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-tile);
+  color: var(--slt-text-bright);
+  font-family: var(--slt-font-ibm-plex-mono), monospace;
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.amigos-form {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.amigos-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.amigos-field label {
+  color: var(--slt-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.amigos-field input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-tile);
+  background: var(--slt-control);
+  color: var(--slt-text);
+  font-family: var(--slt-font-ibm-plex-mono), monospace;
+  font-size: 0.9rem;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.amigos-field input::placeholder {
+  color: var(--slt-text-faint);
+}
+
+.amigos-field input:focus {
+  background: var(--slt-control-hi);
+  border-color: var(--slt-border-hi);
+}
+
+.amigos-field input[aria-invalid="true"] {
+  border-color: var(--slt-stage-red-giant);
+}
+
+.amigos-form__actions,
+.amigos-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.amigos-button,
+.amigos-link-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.5rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-pill);
+  background: var(--slt-control);
+  color: var(--slt-text);
+  font: 600 0.9rem / 1 var(--slt-font-space-grotesk), sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.amigos-button--primary {
+  background: var(--slt-nav-active);
+  border-color: var(--slt-border-hi);
+  color: var(--slt-text-bright);
+}
+
+.amigos-button--danger {
+  border-color: var(--slt-stage-red-giant);
+  color: var(--slt-stage-red-giant);
+}
+
+.amigos-button:hover:not(:disabled),
+.amigos-link-btn:hover {
+  background: var(--slt-control-hi);
+  border-color: var(--slt-border-hi);
+}
+
+.amigos-button:disabled {
+  color: var(--slt-text-muted);
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.amigos-status,
+.amigos-empty {
+  margin: 0;
+  padding: 1.25rem;
+  text-align: center;
+  background: var(--slt-panel-alt);
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-card);
+  color: var(--slt-text-muted);
+}
+
+.amigos-notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: var(--slt-panel-alt);
+  border: 1px solid var(--slt-border-warm);
+  border-radius: var(--slt-radius-tile);
+  color: var(--slt-text-bright);
+  font-size: 0.9rem;
+}
+
+.amigos-error-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1rem 1.25rem;
+  background: var(--slt-panel);
+  border: 1px solid var(--slt-stage-red-giant);
+  border-radius: var(--slt-radius-tile);
+}
+
+.amigos-error {
+  margin: 0;
+  color: var(--slt-stage-red-giant);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.amigos-section {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.amigos-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.amigos-section__title {
+  margin: 0;
+  color: var(--slt-text-bright);
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.amigos-counter {
+  padding: 0.25rem 0.7rem;
+  background: var(--slt-panel-alt);
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-pill);
+  color: var(--slt-text-muted);
+  font-family: var(--slt-font-ibm-plex-mono), monospace;
+  font-size: 0.82rem;
+}
+
+.amigos-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amigos-item {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.95rem 1.15rem;
+  background: var(--slt-panel);
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-tile);
+}
+
+.amigos-item__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.amigos-person {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.amigos-person__name {
+  color: var(--slt-text-bright);
+  font-size: 0.98rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.amigo-hero {
+  display: grid;
+  gap: 1.4rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  background: var(--slt-panel);
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-hero);
+}
+
+.amigo-hero__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.15rem;
+}
+
+.amigo-hero__details {
+  display: grid;
+  gap: 0.55rem;
+  min-inline-size: 0;
+  flex: 1 1 14rem;
+}
+
+.amigo-hero__heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.amigo-level-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  background: var(--slt-panel-alt);
+  border: 1px solid var(--slt-border-hi);
+  border-radius: var(--slt-radius-pill);
+  color: var(--slt-text-bright);
+  font-family: var(--slt-font-ibm-plex-mono), monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.amigo-rank-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  background: var(--slt-panel-alt);
+  border: 1px solid var(--slt-border-warm);
+  border-radius: var(--slt-radius-pill);
+  color: var(--slt-stage-main-sequence);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.amigo-rank-chip__img {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  object-fit: contain;
+}
+
+.amigo-rank-chip__placeholder {
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.amigo-hero__bio {
+  margin: 0;
+  color: var(--slt-text);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.amigo-hero__bio--empty {
+  color: var(--slt-text-muted);
+}
+
+.amigo-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.85rem;
+}
+
+.amigo-stat-tile {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  background: var(--slt-panel-alt);
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-tile);
+}
+
+.amigo-stat-tile__label {
+  color: var(--slt-text-muted);
+  font-size: 0.82rem;
+}
+
+.amigo-stat-tile__value {
+  color: var(--slt-text-bright);
+  font: 500 1.2rem / 1.15 var(--slt-font-ibm-plex-mono), monospace;
+}
+
+.amigo-badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amigo-badge-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.85rem;
+  padding: 1rem;
+  background: var(--slt-panel);
+  border: 1px solid var(--slt-border-warm);
+  border-radius: var(--slt-radius-tile);
+}
+
+.amigo-badge-card__icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--slt-radius-pill);
+  border: 1px solid var(--slt-border-warm);
+  background: var(--slt-control);
+  color: var(--slt-stage-main-sequence);
+  box-shadow: 0 0 12px var(--slt-stage-main-sequence-halo);
+  overflow: hidden;
+}
+
+.amigo-badge-card__img {
+  inline-size: 1.85rem;
+  block-size: 1.85rem;
+  object-fit: contain;
+}
+
+.amigo-badge-card__placeholder {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.amigo-badge-card__body {
+  display: grid;
+  gap: 0.3rem;
+  min-inline-size: 0;
+}
+
+.amigo-badge-card__title {
+  margin: 0;
+  color: var(--slt-text-bright);
+  font-size: 0.96rem;
+  line-height: 1.25;
+}
+
+.amigo-badge-card__desc {
+  margin: 0;
+  color: var(--slt-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.amigo-constelacoes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amigo-constelacao-card {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem;
+  background: var(--slt-panel);
+  border: 1px solid var(--slt-border-hi);
+  border-radius: var(--slt-radius-tile);
+}
+
+.amigo-constelacao-card--perfeita {
+  border-color: var(--slt-stage-main-sequence);
+  box-shadow: 0 0 20px var(--slt-stage-main-sequence-halo);
+}
+
+.amigo-constelacao-card__art {
+  display: grid;
+  place-items: center;
+  inline-size: 4.25rem;
+  block-size: 4.25rem;
+  padding: 0.35rem;
+  box-sizing: border-box;
+  background: var(--slt-panel-alt);
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-tile);
+}
+
+.amigo-constelacao-card__img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.amigo-constelacao-card__placeholder {
+  color: var(--slt-text-faint);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.amigo-constelacao-card__body {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.amigo-constelacao-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.amigo-constelacao-card__title {
+  margin: 0;
+  color: var(--slt-text-bright);
+  font-size: 1rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.amigo-constelacao-selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.6rem;
+  background: var(--slt-panel-alt);
+  border: 1px solid var(--slt-stage-main-sequence);
+  border-radius: var(--slt-radius-pill);
+  color: var(--slt-stage-main-sequence);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.amigo-constelacao-card__meta {
+  margin: 0;
+  color: var(--slt-text-muted);
+  font-family: var(--slt-font-ibm-plex-mono), monospace;
+  font-size: 0.82rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amigos-button,
+  .amigos-link-btn,
+  .amigos-field input {
+    transition: none;
+  }
+}

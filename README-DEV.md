@@ -301,7 +301,7 @@ As ações usam `ConsultarIdentidadePort` para obter o usuário atual. No perfil
 
 ### Círculo social (#34)
 
-`GET /api/v1/me/amigos` devolve uma lista com `id`, `nomeExibido` e `avatar` do perfil de cada amigo. `GET /api/v1/me/pedidos` devolve `recebidos` e `enviados`, contendo apenas pedidos `PENDENTE`. A consulta de perfil público passa pela porta de entrada de identidade; o módulo social não acessa as entidades JPA de identidade.
+`GET /api/v1/me/amigos` devolve uma lista com `id`, `amizadeId`, `nomeExibido` e `avatar` do perfil de cada amigo. `GET /api/v1/me/pedidos` devolve `recebidos` e `enviados`, contendo apenas pedidos `PENDENTE`, cada item enriquecido com `outroUsuario` (`id`, `nomeExibido` e `avatar` do remetente nos recebidos e do destinatário nos enviados). `GET /api/v1/me/bloqueios` devolve uma lista com `id`, `nomeExibido` e `avatar` apenas dos usuários bloqueados pelo usuário atual, sem revelar quem o bloqueou. A consulta de perfil público passa pela porta de entrada de identidade; o módulo social não acessa as entidades JPA de identidade.
 
 `DELETE /api/v1/amizades/{id}` permite que qualquer participante remova a amizade e devolve `204`; para um ID inexistente ou de outra pessoa, devolve `404`. `POST /api/v1/me/bloqueios/{usuarioId}` grava o bloqueio, remove a amizade e marca os pedidos pendentes do par como `CANCELADO` com `respondido_em`, tudo na mesma transação. `DELETE` no mesmo caminho remove somente o bloqueio: não recria amizade nem pedido. Bloquear e desbloquear novamente devolvem `204`. Bloquear a si mesmo devolve `422`; bloquear um usuário inexistente ou inativo devolve `404`. As mutações usam o lock por par de usuários já adotado nos pedidos de amizade.
 

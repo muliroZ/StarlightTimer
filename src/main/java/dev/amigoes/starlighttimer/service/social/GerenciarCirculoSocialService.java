@@ -3,7 +3,9 @@ package dev.amigoes.starlighttimer.service.social;
 import dev.amigoes.starlighttimer.exceptions.RecursoNaoEncontradoException;
 import dev.amigoes.starlighttimer.exceptions.RegraAmizadeVioladaExcecao;
 import dev.amigoes.starlighttimer.records.identity.ResumoPerfilPublico;
+import dev.amigoes.starlighttimer.records.social.AmigoListado;
 import dev.amigoes.starlighttimer.records.social.Amizade;
+import dev.amigoes.starlighttimer.records.social.PedidoPendente;
 import dev.amigoes.starlighttimer.records.social.PedidosPendentes;
 import dev.amigoes.starlighttimer.records.social.PerfilAmigo;
 import dev.amigoes.starlighttimer.repository.social.CirculoSocialRepository;
@@ -47,18 +49,33 @@ public class GerenciarCirculoSocialService {
     }
 
     @Transactional(readOnly = true)
-    public List<ResumoPerfilPublico> listarAmigos() {
+    public List<AmigoListado> listarAmigos() {
         UUID usuarioId = identidade.obterUsuarioAtual();
         return repositorio.listarAmizadesPorUsuario(usuarioId).stream()
-                .map(amizade -> identidade.obterPerfilPublico(outroUsuario(amizade, usuarioId)))
+                .map(amizade -> new AmigoListado(
+                        amizade.id(),
+                        identidade.obterPerfilPublico(outroUsuario(amizade, usuarioId))))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public PedidosPendentes listarPedidos() {
         UUID usuarioId = identidade.obterUsuarioAtual();
-        return new PedidosPendentes(repositorio.listarPendentesRecebidos(usuarioId),
-                repositorio.listarPendentesEnviados(usuarioId));
+        var recebidos = repositorio.listarPendentesRecebidos(usuarioId).stream()
+                .map(pedido -> new PedidoPendente(pedido, identidade.obterPerfilPublico(pedido.getRemetenteId())))
+                .toList();
+        var enviados = repositorio.listarPendentesEnviados(usuarioId).stream()
+                .map(pedido -> new PedidoPendente(pedido, identidade.obterPerfilPublico(pedido.getDestinatarioId())))
+                .toList();
+        return new PedidosPendentes(recebidos, enviados);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ResumoPerfilPublico> listarBloqueados() {
+        UUID usuarioId = identidade.obterUsuarioAtual();
+        return repositorio.listarBloqueadosPor(usuarioId).stream()
+                .map(identidade::obterPerfilPublico)
+                .toList();
     }
 
     @Transactional
