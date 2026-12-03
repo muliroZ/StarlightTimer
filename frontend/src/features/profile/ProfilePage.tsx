@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ApiError } from "../../app/shared/api/client";
 import BadgeGrid from "./BadgeGrid";
 import EditarPerfilForm from "./EditarPerfilForm";
@@ -16,6 +16,18 @@ export default function ProfilePage() {
   const [editando, setEditando] = useState(false);
   const [avisoSucesso, setAvisoSucesso] = useState("");
   const controllerRef = useRef<AbortController | null>(null);
+  const botaoEditar = useRef<HTMLButtonElement>(null);
+  const campoNome = useRef<HTMLInputElement>(null);
+  const movendoFoco = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!movendoFoco.current) return;
+    movendoFoco.current = false;
+
+    if (editando || document.activeElement === document.body) {
+      (editando ? campoNome.current : botaoEditar.current)?.focus();
+    }
+  }, [editando]);
 
   function executarCargaProgressao() {
     controllerRef.current?.abort();
@@ -120,7 +132,9 @@ export default function ProfilePage() {
             perfil={perfil}
             progressao={progressao}
             editando={editando}
+            botaoEditar={botaoEditar}
             onEditar={() => {
+              movendoFoco.current = true;
               setAvisoSucesso("");
               setEditando(true);
             }}
@@ -130,8 +144,13 @@ export default function ProfilePage() {
             <EditarPerfilForm
               key={perfil.usuarioId}
               perfil={perfil}
-              onCancelar={() => setEditando(false)}
+              campoNome={campoNome}
+              onCancelar={() => {
+                movendoFoco.current = true;
+                setEditando(false);
+              }}
               onSalvo={() => {
+                movendoFoco.current = true;
                 setEditando(false);
                 setAvisoSucesso("Perfil atualizado.");
               }}
