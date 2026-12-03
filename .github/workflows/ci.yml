@@ -30,8 +30,8 @@ jobs:
       - name: Permitir execucao do Maven Wrapper
         run: chmod +x mvnw
 
-      - name: Compilar e verificar o projeto
-        run: ./mvnw --batch-mode --no-transfer-progress -DskipTests verify
+      - name: Compilar e executar os testes de fluxo
+        run: ./mvnw --batch-mode --no-transfer-progress -Dtest=FluxoApiTest verify
 
   frontend:
     name: CI frontend
