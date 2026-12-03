@@ -2,7 +2,7 @@
 
 ## Visão
 
-StarlightTimer é uma aplicação Pomodoro que trata uma sessão de foco como algo que você *constrói*, e não algo que você *suporta*. Um ciclo de 25 minutos é renderizado como o ciclo de vida de uma estrela: ela se condensa a partir de uma nebulosa fria, entra em ignição, queima de forma estável, incha e detona. Terminar o ciclo produz uma estrela. As estrelas se acumulam em um céu pessoal.
+StarlightTimer é uma aplicação Pomodoro que trata uma sessão de foco como algo que você *constrói*, e não algo que você *suporta*. Um ciclo de 25 minutos é renderizado como o ciclo de vida de uma estrela: ela se condensa a partir de uma nebulosa fria, entra em ignição, queima de forma estável, incha e detona. Terminar o ciclo produz uma estrela. O céu pessoal começa vazio e mostra o progresso do usuário: as estrelas aparecem conforme ele conclui ciclos de foco e as constelações aparecem conforme são desbloqueadas.
 
 O alvo emocional é **aconchegante, não clínico**. Espaço em azul-preto profundo, acentos de supernova, superfícies translúcidas, movimento ambiente lento. O app deve parecer um observatório silencioso à noite, não um dashboard de produtividade.
 

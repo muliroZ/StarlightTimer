@@ -20,7 +20,7 @@ Os tokens abaixo foram extraídos diretamente do protótipo do Claude Design (`S
 --slt-nav-active:  rgba(140, 175, 255, .22);
 ```
 
-O fundo da página é um composto de três camadas: dois gradientes radiais (violeta em 78% -8%, ciano em 8% 92%) sobre um gradiente linear vertical, com um campo de estrelas animado separadamente por cima. Construam isso uma vez como `<SpaceBackdrop>` e nunca repitam.
+O fundo base da página, renderizado por `<SpaceBackdrop>`, é composto de dois gradientes radiais (violeta em 78% -8%, ciano em 8% 92%) sobre um gradiente linear vertical. O céu pessoal começa só com esses gradientes. A camada acima deles mostra exclusivamente as estrelas forjadas em ciclos de foco concluídos e as constelações desbloqueadas pelo usuário. Na #70, implemente o fundo base; a camada de conquistas entra com a integração da progressão.
 
 ### Texto
 
@@ -95,13 +95,13 @@ font: 500 13px 'Space Grotesk'; letter-spacing: .14em; text-transform: uppercase
 ### Movimento
 
 ```css
-@keyframes slt-twinkle { /* 5.5s — opacidade do campo de estrelas .35 ↔ .95 */ }
+@keyframes slt-twinkle { /* 5.5s — opacidade das estrelas forjadas .35 ↔ .95, quando presentes */ }
 @keyframes slt-pulse   { /* 3.4s — escala do núcleo da estrela 1 ↔ 1.06 */ }
 @keyframes slt-halo    { /* 6–7s — escala do halo 1 ↔ 1.18, opacidade .5 ↔ .15 */ }
 @keyframes slt-spin    { /* rotação, não usada nas telas atuais */ }
 ```
 
-As quatro são infinitas. **As quatro precisam ser desativadas sob `prefers-reduced-motion`** — três animações infinitas simultâneas em uma tela que o usuário encara por 25 minutos é um problema real de acessibilidade e conforto, não hipotético. Veja **F-4** no checklist.
+Quando usadas, essas animações são infinitas e devem ser desativadas sob `prefers-reduced-motion`. O céu vazio permanece estático. Veja **F-4** no checklist.
 
 O anel de progresso faz transição de `stroke-dashoffset` em `.9s linear`, que é o que o faz deslizar em vez de dar saltos.
 
@@ -126,7 +126,7 @@ O protótipo usa opacidade como principal recurso de hierarquia: ações primár
 | Constelações | ❌ Faltando | Necessária para o MVP: seis constelações (**D-11**) |
 | Ambiência / música | ❌ Faltando | A sidebar linka para ela |
 | Orbit Goals | ❌ Faltando | A sidebar linka para ela |
-| Estados vazios | ❌ Faltando | No primeiro dia não há estrelas, badges nem amigos |
+| Estados vazios | ❌ Faltando | No primeiro dia, o céu mostra só os gradientes e o usuário ainda não tem estrelas, constelações, insígnias nem amigos |
 | Estados de erro / offline | ❌ Faltando | |
 
 Quatro botões da sidebar no protótipo linkam para telas que ainda não existem. Isso é aceitável em um mockup, mas são quatro features sem escopo escondidas atrás de uma navegação que parece plausível.
@@ -137,7 +137,7 @@ Quatro botões da sidebar no protótipo linkam para telas que ainda não existem
 
 ```
 <AppShell>
-├── <SpaceBackdrop>            ← composto de gradientes + campo de estrelas animado
+├── <SpaceBackdrop>            ← gradientes de base + conquistas do céu pessoal quando disponíveis
 ├── <TopBar>
 │   ├── <NavPills>             ← Home / Perfil / Configurações
 │   ├── <Wordmark>             ← "StarlightTimer" + tagline

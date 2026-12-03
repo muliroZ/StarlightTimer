@@ -5,10 +5,10 @@ Notas complementares de arquitetura. Para topologia e regras vigentes, veja [Mac
 ---
 ## Arquitetura
 
-A seção descreve a topologia planejada. Na `dev`, API, PostgreSQL e Redis já estão no Compose. nginx, Kafka, outbox e workers seguem no [Backlog](Backlog.md).
+A seção descreve a topologia. Na `dev`, nginx, API, PostgreSQL, Redis, Kafka e o worker de auditoria estão no Compose, e a outbox publica os eventos externos. O worker de notificação e a posição da autenticação assíncrona (ABERTO-03) seguem fora do MVP ou em aberto; ver [Backlog](Backlog.md).
 A arquitetura trata da organização e desenho do sistema em um nível mais abstrato. Entendam isso como um mini _System Design_ com detalhes de stack. Aqui estão representados de forma abstrata os fluxos de comunicação, as tecnologias, responsabilidades e abordagens que serão utilizadas no projeto. Caso surja algo a mais, eu (Muliro) atualizo.
 
-![Macro-arquitetura](Macro-arquitetura.md)
+![Macro-arquitetura](macro-arquitetura.svg)
 ### Pontos principais:
 - **Nginx:** Atuará como proxy reverso da aplicação. De forma simples, ele recebe todas as requisições (POST, GET, etc.) e as redireciona para o(s) servidor(es) backend. Também pode distribuir conteúdo estático (páginas html, por exemplo).
 - **Redis (Cache):** Atuará como banco de cache da aplicação. Ajuda a evitar a sobrecarga do banco de dados ao armazenar consultas frequentes em um banco _in-memory_ super rápido.
@@ -23,7 +23,7 @@ A micro-arquitetura trata principalmente de aspectos de baixo nível, como a org
 ---
 ## Estrutura do Projeto
 
-Os módulos `identity`, `session`, `annotation`, `progression` e `social` ficam em `core`. Cada módulo reúne domínio Java puro, persistência Spring e serviços de caso de uso. Controllers, eventos, exceções comuns, enums e records têm pacotes centrais. Ver [[Contexo]] §6 e [[02-architecture]].
+Os módulos `identity`, `session`, `annotation`, `progression` e `social` são subpacotes das camadas `controller`, `service`, `repository` e `model`. O domínio fica em Java puro em `model/domain`, e as entidades JPA, em `model/jpa`. Eventos, exceções comuns, enums e records têm pacotes centrais. Ver [Contexo](Contexo.md) §6 e [02-architecture](02-architecture.md).
 
 ## Padrões de Projeto
 Abaixo estão listados e explicados os padrões de projeto que utilizaremos na nossa aplicação:

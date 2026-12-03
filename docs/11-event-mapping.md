@@ -37,7 +37,7 @@ flowchart LR
 
 ### Versionamento
 
-A API monta o envelope e o adaptador grava o JSON completo em `outbox.payload` na mesma transação da mudança de negócio. O publicador envia o envelope persistido e usa a coluna `outbox.id_agregado` como chave Kafka. Essa coluna corresponde ao campo `metadata.agregado_id` do JSON. A coluna `outbox.payload` guarda o envelope completo ([[11-event-mapping#Abordagem no código#Java|Exemplo em Java]]), o que permite preservar a versão desde a gravação até uma eventual republicação, usando as colunas do ER atual. O adaptador preenche as colunas do outbox a partir do mesmo `metadata` que serializa.
+A API monta o envelope e o adaptador grava o JSON completo em `outbox.payload` na mesma transação da mudança de negócio. O publicador envia o envelope persistido e usa a coluna `outbox.id_agregado` como chave Kafka. Essa coluna corresponde ao campo `metadata.agregado_id` do JSON. A coluna `outbox.payload` guarda o envelope completo ([Exemplo em Java](#java)), o que permite preservar a versão desde a gravação até uma eventual republicação, usando as colunas do ER atual. O adaptador preenche as colunas do outbox a partir do mesmo `metadata` que serializa.
 
 Exemplo de mensagem em `starlight.sessoes`:
 
@@ -139,3 +139,9 @@ Os campos abaixo são a proposta para `payload` na v1. Os desbloqueios ficam em 
 **Abandono** fecha a trilha de sessões iniciadas que terminam sem conclusão, inclusive pelo agendador. **Aceite** fecha a trilha do pedido e preserva o vínculo com a amizade criada, já que o trigger apaga a linha original. Os dois casos já existem no backend.
 
 Códigos propostos para **motivo** (Abandono): `ABANDONO_USUARIO` e `TETO_PAUSA_EXCEDIDO`.
+
+### Auditoria do primeiro lote
+
+Os sete eventos v1 da tabela acima compõem o escopo inicial de auditoria aprovado na [#83](https://github.com/muliroZ/StarlightTimer/issues/83). O worker da [#93](https://github.com/muliroZ/StarlightTimer/issues/93) consome esses tipos em `starlight.sessoes`, `starlight.pedidos-amizade` e `starlight.perfis`.
+
+O [ER de auditoria](Contexo.md#er-de-auditoria) mapeia os metadados para colunas, incluindo `versao_payload`, e guarda o campo `payload` da mensagem como JSONB. O UUID de `metadata.id` é a chave de deduplicação.

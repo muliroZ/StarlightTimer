@@ -298,7 +298,7 @@ Os nomes cabem nas colunas atuais: o maior nome de constelação tem 21 caracter
 
 ## Impacto nos outros docs
 
-As notas estão indexadas em [README](README-INTERNAL.md). A #66 reúne a revisão das notas do Obsidian e sua publicação na branch de referência `dev-docs`. O alinhamento dos guias na branch de código continua em BL-15. O ER deve receber qualquer mudança de schema antes da respectiva migration.
+As notas estão indexadas em [README](README-INTERNAL.md). A #66 reuniu a revisão das notas do Obsidian e sua publicação na branch de referência `dev-docs`. A #100 sincronizou as notas e alinhou os guias da branch de código (BL-15). O ER deve receber qualquer mudança de schema antes da respectiva migration.
 
 ## Como prosseguir
 
