@@ -12,7 +12,7 @@
 | `progressao` | `ganho_xp`, `limite_nivel`, `patente`, `insignia`, `insignia_usuario`, `constelacao`, `insignia_constelacao`, `constelacao_usuario` | Ledger de XP; níveis e patentes derivados; catálogos em dados |
 | `social` | `pedido_amizade`, `amizade`, `lista_bloqueio` | Trigger cria amizade ao aceitar pedido e apaga o pedido |
 
-**PKs:** UUID; tabelas de associação têm PK composta. **Nomes:** português, singular e `snake_case`. **Timestamps:** `TIMESTAMPTZ` em UTC. **Enum:** `VARCHAR` + `CHECK`, com valores literais nas migrations. `usuario` é a única tabela com soft delete. No MVP, A-2 define cadastro e login por e-mail e senha, com acesso imediato após o cadastro. ABERTO-08 define `PASSWORD` como provedor obrigatório; a credencial exige `senha_hash` e mantém `id_externo` nulo. O ER ainda precisa registrar o `CHECK` do provedor e a unicidade por usuário e provedor, preservando a unicidade por provedor e identificador externo. As tabelas de outbox e auditoria dependem de atualização prévia do ER.
+**PKs:** UUID; tabelas de associação têm PK composta. **Nomes:** português, singular e `snake_case`. **Timestamps:** `TIMESTAMPTZ` em UTC. **Enum:** `VARCHAR` + `CHECK`, com valores literais nas migrations. `usuario` é a única tabela com soft delete. No MVP, A-2 define cadastro e login por e-mail e senha, com acesso imediato após o cadastro. ABERTO-08 define `PASSWORD` como provedor obrigatório; a credencial exige `senha_hash` e mantém `id_externo` nulo. O ER ainda precisa registrar o `CHECK` do provedor e a unicidade por usuário e provedor, preservando a unicidade por provedor e identificador externo. Outbox e [auditoria](Contexo.md#er-de-auditoria) estão documentadas no ER.
 
 ## Sessão e estrela
 

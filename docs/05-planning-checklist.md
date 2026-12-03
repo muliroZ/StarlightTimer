@@ -52,7 +52,7 @@ A feature mais mal especificada e a mais cara. Não comecem até que todas estas
 
 - [x] **A-1** — *Bloqueante.* Estratégia de token: cookie de sessão, JWT em memória com refresh, ou JWT em cookie httpOnly. Afeta a SPA, o handshake do WebSocket e a postura contra CSRF.
 - [x] **A-2** — No MVP, cadastro e login usam apenas e-mail e senha. O login fica disponível após o cadastro, sem confirmação de e-mail. [#66](https://github.com/muliroZ/StarlightTimer/issues/66)
-  - **ABERTO-08** — `provedor` obrigatório com `CHECK (provedor IN ('PASSWORD'))`. Identidades `PASSWORD` exigem `senha_hash` e têm `id_externo` nulo. Adotar `UNIQUE (usuario_id, provedor)` e manter `UNIQUE (provedor, id_externo)` para futuros logins sociais. Registro no ER pendente. Ver [14 — Decisões: resolvidas e em aberto](Contexo.md#14--decis%C3%B5es-resolvidas-e-em-aberto).
+  - **ABERTO-08** — `provedor` obrigatório com `CHECK (provedor IN ('PASSWORD'))`. Identidades `PASSWORD` exigem `senha_hash` e têm `id_externo` nulo. Adotar `UNIQUE (usuario_id, provedor)` e manter `UNIQUE (provedor, id_externo)` para futuros logins sociais. Registrado no ER e aplicado pela migration `V8__identidade_password.sql` ([#74](https://github.com/muliroZ/StarlightTimer/issues/74)). Ver [14 — Decisões: resolvidas e em aberto](Contexo.md#14--decis%C3%B5es-resolvidas-e-em-aberto).
 - [ ] **A-3** — *Bloqueante.* Autenticação do WebSocket. Tokens em query string acabam em logs de proxy; decidam o mecanismo de handshake explicitamente.
 - [ ] **A-4** — *Em breve.* Fluxo de redefinição de senha, e o que ele faz com qualquer criptografia derivada da chave do usuário, caso **D-8** caia na leitura criptografada.
 - [ ] **A-5** — *Em breve.* Rate limiting, especialmente nos endpoints de conclusão de sessão (a torneira de XP) e nos pedidos de amizade (o vetor de spam).
@@ -68,7 +68,7 @@ A feature mais mal especificada e a mais cara. Não comecem até que todas estas
 - [x] **L-5** — *Resolvido.* Matriz exata de visibilidade entre amigos. A regra é aplicada obrigatoriamente na camada de serviço (`social` e `progressao`), nunca apenas na interface.
 
   | Categoria | Campo / Dado | Termo (UI / Schema) | Visível para Amigo | Nunca Visível (Privado) | Observação |
-    | :--- | :--- | :--- | :---: | :---: | :--- |
+  | :--- | :--- | :--- | :---: | :---: | :--- |
   | **Identidade** | ID, nome exibido, avatar e bio | `usuario_id`, `nome_exibido`, `avatar`, `bio` | Sim | — | Também visíveis na busca pública de usuários (exceto quando há bloqueio) |
   | **Identidade** | E-mail e credenciais | `email`, `senha_hash`, `refresh_token` | — | **Nunca** | Dados estritamente privados da conta |
   | **Identidade** | Fuso horário e configurações | `fuso_horario`, `configuracoes_usuario` | — | **Nunca** | Preferências individuais de timer e som |
@@ -98,7 +98,7 @@ A feature mais mal especificada e a mais cara. Não comecem até que todas estas
 
 ## T — Técnico & infraestrutura
 
-- [ ] **T-1** — *Bloqueante.* Estratégia de repositório: monorepo ou repositórios separados de frontend/backend. Afeta a CI, o versionamento e como mudanças de contrato são coordenadas.
+- [x] **T-1** — *Bloqueante.* Estratégia de repositório: monorepo ou repositórios separados de frontend/backend. Afeta a CI, o versionamento e como mudanças de contrato são coordenadas. *Resolvido:* monorepo, com o frontend em `frontend/` e um job próprio na CI ([#70](https://github.com/muliroZ/StarlightTimer/issues/70)). ✅ 2026-11-17
 - [x] **T-2** — *Bloqueante.* Versão do Java e versão do Spring Boot. Fixem ambas.
 - [x] **T-3** — *Bloqueante.* Ferramenta de migration: Flyway ou Liquibase. O doc 02 assume Flyway; qualquer uma serve, mas escolham uma e configurem `ddl-auto: validate`.
 - [ ] **T-4** — *Bloqueante.* Ambiente de desenvolvimento local. Docker Compose com Postgres é o padrão de menor atrito. "Funciona na minha máquina" custa mais dias do que montar isso.
@@ -118,7 +118,7 @@ A feature mais mal especificada e a mais cara. Não comecem até que todas estas
 - [ ] **F-1** — *Bloqueante.* Ferramenta de build e roteador. Vite + React Router é o padrão convencional.
 - [ ] **F-2** — *Bloqueante.* Divisão do gerenciamento de estado: o que cuida do estado de servidor, o que cuida do estado de cliente. O doc 04 explica por que devem ser ferramentas diferentes.
 - [ ] **F-3** — *Bloqueante.* **Auditoria de contraste.** Meçam o texto de baixa opacidade contra o fundo escuro. Várias combinações entre `.45` e `.62` de opacidade provavelmente estão abaixo do WCAG AA. Estabeleçam uma opacidade mínima para elementos que carregam texto e apliquem de forma consistente.
-- [ ] **F-4** — *Bloqueante.* Tratamento de `prefers-reduced-motion` para as quatro animações infinitas. Inegociável para uma tela que o usuário encara por 25 minutos.
+- [ ] **F-4** — *Bloqueante.* Tratamento de `prefers-reduced-motion` para todas as animações infinitas em uso. O céu vazio é estático; se as estrelas forjadas animarem, a regra também se aplica a elas. Inegociável para uma tela que o usuário encara por 25 minutos.
 - [ ] **F-5** — *Bloqueante.* Estratégia responsiva conforme **P-4**. O layout de três colunas do timer precisa de um comportamento de colapso definido.
 - [ ] **F-6** — *Em breve.* Abordagem de estilização: CSS Modules, Tailwind ou CSS-in-JS. O protótipo usa estilos inline, o que é um artefato de protótipo, não uma recomendação — mas mantenham a camada de tokens como CSS custom properties de qualquer forma, para que tematização futura (cosméticos pós-MVP) continue barata.
 - [ ] **F-7** — *Em breve.* Biblioteca de componentes: construir primitivos ou adotar uma biblioteca headless. A identidade visual é distintiva o bastante para que bibliotecas de componentes pesadas briguem com vocês.

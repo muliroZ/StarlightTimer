@@ -1,6 +1,6 @@
 # 02 — Arquitetura
 
-**Revisado em 27/11/2026.** O desenho [[Macro-arquitetura]] define a topologia; [[Contexo]] §5–6 define responsabilidades e regras de dependência. O ER define o schema. As regras de tempo, XP, orbit e constelações estão em [[10-domain-rules-decisions]].
+**Revisado em 27/11/2026.** O desenho [Macro-arquitetura](Macro-arquitetura.md) define a topologia; [Contexo](Contexo.md) §5–6 define responsabilidades e regras de dependência. O ER define o schema. As regras de tempo, XP, orbit e constelações estão em [10-domain-rules-decisions](10-domain-rules-decisions.md).
 
 ## Topologia
 
@@ -13,15 +13,15 @@ graph LR
     O --> P["Publicador agendado"] --> K{{Kafka}} --> W["Workers"]
 ```
 
-Na `dev`, o Compose já executa a API, PostgreSQL e Redis. nginx, Kafka, outbox e workers ainda são componentes planejados. O perfil `local` permite selecionar um usuário por `X-Usuario-Id`. A autenticação por e-mail e senha com JWT e refresh token depende de #73 e #74.
+Na `dev`, o Compose executa nginx com a SPA, a API, PostgreSQL, Redis, Kafka e o worker de auditoria. A outbox publica os eventos externos no Kafka. A autenticação usa e-mail e senha com JWT e refresh token (#73, #74); o perfil `local` permite selecionar um usuário por `X-Usuario-Id`.
 
-Na topologia planejada, nginx recebe `/api/**` e serve o build estático. A API é um único artefato Spring Boot e a única escritora do schema principal. PostgreSQL é a fonte autoritativa; Flyway gerencia o schema com `ddl-auto=validate`. Redis é cache-aside para catálogos e leituras frequentes, com falha tratada como *miss*. O estado que decide conclusão de sessão nunca vem do cache. O worker de auditoria grava em schema separado, ainda a desenhar no ER (ABERTO-10). A posição das tarefas colaterais de autenticação segue aberta (ABERTO-03); login e emissão de token são síncronos na API.
+Na topologia, nginx recebe `/api/**` e serve o build estático. A API é um único artefato Spring Boot e a única escritora do schema principal. PostgreSQL é a fonte autoritativa; Flyway gerencia o schema com `ddl-auto=validate`. Redis é cache-aside para catálogos e leituras frequentes, com falha tratada como *miss*. O estado que decide conclusão de sessão nunca vem do cache. O worker de auditoria grava em [`auditoria.evento`](Contexo.md#er-de-auditoria), em schema separado e de acesso exclusivo do worker na aplicação. A posição das tarefas colaterais de autenticação segue aberta (ABERTO-03); login e emissão de token são síncronos na API.
 
 ## Organização do backend
 
-O pacote base é `dev.amigoes.starlighttimer`. Os módulos `identity`, `session`, `annotation`, `progression` e `social` ficam em `core`. Cada módulo mantém suas regras em `domain`, em Java puro, e suas entidades JPA, mapeadores e repositórios Spring em `persistence`. Serviços em `usecase` coordenam as operações. Quando há um único caso de uso, o serviço pode ficar na raiz do módulo, como em `annotation`.
+O pacote base é `dev.amigoes.starlighttimer`. Desde o PR #126, o backend segue o estilo Spring MVC: `controller`, `service` e `repository`, com os módulos `identity`, `session`, `annotation`, `progression` e `social` como subpacotes de cada camada. As regras ficam em `model/domain/<module>`, em Java puro, e as entidades JPA, chaves e mapeadores, em `model/jpa/<module>`. Serviços em `service/<module>` coordenam as operações e delimitam as transações.
 
-Os controllers e handlers HTTP ficam em `controller`. Controllers chamam os serviços diretamente, e os módulos se comunicam por serviços públicos ou eventos internos. Eventos, listeners e tipos auxiliares dos eventos ficam em `events`. `enums` e `records` agrupam os demais tipos por módulo. Exceções comuns ficam em `exceptions`, e configurações, em `config`. A árvore completa está em [[Contexo]] §6.
+Os controllers e handlers HTTP ficam em `controller`. Controllers chamam os serviços diretamente, e os módulos se comunicam por serviços públicos ou eventos internos. Eventos, listeners e tipos auxiliares dos eventos ficam em `events`. `enums` e `records` agrupam os demais tipos por módulo. Exceções comuns ficam em `exceptions`, e configurações, em `config`. A árvore completa está em [Contexo](Contexo.md) §6.
 
 ## AD-2 — Tempo autoritativo no servidor
 
@@ -35,11 +35,11 @@ Toda mudança de schema começa no ER e segue para uma migration Flyway nova. `s
 
 ## AD-5 e AD-6 — Progressão
 
-A conclusão emite evento interno (`ApplicationEventPublisher`); `progression` concede XP, avalia insígnias e constelações na mesma transação da conclusão, de forma consistente com a resposta HTTP. `ganho_xp` é ledger append-only, com uma origem por linha. `perfil.xp_total` é cache transacional do ledger. Níveis, patentes e orbit são derivados. D-5 a D-11 estão detalhados em [[10-domain-rules-decisions]].
+A conclusão emite evento interno (`ApplicationEventPublisher`); `progression` concede XP, avalia insígnias e constelações na mesma transação da conclusão, de forma consistente com a resposta HTTP. `ganho_xp` é ledger append-only, com uma origem por linha. `perfil.xp_total` é cache transacional do ledger. Níveis, patentes e orbit são derivados. D-5 a D-11 estão detalhados em [10-domain-rules-decisions](10-domain-rules-decisions.md).
 
 ## Eventos externos e outbox
 
-Eventos para workers não saem diretamente do serviço para Kafka. A transação de negócio grava uma linha de outbox; um publicador agendado envia ao Kafka e marca como publicada. A entrega é *at-least-once*, então consumidores deduplicam pelo ID do evento. A tabela de outbox já está no ER. A #69 definiu os tópicos, o envelope JSON versionado e o primeiro lote de eventos em [Mapeamento de Eventos](11-event-mapping.md). A migration e a publicação no Kafka seguem na #77. O schema de auditoria é tratado na #83 (BL-13).
+Eventos para workers não saem diretamente do serviço para Kafka. A transação de negócio grava uma linha de outbox; um publicador agendado envia ao Kafka e marca como publicada. A entrega é *at-least-once*, então consumidores deduplicam pelo ID do evento. A tabela de outbox está no ER. A #69 definiu os tópicos, o envelope JSON versionado e o primeiro lote de eventos em [Mapeamento de Eventos](11-event-mapping.md). A #77 entregou a migration e a publicação no Kafka. A #83 (BL-13) definiu o schema e os [eventos auditados](11-event-mapping.md#auditoria-do-primeiro-lote), e a #93 implementou o worker em `workers/audit`.
 
 ## Fora do MVP
 

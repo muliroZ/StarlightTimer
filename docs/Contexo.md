@@ -6,7 +6,7 @@
 > 
 > Para usar como contexto automático, copie este arquivo para a raiz como `CLAUDE.md` (Claude Code) ou `AGENTS.md` (outras ferramentas).
 > 
-> **Última revisão:** 17/11/2026 — registra a entrega de M0, o estado da `dev`, Q-4 e as decisões de cadastro da #66.
+> **Última revisão:** 03/12/2026 — registra a entrega de M1 e M2, o estado da `dev` em `4364f97`, a organização de pacotes do PR #126 e as decisões A-2, ABERTO-08, L-5, Q-4, T-1 e ABERTO-10 (#100).
 
 ---
 
@@ -42,7 +42,7 @@ Aplicação web de Pomodoro com tema espacial e progressão gamificada. Um ciclo
 
 Fora do MVP: salas co-op, música/ambiência, lembretes, cosméticos, leaderboards. Ver doc 01 para o catálogo completo.
 
-**Marco concluído:** M0 foi entregue em **06/11/2026**, com 20 de 20 issues fechadas. O [[Backlog]] acompanha os próximos marcos. A política de testes pós-M0 está na §10.1.
+**Marcos concluídos:** M0 foi entregue em **06/11/2026**, com 20 de 20 issues fechadas. M1 (15 issues) e M2 (13 issues) foram fechados em **03/12/2026**. O M3 (entrega) segue aberto; o [Backlog](Backlog.md) acompanha as issues restantes. A política de testes está na §10.1.
 
 ---
 
@@ -52,11 +52,11 @@ Os documentos foram escritos em momentos diferentes e **discordam entre si** em 
 
 |Prioridade|Fonte|Manda em|
 |---|---|---|
-|**Máxima**|[Diagrama ER](<Modelo ER - StarlightTimer(4).png>)|Tabelas, colunas, tipos, nulidade, relacionamentos, constraints|
-|**Máxima**|Diagrama de [[Macro-arquitetura]]|Topologia: nginx, API, Redis, Kafka, workers, eventos internos e Kafka para workers|
+|**Máxima**|[Diagrama ER](<Modelo ER - StarlightTimer.png>) e [detalhe de auditoria](#er-de-auditoria)|Tabelas, colunas, tipos, nulidade, relacionamentos, constraints|
+|**Máxima**|Diagrama de [Macro-arquitetura](Macro-arquitetura.md)|Topologia: nginx, API, Redis, Kafka, workers, eventos internos e Kafka para workers|
 |2|Código, migrations Flyway e `pom.xml`|Stack, versões, pacote base, **valores de enum** e tudo que os diagramas não especificam|
 |3|**Este documento**|Organização modular, convenções de código, regras de IA, backlog|
-|3|[[10-domain-rules-decisions]]|Decisões específicas D-1 a D-11; prevalece sobre trechos anteriores deste contexto quando tratar desses IDs|
+|3|[10-domain-rules-decisions](10-domain-rules-decisions.md)|Decisões específicas D-1 a D-11; prevalece sobre trechos anteriores deste contexto quando tratar desses IDs|
 |4|`docs/08-entity-inventory.md`|Racional de escopo das entidades|
 |5|Notas 01 a 09|Produto, modelo, design system, processo e planejamento|
 
@@ -68,20 +68,22 @@ Consequências práticas:
 
 `docs/05-planning-checklist.md` continua sendo o registro canônico de **decisões em aberto de produto**. Os IDs de lá (**P-1**, **D-7**, **AD-2**, ...) são usados aqui e em commits, issues e PRs — nunca os renomeie nem traduza.
 
-> A cópia de referência da `dev-docs` inclui os diagramas do Obsidian. O ER publicado retrata a versão vigente do desenho. As restrições de identidade da #66 e as demais mudanças de schema planejadas continuam pendentes.
+> A cópia de referência da `dev-docs` inclui os diagramas do Obsidian. A branch de código versiona os mesmos diagramas em `docs/assets/` (#96). O ER vigente já registra as restrições de identidade da #66, a outbox da #69 e o schema `auditoria` da #83, aplicados pelas migrations V7 a V9.
 
 ---
 
 ## 3 — Estado atual do repositório
 
-Retrato da `dev` remota em **17/11/2026** (`51bcf45`, após o PR #106 da política de testes).
+Retrato da `dev` remota em **03/12/2026** (`4364f97`, após o PR #153, que corrige o bug #151).
 
-- **Backend:** na raiz, sob `src/main/java/dev/amigoes/starlighttimer`. As camadas `domain`, `app` e `adapters` contêm os módulos `identity`, `session`, `annotation`, `progression` e `social`. Há fluxos de sessão e histórico, anotações privadas, progressão e gestão de amizades e bloqueios.
-- **Identidade:** o perfil `local` oferece usuário de desenvolvimento e seleção por `X-Usuario-Id`. A autenticação com JWT e refresh token está no BL-05/BL-07.
-- **Banco e infraestrutura local:** migrations Flyway V1–V6, `Dockerfile`, `docker-compose.yaml` para API, PostgreSQL e Redis e `.env.example`.
-- **CI e testes:** `.github/workflows/ci.yml` verifica o build nos PRs para `dev` e `main` com `./mvnw -DskipTests verify`. A base de integração com Testcontainers está em `src/test`. Ver §10.1 para a estratégia e a transição da CI.
-- **Documentação:** `README-DEV.md` reúne o setup e os fluxos locais. O `README.md` da raiz contém o título. As notas do Obsidian têm uma cópia de referência na `dev-docs` (#66). O alinhamento dos guias na branch de código segue em BL-15.
-- **Próximas entregas na `dev`:** frontend (BL-16), outbox e Kafka (BL-12), worker de auditoria (BL-13) e nginx (BL-14). O [[Backlog]] acompanha os marcos e as issues.
+- **Backend:** na raiz, sob `src/main/java/dev/amigoes/starlighttimer`. Desde o PR #126, os pacotes seguem o estilo Spring MVC: `controller`, `service/<module>`, `repository/<module>` e `model/domain` + `model/jpa` por módulo (§6). Há fluxos de sessão e histórico, resumo do dia, anotações privadas, progressão com cache dos catálogos, amizades, bloqueios e perfil de amigo conforme a matriz L-5.
+- **Identidade:** Spring Security com JWT stateless (#73) e cadastro com senha, login, refresh e logout (#74). O perfil `local` continua com o usuário de desenvolvimento e a seleção por `X-Usuario-Id`; o perfil `demo` carrega as contas de apresentação (#97).
+- **Eventos:** eventos internos síncronos para a progressão. A outbox grava os eventos externos na transação de negócio, e o publicador agendado envia ao Kafka (#77). O worker de auditoria, escrito em Go em `workers/audit`, consome o primeiro lote e grava em `auditoria.evento` (#93).
+- **Banco e infraestrutura local:** migrations Flyway V1–V10 (V7 outbox, V8 identidade por senha, V9 auditoria, V10 arte dos catálogos). O `docker-compose.yaml` sobe `star-api`, `star-web` (nginx com a SPA), PostgreSQL, migração e permissões do banco, Redis, Kafka, o worker `star-audit` e o Kafka UI.
+- **Frontend:** monorepo (**T-1**). React + TypeScript + Vite com Bun, em `frontend/`, com as telas do M1 e do M2: login e cadastro, Timer com recompensas, Star Log, anotações, Perfil, Constelações, Configurações, amigos, estados vazios e o céu pessoal no fundo (#149).
+- **CI e testes:** `.github/workflows/ci.yml` roda nos PRs para `dev` e `main`. O job do backend executa `./mvnw -Dtest=FluxoApiTest verify` com Testcontainers; o do frontend executa `bun install --frozen-lockfile`, `bun run lint` e `bun run build`. A regressão manual está em `docs/regressao-manual.md` (#99) e a revisão de acessibilidade em `docs/revisao-acessibilidade.md` (#98). Ver §10.1.
+- **Documentação:** `README.md` apresenta o projeto e a execução (#101). `README-DEV.md` reúne o setup, os fluxos locais e o índice das notas publicadas na `dev-docs` (#100). Os diagramas ficam em `docs/assets/` (#96).
+- **Pendências do M3:** promoção de `dev` para `main` (#102), roteiro da apresentação (#103), ajustes de contrato da API (#117–#121) e o fechamento do bug #151, já corrigido na `dev` pelo PR #153. O [Backlog](Backlog.md) acompanha os marcos e as issues.
 
 ---
 
@@ -97,42 +99,40 @@ Retrato da `dev` remota em **17/11/2026** (`51bcf45`, após o PR #106 da políti
 |Web|`spring-boot-starter-webmvc`|REST síncrono (servlet), não WebFlux|
 |Persistência|`spring-boot-starter-data-jpa` + `postgresql`|Driver em escopo `runtime`|
 |Migrations|`spring-boot-starter-flyway` + `flyway-database-postgresql`|**T-3 resolvido: Flyway**|
-|Cache|`spring-boot-starter-data-redis` + `spring-boot-starter-cache`|Redis configurado no ambiente local. Cache dos catálogos acompanha BL-10|
-|Documentação de API|springdoc OpenAPI|Swagger UI disponível no ambiente local|
+|Cache|`spring-boot-starter-data-redis` + `spring-boot-starter-cache`|Catálogos de progressão em cache-aside com TTL de 10 minutos (#72)|
+|Segurança|`spring-boot-starter-security-oauth2-resource-server`|JWT HS256 stateless e refresh token persistido como hash (**A-1**, #73, #74)|
+|Mensageria|`spring-boot-starter-kafka`|Publicador agendado da outbox (#77)|
+|Documentação de API|springdoc OpenAPI|Swagger UI e spec em todos os perfis (**T-10**)|
 |Validação|`spring-boot-starter-validation`|Bean Validation nos DTOs de entrada|
 |Observabilidade|`spring-boot-starter-actuator`|Health/metrics|
 |Boilerplate|Lombok (opcional, annotation processor configurado)|Regras de uso em §6|
-|Testes|Starters `*-test` e Testcontainers|Base de integração com PostgreSQL e Redis. Estratégia e CI em §10.1|
+|Testes|Starters `*-test`, Testcontainers (PostgreSQL e Kafka) e `spring-kafka-test`|Estratégia e CI em §10.1|
 
-### Ainda não declarado no `pom.xml`, mas previsto pela arquitetura
+`spring-boot-starter-websocket` só entra quando salas co-op forem aprovadas (pós-MVP). Adicionar qualquer dependência nova exige justificativa no PR (§10.6).
 
-|Dependência|Motivo|Item|
-|---|---|---|
-|`spring-boot-starter-security` + biblioteca JWT|Autenticação JWT + refresh token (**A-1** resolvido)|BL-05|
-|`spring-boot-starter-kafka`|Publicador do outbox e workers (diagrama macro)|BL-12|
-|`spring-boot-starter-websocket`|Só quando salas co-op entrarem (pós-MVP)|—|
+### Frontend (definido em `frontend/package.json`)
 
-Adicionar qualquer dependência nova exige justificativa no PR (§10.6).
+Monorepo (**T-1**): o frontend fica em `frontend/`, gerenciado com Bun. React 19, React Router 7, TypeScript e Vite (**F-1**), com ESLint. Os tokens do doc 04 ficam em `frontend/src/app/styles/tokens.css`. O componente central é o timer estelar: `deriveStage` deriva o estágio a partir do progresso, e a contagem é ancorada no `horarioServidor` da API.
 
-### Frontend (fora deste repositório por enquanto)
+### Workers
 
-TypeScript + React, Vite como build (recomendação de **F-1**). Design tokens, inventário de telas e decomposição de componentes estão no doc 04. O componente central é o timer estelar, com uma função pura que deriva o estágio a partir do progresso.
+O worker de auditoria fica em `workers/audit`, escrito em Go 1.26. Ele consome os tópicos da outbox e grava em `auditoria.evento` com um usuário de banco próprio (§5).
 
 ### Infraestrutura
 
 |Componente|Papel|Estado|
 |---|---|---|
-|PostgreSQL|Estado autoritativo; schema próprio para auditoria (nome a definir)|PostgreSQL 17 no Compose local|
+|PostgreSQL|Estado autoritativo; schema separado `auditoria`|PostgreSQL 17 no Compose local, com migração e permissões em serviços próprios|
 |Redis|Cache-aside|Redis 7 no Compose local|
-|Kafka|Mensageria API → workers, alimentado pelo outbox|Só no diagrama|
-|nginx|Proxy reverso na frente da API|Só no diagrama|
+|Kafka|Mensageria API → workers, alimentado pelo outbox|`apache/kafka` no Compose local, com Kafka UI|
+|nginx|Proxy reverso na frente da API e servidor da SPA|Serviço `star-web` no Compose local (#92)|
 |Hospedagem|—|Não bloqueante (sem deploy público)|
 
 ---
 
 ## 5 — Arquitetura macro
 
-A [[Macro-arquitetura]] descreve a topologia. A API é modular e usa eventos internos. Kafka e outbox integram os workers na topologia planejada.
+A [Macro-arquitetura](Macro-arquitetura.md) descreve a topologia. A API é modular e usa eventos internos. Kafka e outbox integram os workers; o worker de auditoria já roda no Compose.
 
 ```mermaid
 graph LR
@@ -173,7 +173,7 @@ graph LR
 
 **Backend / API.** Um único artefato Spring Boot. Contém todas as regras de negócio e é o **único** componente que escreve no schema principal do PostgreSQL. Toda requisição do usuário é respondida por ele, de forma síncrona.
 
-**PostgreSQL.** Fonte da verdade. Schema controlado por migrations Flyway (**AD-4**). A auditoria fica num **schema separado**, cujo nome e estrutura ainda não foram definidos.
+**PostgreSQL.** Fonte da verdade. Schema controlado por migrations Flyway (**AD-4**). A trilha fica na tabela `auditoria.evento`, em schema separado do schema principal.
 
 **Redis — padrão cache-aside.** A API consulta o Redis primeiro; em caso de _miss_, lê do PostgreSQL e popula o cache. Escritas vão sempre ao PostgreSQL e **invalidam** a chave correspondente. Bons candidatos a cache:
 
@@ -190,7 +190,7 @@ graph LR
 |---|---|---|
 |Notificação|Envio de e-mails/push a partir de eventos (insígnia desbloqueada, pedido de amizade)|Notificações são pós-MVP no catálogo de features|
 |Autenticação|Tarefas colaterais de autenticação|**Em aberto (ABERTO-03):** o time ainda vai confirmar se isso será um worker ou ficará na API principal. Login e emissão de token são síncronos e ficam na API de qualquer forma|
-|Auditoria|Consumir eventos e gravar a trilha de auditoria|Grava em **schema próprio** do PostgreSQL, ainda não definido (**ABERTO-10**). A API não lê nem escreve nesse schema|
+|Auditoria|Consumir eventos e gravar a trilha de auditoria|Grava em `auditoria.evento`. A API fica sem permissões de leitura e escrita no schema `auditoria`. Implementação na #93|
 
 ### Eventos: in-process vs Kafka
 
@@ -214,7 +214,7 @@ Para publicar no Kafka sem perder nem inventar mensagens:
 2. Um **publicador** (job agendado na API) lê as linhas ainda não publicadas, em ordem, publica no Kafka e marca a linha como publicada.
 3. Se a API cair entre a publicação e a marcação, a mensagem é publicada de novo → a entrega é **at-least-once** → **todo consumidor precisa ser idempotente**, usando o ID do evento para descartar duplicatas.
 
-A tabela de outbox está no [ER atualizado](Modelo%20ER%20-%20StarlightTimer%288%29.png) (#69). A migration fica na #77 (**BL-12**). Colunas definidas no ER: `id`, `tipo_agregado`, `id_agregado`, `tipo_evento`, `payload` (JSONB), `criado_em`, `publicado_em` (anulável).
+A tabela de outbox está no [ER atualizado](<Modelo ER - StarlightTimer.png>) (#69) e foi criada pela migration `V7__outbox.sql` na #77 (**BL-12**). Colunas definidas no ER: `id`, `tipo_agregado`, `id_agregado`, `tipo_evento`, `payload` (JSONB), `criado_em`, `publicado_em` (anulável).
 
 ### O que continua valendo do doc 02
 
@@ -232,53 +232,55 @@ A tabela de outbox está no [ER atualizado](Modelo%20ER%20-%20StarlightTimer%288
 
 ### Arquitetura e dependências
 
-Os cinco módulos do backend ficam em `core`. O domínio de cada módulo é escrito em Java puro e usa tipos como os enums, records puros e exceções do projeto. Invariantes e transições de estado ficam no domínio. Os serviços coordenam os casos de uso e delimitam suas transações com Spring.
+Desde o PR #126, o backend segue o estilo Spring MVC: `controller` → `service` → `repository`, com os cinco módulos (`annotation`, `identity`, `progression`, `session` e `social`) como subpacotes de cada camada. Os modelos de negócio ficam em `model/domain` e são escritos em Java puro, sem imports de Spring ou JPA. Invariantes e transições de estado ficam nesses modelos. Os serviços coordenam os casos de uso e delimitam suas transações com Spring.
 
-Controllers chamam os serviços diretamente. As chamadas entre módulos usam operações públicas, como a verificação de posse de uma sessão, ou eventos internos. O pacote de persistência de cada módulo reúne entidades JPA, mapeadores e repositórios Spring Data ou JDBC. Os repositórios podem compor operações customizadas quando precisam acessar várias tabelas.
+Controllers chamam os serviços diretamente. As chamadas entre módulos usam operações públicas dos serviços, como a verificação de posse de uma sessão, ou eventos internos. Entidades JPA, chaves e mapeadores ficam em `model/jpa`. Os repositórios usam Spring Data, `EntityManager` ou JDBC conforme a operação e podem reunir operações de várias tabelas do mesmo módulo.
 
 ### Organização dos pacotes
 
 ```text
 dev.amigoes.starlighttimer/
-├── core/
+├── controller/
+├── service/
 │   ├── annotation/
-│   │   ├── domain/
-│   │   ├── persistence/
-│   │   └── GerenciarAnotacoesService.java
 │   ├── identity/
-│   │   ├── currentuser/
-│   │   ├── domain/
-│   │   ├── persistence/
-│   │   └── usecase/
 │   ├── progression/
 │   ├── session/
-│   │   ├── domain/
-│   │   ├── persistence/
-│   │   └── usecase/
 │   └── social/
-├── controller/
-├── events/
+├── repository/
+│   ├── annotation/
+│   ├── identity/
+│   ├── progression/
+│   ├── session/
+│   └── social/
+├── model/
+│   ├── domain/<module>/
+│   └── jpa/<module>/
+├── records/<module>/
+├── enums/<module>/
 ├── exceptions/
-├── enums/
-├── records/
+├── events/
+│   └── kafka/
+│       ├── payloads/
+│       └── outbox/
 ├── config/
 └── StarlighttimerApplication.java
 ```
 
 Os pacotes usam nomes em inglês. Modelos, métodos, campos e mensagens usam português. Identificadores evitam acentos e cedilha. Constantes persistidas em enums seguem os valores definidos nas migrations.
 
-- `core/<module>/domain` contém modelos, regras e exceções específicas do módulo. O serviço pode ficar na raiz do módulo quando há um único caso de uso.
-- `core/<module>/persistence` reúne entidades, mapeadores e repositórios. Por exemplo, `SessaoRepository` oferece operações sobre sessões e seus registros de evento.
-- `core/identity/currentuser` reúne `UsuarioAtualPort` e suas duas implementações selecionadas por perfil.
-- `controller` contém controllers e handlers HTTP. Comandos e DTOs ficam em `records/<module>`. Os enums também são agrupados por módulo.
-- `events` reúne os eventos de aplicação, seus tipos auxiliares e listeners. `SessaoConcluida` dispara a concessão de XP. `SessaoEvento` faz parte do histórico do timer e fica em `core/session/domain`.
-- `exceptions` contém as exceções comuns. `config` reúne as configurações transversais.
+- `controller` reúne endpoints e handlers HTTP. Comandos, respostas e outros records ficam em `records/<module>`, e enums em `enums/<module>`.
+- `service/<module>` reúne os serviços Spring. `service/identity` contém também `UsuarioAtualPort` e suas implementações para JWT e para o perfil `local`.
+- `repository/<module>` agrupa operações de persistência. `SessaoRepository` grava a sessão e seu registro de evento; `CirculoSocialRepository` reúne pedidos, amizades e bloqueios. Progressão usa `CatalogoProgressaoRepository` para os catálogos e `ProgressaoRepository` para histórico, XP e conquistas.
+- `model/domain/<module>` contém os modelos e regras em Java puro. `SessaoEvento` fica nesse pacote por representar o histórico do timer. Entidades JPA, chaves e mapeadores ficam em `model/jpa/<module>`.
+- `events` reúne eventos internos, listeners e o fluxo Kafka. `SessaoConcluida` dispara a concessão de XP. Os contratos Kafka ficam em `events/kafka`, com a gravação e a publicação em `events/kafka/outbox`.
+- `exceptions` contém as exceções comuns. `config` reúne as configurações transversais, inclusive a carga do perfil `demo` em `config/demo`.
 
 ### Implementar um caso de uso
 
-1. Modele as regras em `core/<module>/domain` e injete `Clock` nos serviços que precisam consultar a hora.
-2. Implemente a operação no serviço, com as dependências no construtor e a transação adequada ao fluxo.
-3. Agrupe operações de banco relacionadas no mesmo repositório. Use uma implementação customizada do Spring Data para operações que precisam de lógica de persistência própria. Declare `@Table(name = ...)` nas entidades JPA e use mapeadores para converter entre entidade e domínio.
+1. Modele as regras em `model/domain/<module>` e injete `Clock` nos serviços que precisam consultar a hora.
+2. Implemente a operação em `service/<module>`, com as dependências no construtor e a transação adequada ao fluxo.
+3. Agrupe operações de banco relacionadas em `repository/<module>`. Declare `@Table(name = ...)` nas entidades JPA e use mapeadores para converter entre entidade e domínio.
 4. No controller, injete o serviço e use Bean Validation para formato e obrigatoriedade dos dados de entrada. Os handlers em `controller` traduzem exceções para `ProblemDetail` (RFC 9457).
 5. Registre a verificação realizada e os resultados no PR, seguindo a política de testes da §10.1.
 
@@ -287,7 +289,7 @@ Os pacotes usam nomes em inglês. Modelos, métodos, campos e mensagens usam por
 - Mudanças de schema começam no ER e viram uma nova migration Flyway. Nunca edite migrations já mergeadas em `dev`; mantenha `ddl-auto=validate`.
 - PostgreSQL é a fonte da verdade. Redis usa cache-aside; escritas invalidam o cache e falha de cache é tratada como miss. A validação de conclusão de sessão lê estado autoritativo do banco.
 - A progressão reage a eventos internos de conclusão, com XP consistente na mesma transação da sessão. O ledger `ganho_xp` é append-only e `perfil.xp_total` é seu cache transacional.
-- Eventos externos são gravados no outbox na transação de negócio e publicados depois no Kafka. Consumidores precisam ser idempotentes. A tabela de outbox deve estar no ER antes da migration (BL-12).
+- Eventos externos são gravados no outbox na transação de negócio e publicados depois no Kafka. Consumidores precisam ser idempotentes. Mudanças na tabela de outbox começam no ER.
 - O aceite de amizade atualiza o status do pedido; o trigger cria a amizade e exclui o pedido. O repositório faz flush, e o caso de uso carrega a amizade para a resposta.
 
 ### Outras convenções
@@ -330,7 +332,7 @@ Fonte: diagrama ER (**fonte máxima**). Ele reflete **exatamente o escopo do MVP
 |Tabela|Colunas|Notas|
 |---|---|---|
 |`usuario`|`id`, `email` VARCHAR(255), `status` VARCHAR(20), `criado_em`, `excluido_em`|Sem senha aqui. Única com soft delete|
-|`identidade`|`id`, `usuario_id`, `provedor` VARCHAR(20), `id_externo` TEXT, `senha_hash` TEXT|Uma linha por método de login. Para o MVP, **ABERTO-08** define `PASSWORD` como único provedor. Atualização do ER pendente (ver §14).|
+|`identidade`|`id`, `usuario_id`, `provedor` VARCHAR(20), `id_externo` TEXT, `senha_hash` TEXT|Uma linha por método de login. Para o MVP, **ABERTO-08** define `PASSWORD` como único provedor, com as restrições registradas no ER e aplicadas pela V8 (ver §14).|
 |`perfil`|`usuario_id` (PK/FK), `nome_exibido` VARCHAR(50), `avatar`, `bio`, `fuso_horario` VARCHAR(40) **NOT NULL**, `xp_total` INTEGER|1:1 com `usuario`. `fuso_horario` (IANA) é obrigatório desde o cadastro: é insumo de `dia_local` e de **D-7**. `xp_total` é **cache** do ledger|
 |`configuracoes_usuario`|`usuario_id` (PK/FK), `foco_em_segundos`, `pausa_em_segundos`, `iniciar_pausa_auto`, `som_habilitado`|CHECK: foco 900–5400 s em múltiplos de 300; pausa 180–900 s|
 |`refresh_token`|`id`, `usuario_id`, `token_hash`, `expira_em`, `criado_em`, `revogado_em`, `user_agent`|Guardar **só o hash**, nunca o token|
@@ -373,9 +375,9 @@ Fonte: diagrama ER (**fonte máxima**). Ele reflete **exatamente o escopo do MVP
 
 O aceite de um pedido é feito **por trigger no banco**: quando `pedido_amizade.status` muda para o valor de "aceito" definido na migration, o trigger insere a linha em `amizade` e **exclui** o pedido.
 
-Como isso convive com o hexágono:
+Como isso convive com os serviços:
 
-- O serviço `AceitarPedidoAmizadeService` valida as regras (o usuário é o destinatário, o pedido está pendente, não há bloqueio) e **só atualiza o status**. Ele **não** insere em `amizade` — isso duplicaria o trigger.
+- O `PedidoAmizadeService` valida as regras (o usuário é o destinatário, o pedido está pendente, não há bloqueio) e **só atualiza o status**. Ele **não** insere em `amizade` — isso duplicaria o trigger.
 - Documente o trigger na operação do repositório que altera o status do pedido.
 - Depois do `UPDATE`, a linha do pedido **não existe mais**. Não releia o pedido nem confie na entidade JPA gerenciada: faça `flush()`, limpe o contexto se necessário e carregue a `amizade` recém-criada para montar a resposta.
 - O trigger precisa gravar o par em **ordem canônica** (`LEAST`/`GREATEST` dos dois UUIDs) para que as constraints de `amizade` funcionem.
@@ -389,7 +391,30 @@ Como isso convive com o hexágono:
 - **`ganho_xp` não tem origem para bônus de streak.** Se **D-5** incluir esse bônus, o ER muda primeiro.
 - **Âncoras do doc 08 (`room_id`, `visibility`, `theme_id`) foram descartadas** de propósito: o ER cobre só o MVP. Quando essas features forem aprovadas, entram por migration.
 - **Pausa longa** não tem faixa no CHECK de `sessao.tipo`, coerente com **D-12** estar em "depois".
-- **Outbox** está no ER (#69). O schema de auditoria é tratado na #83. Ver §5 e BL-12/BL-13.
+- **Outbox** está no ER (#69). A #83 define a tabela de auditoria. Ver §5 e BL-12/BL-13.
+
+### ER de auditoria
+
+O [diagrama geral](<Modelo ER - StarlightTimer.png>) mostra o schema separado. O quadro abaixo detalha `auditoria.evento` e inclui a coluna `versao_payload` aprovada na #83.
+
+```mermaid
+erDiagram
+    AUDITORIA_EVENTO["auditoria.evento"] {
+        UUID id PK "metadata.id"
+        VARCHAR(40) tipo_evento "metadata.tipo_evento"
+        VARCHAR(25) tipo_agregado "metadata.tipo_agregado"
+        UUID id_agregado "metadata.agregado_id"
+        INTEGER versao_payload "metadata.versao_payload"
+        TIMESTAMPTZ criado_em "metadata.criado_em"
+        VARCHAR(30) topico "Tópico Kafka recebido"
+        JSONB payload "Campo payload da mensagem"
+        TIMESTAMPTZ registrado_em "Instante da gravação pelo worker"
+    }
+```
+
+Todos os campos são obrigatórios. A tabela guarda uma linha imutável por evento. Uma republicação com o mesmo `metadata.id` preserva a linha original. Diferentes eventos do mesmo agregado podem coexistir. Os identificadores de negócio ficam sem FKs para o schema principal, permitindo preservar o histórico após a exclusão do registro original, como no aceite de um pedido de amizade.
+
+O worker é responsável pelas inserções. A API fica sem acesso ao schema. O [primeiro lote auditado](11-event-mapping.md#auditoria-do-primeiro-lote) usa os tópicos existentes da outbox. A migration e o consumidor idempotente ficam na [#93](https://github.com/muliroZ/StarlightTimer/issues/93).
 
 ---
 
@@ -411,7 +436,7 @@ Regras já decididas — implemente exatamente assim:
 12. **Evento para fora da API sai pelo outbox**, gravado na mesma transação do estado de negócio (§5).
 13. **D-2 — Teto de pausa:** apenas foco pode ser pausado. Ao ultrapassar 10 minutos acumulados, a sessão vira `ABANDONED`, sem XP; registre a transição em `sessao_evento`. A decisão foi confirmada pelo time em 05/11/2026 e substitui a antiga regra de apenas rejeitar a conclusão.
 
-Os números, catálogos e casos de borda de D-1 a D-11 estão em [[10-domain-rules-decisions]]. As regras ainda abertas estão em [§14](#14--decis%C3%B5es-resolvidas-e-em-aberto). Não as invente.
+Os números, catálogos e casos de borda de D-1 a D-11 estão em [10-domain-rules-decisions](10-domain-rules-decisions.md). As regras ainda abertas estão em [§14](#14--decis%C3%B5es-resolvidas-e-em-aberto). Não as invente.
 
 ---
 
@@ -507,7 +532,7 @@ Esta seção é **normativa**. Um assistente de IA trabalhando neste repositóri
 ### 10.3 — Código e arquitetura
 
 - **Use pacotes e módulos em inglês e classes, métodos e campos em português** (§6), sem acentos nem `ç` nos identificadores. **Constantes de enum copiam exatamente os valores das migrations.**
-- Respeite as regras de dependência do hexágono (§6): **zero imports de Spring/JPA em `domain`**, e nenhum módulo importa internals de outro.
+- Respeite as regras de dependência da §6: **zero imports de Spring/JPA em `domain`**, e nenhum módulo importa internals de outro.
 - Coloque cada classe no pacote certo do módulo certo. Na dúvida sobre qual módulo é dono de algo, pergunte.
 - Não crie novos módulos, camadas ou abstrações genéricas sem pedido explícito.
 - Eventos para fora da API **sempre pelo outbox**, na mesma transação. Nunca chame o `KafkaTemplate` diretamente de um serviço.
@@ -523,7 +548,7 @@ Esta seção é **normativa**. Um assistente de IA trabalhando neste repositóri
 - Toda mudança de schema é uma nova migration Flyway em `src/main/resources/db/migration`, no formato `V<n>__<descricao>.sql`.
 - **Nunca edite uma migration que já foi mergeada em `dev`.** Corrija com uma migration nova.
 - Nunca configure `spring.jpa.hibernate.ddl-auto` com valor diferente de `validate`.
-- Antes de usar um valor de enum, **leia a migration** que o define. Não invente valores. `PASSWORD` foi aprovado para `identidade.provedor` (ABERTO-08). A restrição entra em uma nova migration após a atualização do ER.
+- Antes de usar um valor de enum, **leia a migration** que o define. Não invente valores. `PASSWORD` é o único valor aceito em `identidade.provedor` (ABERTO-08), com a restrição aplicada pela `V8__identidade_password.sql`.
 - Escreva explicitamente os `NOT NULL` (campos com `*` no ER), `CHECK`, `UNIQUE` e FKs.
 
 ### 10.5 — Decisões em aberto
@@ -542,7 +567,7 @@ Esta seção é **normativa**. Um assistente de IA trabalhando neste repositóri
 Este repositório existe para o time aprender. Por isso:
 
 - Prefira diffs pequenos e revisáveis a gerar módulos inteiros de uma vez.
-- Ao entregar código, explique **por que** ele tem aquela forma — sobretudo onde o hexágono, o outbox ou o trigger influenciaram.
+- Ao entregar código, explique **por que** ele tem aquela forma — sobretudo onde a separação entre domínio e persistência, o outbox ou o trigger influenciaram.
 - Quando houver uma escolha de design com trade-off real, apresente as opções em vez de escolher em silêncio.
 - Não esconda complexidade atrás de "mágica" do framework sem comentar.
 
@@ -560,7 +585,7 @@ Este repositório existe para o time aprender. Por isso:
 
 Use JDK 21, Docker com Compose, Git e o Maven Wrapper do repositório. Copie `.env.example` para `.env` e preencha as variáveis locais. O guia de configuração e acesso aos endpoints está em `README-DEV.md`.
 
-O `docker-compose.yaml` sobe a API, o PostgreSQL e o Redis. O Flyway aplica as migrations na inicialização da API. A configuração de `open-in-view=false` é acompanhada por BL-03 (#94).
+O `docker-compose.yaml` sobe a aplicação completa: nginx com a SPA, API, PostgreSQL, Redis, Kafka e o worker de auditoria. No Compose, o serviço `star-db-migrate` aplica as migrations e `star-db-permissions` aplica as permissões antes da API subir. `spring.jpa.open-in-view=false` está configurado desde a #94.
 
 ### 11.2 — Rodar e verificar
 
@@ -594,9 +619,9 @@ Abra o PR para `dev`, preencha o template e confira o comentário do bot de gove
 
 ### 11.5 — Implementar um caso de uso de ponta a ponta
 
-Exemplo real do módulo `session`. O `controller/SessaoController.java` valida o `IniciarSessaoRequest` de `records/session` e chama `core/session/usecase/GerenciarSessaoService.java`. O serviço consulta o perfil e as configurações pelos serviços públicos de `identity`. `TransicoesSessaoService` usa o `Clock` para criar a sessão do domínio e seu registro de início.
+Exemplo real do módulo `session`. O `controller/SessaoController.java` valida o `IniciarSessaoRequest` de `records/session` e chama `service/session/GerenciarSessaoService.java`. O serviço consulta o perfil e as configurações pelos serviços públicos de `identity`. `TransicoesSessaoService` usa o `Clock` para criar a sessão do domínio e seu registro de início.
 
-Na mesma transação, `core/session/persistence/SessaoRepository.java` grava a sessão e o evento por `salvarComEvento`. `SessaoMapper` converte os tipos Java puros em entidades JPA. O controller devolve `SessaoResponse`.
+Na mesma transação, `repository/session/SessaoRepository.java` grava a sessão e o evento por `salvarComEvento`. `SessaoMapper`, em `model/jpa/session`, converte os tipos Java puros em entidades JPA. O controller devolve `SessaoResponse`.
 
 Com a API no perfil `local`, verifique com:
 
@@ -618,14 +643,14 @@ A resposta esperada é `201` com o ID, `iniciadoEm` e `horarioServidor`. No banc
 
 ## 12 — Divergências conhecidas entre documentos
 
-Registradas para que ninguém (pessoa ou IA) siga a fonte desatualizada por engano. As notas do Obsidian foram revisadas na #66 para a `dev-docs`. O alinhamento dos guias na branch de código segue em **BL-15**. A coluna histórica abaixo explica o que constava antes da revisão.
+Registradas para que ninguém (pessoa ou IA) siga a fonte desatualizada por engano. As notas do Obsidian foram revisadas na #66 e sincronizadas de novo com a `dev-docs` na #100, junto com os guias da branch de código (**BL-15**). A coluna histórica abaixo explica o que constava antes da revisão.
 
 |#|Tema|Docs antigos dizem|O que vale|
 |---|---|---|---|
-|1|Estilo de arquitetura|Doc 02: monólito modular, sem broker|API modular, eventos internos síncronos e integração planejada com workers via outbox e Kafka|
+|1|Estilo de arquitetura|Doc 02: monólito modular, sem broker|API modular, eventos internos síncronos e integração com workers via outbox e Kafka|
 |2|Redis|Doc 02 e **T-13**: opcional, adiar|Faz parte da stack como cache-aside não essencial|
 |3|Pacote base|Doc 02: `com.starlighttimer`|`dev.amigoes.starlighttimer`|
-|4|Estrutura do módulo|Doc 02: `api/`, `domain/`, `persistence/` + `Facade`|Módulos em `core`, com domínio, persistência e serviços de caso de uso (§6)|
+|4|Estrutura do módulo|Doc 02: `api/`, `domain/`, `persistence/` + `Facade` e hexágono por módulo. Revisões anteriores deste contexto: `core/<module>` com `domain`, `persistence` e `usecase`|Camadas no estilo Spring MVC (`controller`, `service`, `repository`, `model/domain`, `model/jpa`), com os módulos como subpacotes (§6, PR #126)|
 |5|Idioma do código|Doc 01: termos em inglês no código|**Pacotes em inglês; classes, métodos e campos em português**; constantes de enum seguem a migration; termos temáticos ficam na interface|
 |6|Nomes dos módulos|Doc 02: `identity`, `timer`, `progression`...|`identity`, `session`, `annotation`, `progression`, `social` (§6)|
 |7|Escopos de commit|Doc 06: nomes em inglês|Escopos de commit em português (§9), a confirmar em ABERTO-11|
@@ -636,15 +661,17 @@ Registradas para que ninguém (pessoa ou IA) siga a fonte desatualizada por enga
 |12|Origem do XP|Doc 08: `source_type` + `source_id`|ER: três FKs `origem_*` + CHECK de exclusividade|
 |13|Âncoras de schema|Doc 08: `room_id`, `visibility`, `theme_id`|**Descartadas** — o ER cobre só o MVP|
 |14|Log de sessão|Docs 03/08: só pausa acumulada|ER: `sessao_evento` (servidor em `ocorrido_em`, cliente em `reportado_em`)|
-|15|Testes|A política anterior suspendia testes automatizados por IA durante M0|**Q-4** define autonomia, cobertura inicial e transição da CI (§10.1)|
-|17|Regras D-1 a D-11|Este contexto e doc 05 ainda as chamavam de abertas|Decididas em [10-domain-rules-decisions](10-domain-rules-decisions) (05/11/2026)|
-|16|Índice da documentação do repositório|`README-INTERNAL.md` lista o doc 07 e usa links `docs/...`|O índice pertence à documentação anterior. A `dev` usa `README-DEV.md` (§3)|
+|15|Testes|A política anterior suspendia testes automatizados por IA durante M0|**Q-4** define autonomia e cobertura inicial; a CI executa `FluxoApiTest` (§10.1)|
+|16|Índice da documentação do repositório|`README-INTERNAL.md` da `dev-docs` listava só até o doc 10 e apontava para um ER inexistente|`docs/README-INTERNAL.md` é a cópia do [README](README-INTERNAL.md) do Obsidian, com as notas 01 a 12. Na `dev`, a seção "Documentação do projeto" do `README-DEV.md` aponta para essas notas (#100)|
+|17|Regras D-1 a D-11|Este contexto e doc 05 ainda as chamavam de abertas|Decididas em [10-domain-rules-decisions](10-domain-rules-decisions.md) (05/11/2026)|
+|18|Arquivo do ER|Notas e guias citavam `Modelo ER - StarlightTimer(4).png` e `(8).png`|Nas notas e na `dev-docs`, `Modelo ER - StarlightTimer.png`. Na `dev`, `docs/assets/modelo-er.png` (#96). Os dois arquivos são o mesmo desenho|
+|19|Local do frontend|Revisões anteriores deste contexto: fora do repositório|`frontend/` no mesmo repositório (**T-1**, #70)|
 
 ---
 
 ## 13 — Backlog imediato
 
-Consulte [[Backlog]] para andamento, issues e marcos. Esta seção mantém a referência dos IDs **BL-01 a BL-18**.
+Consulte [Backlog](Backlog.md) para andamento, issues e marcos. Esta seção mantém a referência dos IDs **BL-01 a BL-18**.
 
 ### Fundação
 
@@ -661,18 +688,18 @@ Consulte [[Backlog]] para andamento, issues e marcos. Esta seção mantém a ref
 
 |ID|Item|Tabelas|Bloqueado por|
 |---|---|---|---|
-|**BL-07**|`identidade`: cadastro (com `fuso_horario` obrigatório), login, refresh, logout, perfil, configurações|`usuario`, `identidade`, `perfil`, `configuracoes_usuario`, `refresh_token`|A-2 e ABERTO-08 decididos na #66. Atualização do ER pendente.|
+|**BL-07**|`identidade`: cadastro (com `fuso_horario` obrigatório), login, refresh, logout, perfil, configurações|`usuario`, `identidade`, `perfil`, `configuracoes_usuario`, `refresh_token`|A-2 e ABERTO-08 decididos na #66 e aplicados na #74|
 |**BL-08**|`sessao`: iniciar, pausar, retomar, concluir, abandonar; `sessao_evento` em cada transição; job conclui sessões vencidas e abandona pausas acima de 10 min; histórico|`sessao`, `sessao_evento`|D-1 a D-4 resolvidos em [10-domain-rules-decisions](10-domain-rules-decisions.md)|
 |**BL-09**|`anotacao`: CRUD de notas de sessão e de dia|`anotacao`|D-8 resolvido em [10-domain-rules-decisions](10-domain-rules-decisions.md)|
 |**BL-10**|`progressao`: catálogos, ledger de XP, nível/patente derivados, 22 insígnias, 6 constelações e _orbit_ na leitura|`ganho_xp`, `limite_nivel`, `patente`, `insignia*`, `constelacao*`|D-5 a D-7, D-9 e D-11 resolvidos em [10-domain-rules-decisions](10-domain-rules-decisions.md)|
-|**BL-11**|`social`: enviar, aceitar (via trigger), recusar e cancelar pedido; desfazer amizade; bloqueio; matriz de visibilidade|`pedido_amizade`, `amizade`, `lista_bloqueio`|L-5 resolvido em [05-planning-checklist](05-planning-checklist.md)|
+|**BL-11**|`social`: enviar, aceitar (via trigger), recusar e cancelar pedido; desfazer amizade; bloqueio; matriz de visibilidade|`pedido_amizade`, `amizade`, `lista_bloqueio`|L-5 resolvido em [05-planning-checklist](05-planning-checklist.md) (#67)|
 
 ### Infra, assíncrono e documentação
 
 |ID|Item|Observação|
 |---|---|---|
 |**BL-12**|Outbox + Kafka: desenhar a tabela de outbox no ER, migration, adaptador de gravação, publicador agendado, dependência e container do Kafka, convenção de tópicos e payloads|ER e contrato definidos na #69. Implementação na #77|
-|**BL-13**|Worker de Auditoria: definir nome e estrutura do schema próprio (desenhar no ER), consumidor idempotente|ABERTO-10|
+|**BL-13**|Worker de auditoria com consumidor idempotente e schema separado|ER e lote auditado definidos na #83 (ABERTO-10). Implementação na #93|
 |**BL-14**|nginx: proxy reverso para API + estáticos do frontend, no compose|Junto com a integração do frontend|
 |**BL-15**|Publicar as notas do Obsidian na `dev-docs` e alinhar os guias da branch de código|Cópia de referência na #66; guias da branch de código nas #100 e #101|
 |**BL-16**|Decidir **T-1** (onde mora o frontend) e criar o projeto Vite + React + TypeScript|Inclui **F-1**, **F-2**|
@@ -691,37 +718,38 @@ Consulte [[Backlog]] para andamento, issues e marcos. Esta seção mantém a ref
 | **P-7** Escopo de lançamento  | Restrito a colegas de turma; sem deploy público                                | Doc 08                        |
 | **A-1** Estratégia de token   | JWT + refresh token persistido (hash)                                          | Doc 08                        |
 | **A-2** Cadastro | No MVP, cadastro e login usam apenas e-mail e senha. O login fica disponível após o cadastro, sem confirmação de e-mail. | [#66](https://github.com/muliroZ/StarlightTimer/issues/66) |
+| **T-1** Estratégia de repositório | Monorepo, com o frontend em `frontend/` e um job próprio na CI | [#70](https://github.com/muliroZ/StarlightTimer/issues/70) |
 | **T-2** Versões               | Java 21, Spring Boot 4.1.1                                                     | `pom.xml`                     |
 | **T-3** Migrations            | Flyway                                                                         | `pom.xml`                     |
 | **T-9** Convenções de API | Rotas, campos JSON, datas, paginação e erros `ProblemDetail` definidos em [12-api-conventions](12-api-conventions.md) | [#82](https://github.com/muliroZ/StarlightTimer/issues/82) |
 | **T-10** OpenAPI | Spec do springdoc como referência do contrato; tipos do frontend à mão no MVP | [#82](https://github.com/muliroZ/StarlightTimer/issues/82) |
 | **Q-2** Branches e review     | `main`/`dev`/`<tipo>/*`                                                        | Doc 06                        |
 | **Q-3** Rastreador de issues  | GitHub Issues com templates e triagem automática                               | `.github/`                    |
-| **D-1 a D-11**                | Regras fechadas; curva até nível 60, 12 patentes, 22 insígnias, 6 constelações | [10-domain-rules-decisions](10-domain-rules-decisions) |
+| **D-1 a D-11**                | Regras fechadas; curva até nível 60, 12 patentes, 22 insígnias, 6 constelações | [10-domain-rules-decisions](10-domain-rules-decisions.md) |
 | Fontes da verdade             | Diagrama ER e diagrama macro são fontes máximas                                | Time, 04/11                   |
-| **Q-4** Estratégia de testes | Testes por IA autorizados conforme §10.1. Suíte obrigatória na CI após execução reproduzível | Revisão de 17/11/2026 |
+| **Q-4** Estratégia de testes | Testes por IA autorizados conforme §10.1. A CI executa `FluxoApiTest` com Testcontainers em todo PR | Revisão de 17/11/2026; CI na [#99](https://github.com/muliroZ/StarlightTimer/issues/99) |
 | ABERTO-01 Idioma do código    | Nomes de domínio, métodos e campos em português; sufixos de papel das classes e pacotes em inglês; constantes de enum seguem as migrations                             | Time, 04/11                   |
 | ABERTO-02 `*` no ER           | `NOT NULL`                                                                     | Time, 04/11                   |
 | ABERTO-04 Publicação no Kafka | Transactional outbox                                                           | Time, 04/11                   |
 | ABERTO-05 Aceite de amizade   | Trigger no banco                                                               | Time, 04/11                   |
 | ABERTO-06 Âncoras do doc 08   | Descartadas; o ER reflete só o MVP                                             | Time, 04/11                   |
 | ABERTO-07 Constelações        | Entram no MVP                                                                  | Time, 04/11                   |
-| **ABERTO-08** Provedor de identidade | `provedor` obrigatório com `CHECK (provedor IN ('PASSWORD'))`. Identidades `PASSWORD` exigem `senha_hash` e têm `id_externo` nulo. Adotar `UNIQUE (usuario_id, provedor)` e manter `UNIQUE (provedor, id_externo)` para futuros logins sociais. Registro no ER pendente na #66. A migration fica para a #74. | [#66](https://github.com/muliroZ/StarlightTimer/issues/66) |
+| **ABERTO-08** Provedor de identidade | `provedor` obrigatório com `CHECK (provedor IN ('PASSWORD'))`. Identidades `PASSWORD` exigem `senha_hash` e têm `id_externo` nulo. Adotar `UNIQUE (usuario_id, provedor)` e manter `UNIQUE (provedor, id_externo)` para futuros logins sociais. Registrado no ER na #66 e aplicado pela `V8__identidade_password.sql` na #74. | [#66](https://github.com/muliroZ/StarlightTimer/issues/66) |
 | ABERTO-09 `sessao_evento`     | `ocorrido_em` = servidor; `reportado_em` = cliente                             | Time, 04/11                   |
-| **L-5** Visibilidade entre amigos | Matriz campo a campo fechada (identidade pública + progressão agregada/conquistas visíveis; histórico, atividade atual e anotações **D-8** na coluna "nunca"; 404 para amizade desfeita e bloqueio) | [05-planning-checklist](05-planning-checklist.md) (#67) |
+| **ABERTO-10** Schema de auditoria | [`auditoria.evento`](#er-de-auditoria) mantém uma linha por evento Kafka do primeiro lote, deduplicada por `metadata.id`. | [#83](https://github.com/muliroZ/StarlightTimer/issues/83) |
+| **L-5** Visibilidade entre amigos | Matriz campo a campo fechada: identidade pública, progressão agregada e conquistas visíveis; histórico, atividade atual e anotações (**D-8**) na coluna "nunca"; 404 para amizade desfeita e bloqueio | [05-planning-checklist](05-planning-checklist.md) ([#67](https://github.com/muliroZ/StarlightTimer/issues/67)) |
 
 ### Em aberto — travam o MVP (doc 05)
 
-Nenhuma pendência do doc 05 trava o MVP no momento; **L-5** foi resolvido em [05-planning-checklist](05-planning-checklist.md) (#67).
+Nenhuma pendência do doc 05 trava o MVP. **L-5** foi resolvido em [05-planning-checklist](05-planning-checklist.md) (#67).
 
-D-1 a D-11 estão resolvidos em [10-domain-rules-decisions](10-domain-rules-decisions). D-12 permanece pós-MVP.
+D-1 a D-11 estão resolvidos em [10-domain-rules-decisions](10-domain-rules-decisions.md). D-12 permanece pós-MVP.
 
 ### Em aberto — levantadas neste documento
 
 |ID|Pergunta|Status|
 |---|---|---|
 |**ABERTO-03**|Autenticação assíncrona: worker separado ou dentro da API?|O time vai confirmar e atualizar o diagrama macro|
-|**ABERTO-10**|Nome e estrutura do schema de auditoria|Decidido que é schema próprio; detalhes pendentes|
 |**ABERTO-11**|Escopos de commit em português ou em inglês? Pacotes usam inglês independentemente dos escopos.|Este documento adota português|
 
 Quando um destes for decidido, registre a decisão no doc pertinente, atualize este documento e, se tiver ID no doc 05, marque-o como resolvido.
@@ -736,7 +764,7 @@ Termos temáticos são linguagem de **interface**; no código, use o nome do sch
 |---|---|---|---|
 |**Star**|Ciclo de foco concluído|`Sessao` concluída do tipo foco|`sessao`|
 |**Stars forged**|Total vitalício de stars|Contagem sobre `sessao`|`sessao`|
-|**Ignite**|Iniciar um ciclo de foco|`IniciarSessaoUseCase`|`sessao`|
+|**Ignite**|Iniciar um ciclo de foco|`GerenciarSessaoService.iniciar`|`sessao`|
 |**Cycle**|Período de foco ou pausa|`Sessao`|`sessao`|
 |**Stage**|Fase visual do ciclo (6)|Derivado no cliente, nunca armazenado|frontend|
 |**Orbit**|Sequência de dias ativos (streak)|Calculado sobre `sessao.dia_local`|`progressao`|
