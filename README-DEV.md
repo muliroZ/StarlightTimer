@@ -151,7 +151,7 @@ Priorize testes unitários para invariantes de domínio e testes de integração
 ./mvnw test
 ```
 
-A CI verifica o build com `-DskipTests verify` durante a adoção inicial. A suíte passa a ser obrigatória quando sua execução na CI for reproduzível. Registre os testes executados e os passos manuais relevantes no PR.
+A CI verifica o build e executa `FluxoApiTest` com `-Dtest=FluxoApiTest verify`. O teste cobre o fluxo da #76 com PostgreSQL e Redis via Testcontainers. Registre os testes executados e os passos manuais relevantes no PR. Consulte também o [registro da regressão manual](docs/regressao-manual.md).
 
 ### Swagger e OpenAPI
 

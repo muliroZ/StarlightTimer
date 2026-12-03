@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router";
 import { recarregarCeu } from "../../app/ceu/ceuStore";
 import SequenciaRecompensas from "../rewards/SequenciaRecompensas";
