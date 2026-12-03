@@ -1,9 +1,33 @@
-import { NavLink } from "react-router";
+import { useEffect } from "react";
+import { Link, NavLink } from "react-router";
 import { logout } from "../features/auth/session";
 import { useSession } from "../features/auth/useSession";
+import Avatar from "../features/profile/Avatar";
+import { carregarPerfil, usePerfil } from "../features/profile/perfilStore";
+import type { Perfil } from "../features/profile/profileApi";
+
+function UserChip({ perfil }: { perfil: Perfil }) {
+  return (
+    <Link
+      className="user-chip"
+      to="/perfil"
+      aria-label={`Abrir perfil de ${perfil.nomeExibido}`}
+    >
+      <Avatar nome={perfil.nomeExibido} avatar={perfil.avatar} tamanho="sm" />
+      <span className="user-chip__name">{perfil.nomeExibido}</span>
+    </Link>
+  );
+}
 
 export default function TopBar() {
   const status = useSession();
+  const perfilState = usePerfil();
+
+  useEffect(() => {
+    if (status === "authenticated" && perfilState.status === "idle") {
+      void carregarPerfil();
+    }
+  }, [status, perfilState.status]);
 
   return (
     <header className="auth-topbar">
@@ -19,6 +43,10 @@ export default function TopBar() {
           <NavLink className="auth-button app-nav-link" to="/perfil">
             Perfil
           </NavLink>
+          <NavLink className="auth-button app-nav-link" to="/configuracoes">
+            Configurações
+          </NavLink>
+          {perfilState.perfil && <UserChip perfil={perfilState.perfil} />}
           <button className="auth-button" type="button" onClick={() => void logout().catch(() => undefined)}>
             Sair
           </button>

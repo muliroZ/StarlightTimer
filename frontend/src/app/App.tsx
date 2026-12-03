@@ -7,6 +7,7 @@ import RequireAuth from "../features/auth/RequireAuth";
 import { restoreSession } from "../features/auth/session";
 import StarLogPage from "../features/history/StarLogPage";
 import PerfilPage from "../features/profile/PerfilPage";
+import ProfilePage from "../features/profile/ProfilePage";
 import "../features/auth/auth-pages.css";
 import TimerPage from "../features/timer/TimerPage";
 import AppShell from "./AppShell";
@@ -27,7 +28,8 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route path="/" element={<TimerPage />} />
             <Route path="/star-log" element={<StarLogPage />} />
-            <Route path="/perfil" element={<PerfilPage />} />
+            <Route path="/perfil" element={<ProfilePage />} />
+            <Route path="/configuracoes" element={<PerfilPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
