@@ -25,14 +25,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UsuarioNaoAutenticadoException.class)
     public ProblemDetail handleUsuarioNaoAutenticado(UsuarioNaoAutenticadoException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
-        problem.setTitle("Não Autorizado");
+        problem.setTitle("Não autenticado");
         return problem;
     }
 
     @ExceptionHandler(RegraDeNegocioException.class)
     public ProblemDetail handleRegraDeNegocio(RegraDeNegocioException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-        problem.setTitle("Erro de Validação de Domínio");
+        problem.setTitle("Erro de validação de domínio");
         return problem;
     }
 
@@ -47,7 +47,6 @@ public class GlobalExceptionHandler {
     public ProblemDetail conclusaoAntecipada(ConclusaoAntecipadaException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
         problem.setTitle("Conclusão antecipada");
-        problem.setDetail(ex.getMessage());
         problem.setProperty("segundosRestantes", ex.getSegundosRestantes());
         return problem;
     }
@@ -55,7 +54,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(SessaoAtivaExistenteException.class)
     public ProblemDetail sessaoAtiva(SessaoAtivaExistenteException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
-        problem.setTitle("Sessao ativa existente");
+        problem.setTitle("Sessão ativa existente");
         problem.setProperty("sessaoId", ex.getSessaoId());
         return problem;
     }
@@ -63,7 +62,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail argumentoInvalido(IllegalArgumentException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-        problem.setTitle("Requisicao invalida");
+        problem.setTitle("Requisição inválida");
         return problem;
     }
 }

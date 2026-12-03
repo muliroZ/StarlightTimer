@@ -171,7 +171,7 @@ class SegurancaJwtTest extends AbstractIntegrationTest {
     private static void verificarFalhaDoBearer(ResultActions resultado) throws Exception {
         verificarProblema401(resultado);
         resultado.andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, "Bearer"))
-                .andExpect(jsonPath("$.title").value("Nao autenticado"))
+                .andExpect(jsonPath("$.title").value("Não autenticado"))
                 .andExpect(jsonPath("$.detail").value("Token ausente, invalido ou expirado"));
     }
 }

@@ -28,7 +28,7 @@ public class ProblemDetailAuthenticationEntryPoint implements AuthenticationEntr
                          AuthenticationException erro) throws IOException {
         var problema = ProblemDetail.forStatusAndDetail(
                 HttpStatus.UNAUTHORIZED, "Token ausente, invalido ou expirado");
-        problema.setTitle("Nao autenticado");
+        problema.setTitle("Não autenticado");
         problema.setInstance(URI.create(requisicao.getRequestURI()));
 
         resposta.setStatus(problema.getStatus());
