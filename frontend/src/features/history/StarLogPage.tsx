@@ -253,9 +253,18 @@ export default function StarLogPage() {
         <div className="star-log-groups">
           {grupos.map((grupo) => (
             <section className="star-log-day" key={grupo.diaLocal} aria-labelledby={`star-log-dia-${grupo.diaLocal}`}>
-              <h2 id={`star-log-dia-${grupo.diaLocal}`} className="star-log-day-heading">
-                {formatarDiaLocal(grupo.diaLocal)}
-              </h2>
+              <div className="star-log-day-header">
+                <h2 id={`star-log-dia-${grupo.diaLocal}`} className="star-log-day-heading">
+                  {formatarDiaLocal(grupo.diaLocal)}
+                </h2>
+                <Link
+                  className="star-log-notes-link"
+                  to={`/anotacoes?data=${encodeURIComponent(grupo.diaLocal)}`}
+                  aria-label={`Notas do dia ${formatarDiaLocal(grupo.diaLocal)}`}
+                >
+                  Notas do dia
+                </Link>
+              </div>
               <ol className="star-log-list">
                 {grupo.sessoes.map((sessao) => {
                   const categoria = classificarSessao(sessao);
@@ -274,7 +283,7 @@ export default function StarLogPage() {
                       {sessao.status === "COMPLETED" && (
                         <Link
                           className="star-log-notes-link"
-                          to={`/anotacoes?sessaoId=${encodeURIComponent(sessao.id)}`}
+                          to={`/anotacoes?sessaoId=${encodeURIComponent(sessao.id)}&dia=${encodeURIComponent(sessao.diaLocal)}`}
                         >
                           Anotações
                         </Link>

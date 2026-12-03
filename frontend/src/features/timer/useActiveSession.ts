@@ -22,7 +22,7 @@ export type EstadoSessao =
   | { tipo: "ocioso" }
   | { tipo: "ativo"; ancora: Ancora }
   | { tipo: "finalizando"; ancora: Ancora; proximaTentativaEm: number }
-  | { tipo: "concluido"; tipoSessao: TipoSessao; recompensa: Recompensa | null }
+  | { tipo: "concluido"; sessaoId: string; diaLocal: string; tipoSessao: TipoSessao; recompensa: Recompensa | null }
   | { tipo: "erro"; mensagem: string };
 
 export type UseActiveSessionResult = {
@@ -145,7 +145,13 @@ export function useActiveSession(): UseActiveSessionResult {
           && decorridos >= sessaoAnterior.duracaoPlanejada - TOLERANCIA_CONCLUSAO_SEGUNDOS
         ) {
           setAviso(null);
-          atualizarEstado({ tipo: "concluido", tipoSessao: sessaoAnterior.tipo, recompensa: null });
+          atualizarEstado({
+            tipo: "concluido",
+            sessaoId: sessaoAnterior.id,
+            diaLocal: sessaoAnterior.diaLocal,
+            tipoSessao: sessaoAnterior.tipo,
+            recompensa: null,
+          });
           return;
         }
 
@@ -204,6 +210,8 @@ export function useActiveSession(): UseActiveSessionResult {
       setVersaoResumo((v) => v + 1);
       atualizarEstado({
         tipo: "concluido",
+        sessaoId: concluida.id,
+        diaLocal: concluida.diaLocal,
         tipoSessao: concluida.tipo,
         recompensa: concluida.recompensa,
       });

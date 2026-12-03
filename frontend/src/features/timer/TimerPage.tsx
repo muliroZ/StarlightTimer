@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { formatRemaining } from "./deriveStage";
 import StellarTimer from "./StellarTimer";
 import TonightPanel from "./TonightPanel";
@@ -30,10 +31,14 @@ function ModePill({ texto }: { texto: string }) {
 }
 
 function AvisoRecompensa({
+  sessaoId,
+  diaLocal,
   tipoSessao,
   recompensa,
   onContinuar,
 }: {
+  sessaoId: string;
+  diaLocal: string;
   tipoSessao: TipoSessao;
   recompensa: Recompensa | null;
   onContinuar: () => void;
@@ -80,9 +85,17 @@ function AvisoRecompensa({
         </div>
       )}
 
-      <button type="button" className="timer-btn timer-btn--primary" onClick={onContinuar}>
-        Continuar
-      </button>
+      <div className="timer-reward__actions">
+        <button type="button" className="timer-btn timer-btn--primary" onClick={onContinuar}>
+          Continuar
+        </button>
+        <Link
+          className="timer-reward__link"
+          to={`/anotacoes?sessaoId=${encodeURIComponent(sessaoId)}&dia=${encodeURIComponent(diaLocal)}`}
+        >
+          Anotar este ciclo
+        </Link>
+      </div>
     </div>
   );
 }
@@ -299,6 +312,8 @@ export default function TimerPage() {
 
             {estado.tipo === "concluido" ? (
               <AvisoRecompensa
+                sessaoId={estado.sessaoId}
+                diaLocal={estado.diaLocal}
                 tipoSessao={estado.tipoSessao}
                 recompensa={estado.recompensa}
                 onContinuar={continuar}
