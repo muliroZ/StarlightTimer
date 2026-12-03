@@ -21,5 +21,10 @@ public record ResumoProgressao(int nivel, Patente patente, int xpTotal, int xpAt
 
     public record Constelacao(String codigo, String nome, String descricao, String assetSvg,
                               long estrelas, int estrelasAlvo, int insignias,
-                              int insigniasAlvo, boolean desbloqueada, Instant desbloqueadoEm) { }
+                              int insigniasAlvo, List<String> insigniasDoConjunto,
+                              boolean desbloqueada, Instant desbloqueadoEm) {
+        public Constelacao {
+            insigniasDoConjunto = List.copyOf(insigniasDoConjunto);
+        }
+    }
 }

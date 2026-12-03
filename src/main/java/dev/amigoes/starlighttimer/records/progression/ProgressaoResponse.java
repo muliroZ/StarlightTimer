@@ -17,8 +17,8 @@ public record ProgressaoResponse(int nivel, Patente patente, int xpTotal, int xp
                 item.alvo(), item.desbloqueada(), item.desbloqueadoEm())).toList();
         var constelacoes = resumo.constelacoes().stream().map(item -> new Constelacao(
                 item.codigo(), item.nome(), item.descricao(), item.assetSvg(), item.estrelas(),
-                item.estrelasAlvo(), item.insignias(), item.insigniasAlvo(), item.desbloqueada(),
-                item.desbloqueadoEm())).toList();
+                item.estrelasAlvo(), item.insignias(), item.insigniasAlvo(),
+                item.insigniasDoConjunto(), item.desbloqueada(), item.desbloqueadoEm())).toList();
         return new ProgressaoResponse(resumo.nivel(), patente, resumo.xpTotal(), resumo.xpAtual(),
                 resumo.xpDoProximoNivel(), resumo.xpParaProximoNivel(), resumo.estrelasForjadas(),
                 resumo.segundosEmOrbit(), resumo.horasEmOrbit(), resumo.orbitAtual(),
@@ -32,5 +32,6 @@ public record ProgressaoResponse(int nivel, Patente patente, int xpTotal, int xp
 
     public record Constelacao(String codigo, String nome, String descricao, String assetSvg,
                               long estrelas, int estrelasAlvo, int insignias,
-                              int insigniasAlvo, boolean desbloqueada, Instant desbloqueadoEm) { }
+                              int insigniasAlvo, List<String> insigniasDoConjunto,
+                              boolean desbloqueada, Instant desbloqueadoEm) { }
 }
