@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent, Ref } from "react";
+import type { FormEvent } from "react";
 import { ApiError } from "../../app/shared/api/client";
 import Avatar from "./Avatar";
 import { definirPerfil } from "./perfilStore";
@@ -16,12 +16,11 @@ import type { Perfil } from "./profileApi";
 
 type EditarPerfilFormProps = {
   perfil: Perfil;
-  campoNome: Ref<HTMLInputElement>;
   onCancelar: () => void;
   onSalvo: () => void;
 };
 
-export default function EditarPerfilForm({ perfil, campoNome, onCancelar, onSalvo }: EditarPerfilFormProps) {
+export default function EditarPerfilForm({ perfil, onCancelar, onSalvo }: EditarPerfilFormProps) {
   const [rascunho, setRascunho] = useState<RascunhoPerfil>(() => ({
     nomeExibido: perfil.nomeExibido,
     bio: perfil.bio ?? "",
@@ -84,7 +83,6 @@ export default function EditarPerfilForm({ perfil, campoNome, onCancelar, onSalv
           <label htmlFor="profile-edit-nome">Nome exibido</label>
           <input
             id="profile-edit-nome"
-            ref={campoNome}
             name="nomeExibido"
             type="text"
             value={rascunho.nomeExibido}

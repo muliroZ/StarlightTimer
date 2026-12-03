@@ -6,7 +6,7 @@ Revisão dos itens F-3 e F-4 da [documentação de design](https://github.com/mu
 
 A referência usada foi 4,5:1 para o texto, conforme o [critério 1.4.3 da WCAG](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). A revisão usou Chromium em 1440 × 900, axe-core e amostragem do fundo renderizado nas regiões de texto. A amostragem considera o fundo sob os gradientes, as superfícies translúcidas e a opacidade herdada. Controles desativados ficaram fora da medição.
 
-Os tokens de texto secundário e rótulos agora usam opacidades de 0,82 e 0,75. O tema tem uma cor de fundo escura de base, e os estados de sessão abandonada e insígnia apagada aplicam a opacidade reduzida aos ícones. O texto desses estados mantém o contraste dos tokens.
+As medições da tabela foram feitas com as correções do [PR #148](https://github.com/muliroZ/StarlightTimer/pull/148). Os tokens de texto secundário e rótulos agora usam opacidades de 0,82 e 0,75. O tema tem uma cor de fundo escura de base, e os estados de sessão abandonada e insígnia apagada aplicam a opacidade reduzida aos ícones. O texto desses estados mantém o contraste dos tokens.
 
 | Tela ou estado | Menor contraste amostrado |
 | --- | --- |

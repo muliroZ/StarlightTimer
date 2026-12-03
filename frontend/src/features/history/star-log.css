@@ -196,13 +196,10 @@
 
 .star-log-item--abandonada {
   background: var(--slt-panel-alt);
-}
-
-.star-log-item--abandonada .star-log-marker {
-  color: var(--slt-text-faint);
   opacity: 0.72;
 }
 
+.star-log-item--abandonada .star-log-marker,
 .star-log-item--abandonada .star-log-type,
 .star-log-item--abandonada .star-log-metrics,
 .star-log-item--abandonada .star-log-badge {

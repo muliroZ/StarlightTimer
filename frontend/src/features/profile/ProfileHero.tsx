@@ -1,5 +1,4 @@
 import EstadoVazio from "../../app/shared/ui/EstadoVazio";
-import type { Ref } from "react";
 import Avatar from "./Avatar";
 import XpBar from "./XpBar";
 import {
@@ -15,7 +14,6 @@ type ProfileHeroProps = {
   perfil: Perfil;
   progressao: Progressao;
   editando: boolean;
-  botaoEditar: Ref<HTMLButtonElement>;
   onEditar: () => void;
 };
 
@@ -28,7 +26,7 @@ function StatTile({ rotulo, valor }: { rotulo: string; valor: string }) {
   );
 }
 
-export default function ProfileHero({ perfil, progressao, editando, botaoEditar, onEditar }: ProfileHeroProps) {
+export default function ProfileHero({ perfil, progressao, editando, onEditar }: ProfileHeroProps) {
   const xp = estadoXp(progressao);
   const imagemPatente = assetProgressaoSeguro(progressao.patente.imagemTitulo);
   const bioVisivel = perfil.bio?.trim() ?? "";
@@ -67,7 +65,6 @@ export default function ProfileHero({ perfil, progressao, editando, botaoEditar,
         {!editando && (
           <button
             type="button"
-            ref={botaoEditar}
             className="profile-button profile-button--primary"
             onClick={onEditar}
           >
