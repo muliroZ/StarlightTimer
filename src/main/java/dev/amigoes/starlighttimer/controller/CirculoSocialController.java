@@ -4,6 +4,7 @@ import dev.amigoes.starlighttimer.service.social.GerenciarCirculoSocialService;
 import dev.amigoes.starlighttimer.records.social.AmigoResponse;
 import dev.amigoes.starlighttimer.records.social.PedidosPendentesResponse;
 import dev.amigoes.starlighttimer.records.social.PerfilAmigoResponse;
+import dev.amigoes.starlighttimer.records.social.UsuarioResumoResponse;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -39,6 +40,11 @@ public class CirculoSocialController {
     @GetMapping("/me/pedidos")
     public PedidosPendentesResponse listarPedidos() {
         return PedidosPendentesResponse.de(circulo.listarPedidos());
+    }
+
+    @GetMapping("/me/bloqueios")
+    public List<UsuarioResumoResponse> listarBloqueados() {
+        return circulo.listarBloqueados().stream().map(UsuarioResumoResponse::de).toList();
     }
 
     @DeleteMapping("/amizades/{id}")

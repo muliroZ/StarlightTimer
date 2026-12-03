@@ -6,22 +6,27 @@ services:
     container_name: star-api
     restart: always
     depends_on:
-      star-db:
-        condition: service_healthy
+      star-db-permissions:
+        condition: service_completed_successfully
       star-redis:
         condition: service_healthy
       star-kafka:
         condition: service_started
-    env_file:
-      - .env
     environment:
       SERVER_PORT: ${SERVER_PORT:-8081}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       SPRING_DATASOURCE_URL: jdbc:postgresql://star-db:5432/${POSTGRES_DB}
-      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
-      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_DATASOURCE_USERNAME: starlight_api
+      SPRING_DATASOURCE_PASSWORD: ${DB_API_PASSWORD:?Configure DB_API_PASSWORD no .env}
       REDIS_HOST: star-redis
       REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
       KAFKA_BOOTSTRAP_SERVERS: star-kafka:29092
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_VALIDITY_TIME: ${JWT_VALIDITY_TIME}
+      JWT_REFRESH_VALIDITY_TIME: ${JWT_REFRESH_VALIDITY_TIME:-2592000000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
     networks:
       - starlight
 
@@ -56,10 +61,44 @@ services:
     networks:
       - starlight
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 5s
       timeout: 3s
       retries: 3
+
+  star-db-migrate:
+    build:
+      context: .
+      target: db-migrate
+    command: ["migrate"]
+    depends_on:
+      star-db:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:postgresql://star-db:5432/${POSTGRES_DB}
+      FLYWAY_USER: ${POSTGRES_USER}
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+    networks:
+      - starlight
+
+  star-db-permissions:
+    build:
+      context: .
+      target: db-permissions
+    command: ["psql", "-X", "-v", "ON_ERROR_STOP=1", "--single-transaction", "-f", "/permissions.sql"]
+    depends_on:
+      star-db-migrate:
+        condition: service_completed_successfully
+    environment:
+      PGHOST: star-db
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      DB_API_PASSWORD: ${DB_API_PASSWORD:?Configure DB_API_PASSWORD in .env}
+      DB_AUDIT_PASSWORD: ${DB_AUDIT_PASSWORD:?Configure DB_AUDIT_PASSWORD in .env}
+    networks:
+      - starlight
 
   star-redis:
     image: redis:7-alpine
@@ -100,6 +139,25 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    networks:
+      - starlight
+
+  star-audit:
+    build:
+      context: ./workers/audit
+    restart: unless-stopped
+    depends_on:
+      star-db-permissions:
+        condition: service_completed_successfully
+      star-kafka:
+        condition: service_started
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: star-kafka:29092
+      PGHOST: star-db
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: starlight_auditoria
+      PGPASSWORD: ${DB_AUDIT_PASSWORD:?Configure DB_AUDIT_PASSWORD no .env}
+      PGSSLMODE: disable
     networks:
       - starlight
 

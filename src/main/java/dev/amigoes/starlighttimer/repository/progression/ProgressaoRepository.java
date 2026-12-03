@@ -153,4 +153,37 @@ public class ProgressaoRepository {
     private Instant instante(OffsetDateTime data) {
         return data == null ? null : data.toInstant();
     }
+
+    public record EstatisticasDia(long estrelasHoje, long tempoFocoHojeEmSegundos) {}
+
+    public Optional<ZoneId> buscarFusoHorario(UUID usuarioId) {
+        return jdbc.query("SELECT fuso_horario FROM perfil WHERE usuario_id = ?",
+                        (rs, n) -> ZoneId.of(rs.getString("fuso_horario")), usuarioId)
+                .stream().findFirst();
+    }
+
+    public EstatisticasDia carregarEstatisticasDia(UUID usuarioId, LocalDate diaLocal) {
+        return jdbc.queryForObject("""
+                SELECT COUNT(*) AS estrelas, COALESCE(SUM(tempo_de_foco), 0) AS segundos
+                  FROM sessao
+                 WHERE usuario_id = ?
+                   AND dia_local = ?
+                   AND tipo = 'FOCUS'
+                   AND status = 'COMPLETED'
+                """, (rs, n) -> new EstatisticasDia(
+                rs.getLong("estrelas"),
+                rs.getLong("segundos")
+        ), usuarioId, diaLocal);
+    }
+
+    public java.util.List<LocalDate> listarDiasFocoConcluido(UUID usuarioId) {
+        return jdbc.query("""
+                SELECT DISTINCT dia_local
+                  FROM sessao
+                 WHERE usuario_id = ?
+                   AND tipo = 'FOCUS'
+                   AND status = 'COMPLETED'
+                 ORDER BY dia_local DESC
+                """, (rs, n) -> rs.getDate("dia_local").toLocalDate(), usuarioId);
+    }
 }

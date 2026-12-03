@@ -1,8 +1,33 @@
 # Guia de desenvolvimento — StarlightTimer
 
-Este guia segue o contexto do projeto (`AGENTS.md` na raiz ou `Contexo.md` nas notas do Obsidian). O ER define o schema e o diagrama de macro-arquitetura define a topologia. As decisões D-1 a D-11 estão em `10-domain-rules-decisions.md` no Obsidian.
+Este guia segue o [contexto do projeto](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/Contexo.md). O [ER original](docs/assets/modelo-er.png) mostra as entidades e seus relacionamentos. O [diagrama de macro-arquitetura](docs/assets/macro-arquitetura.svg) mostra a topologia e os fluxos de dados. A [cena original do macro](docs/assets/Macro-arquitetura.md) pode ser aberta no Obsidian com o Excalidraw. As decisões D-1 a D-11 estão em [10-domain-rules-decisions](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/10-domain-rules-decisions.md).
+
+## Documentação do projeto
+
+As notas do projeto são mantidas no Obsidian e publicadas como cópia de referência na branch [`dev-docs`](https://github.com/muliroZ/StarlightTimer/tree/dev-docs/docs). O [índice das notas](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/README-INTERNAL.md) indica a ordem de leitura e as fontes da verdade.
+
+| Nota | Conteúdo |
+| --- | --- |
+| [Contexo](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/Contexo.md) | Estado do repositório, stack, arquitetura, convenções, divergências e decisões |
+| [01-product-overview](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/01-product-overview.md) | Visão, escopo do MVP e termos temáticos |
+| [02-architecture](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/02-architecture.md) | Topologia, organização do backend e decisões AD |
+| [03-domain-model](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/03-domain-model.md) | Entidades e regras do modelo |
+| [04-frontend-design-system](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/04-frontend-design-system.md) | Tokens, telas e timer estelar |
+| [05-planning-checklist](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/05-planning-checklist.md) | IDs de decisões resolvidas e em aberto, incluindo a matriz L-5 |
+| [06-git-workflow](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/06-git-workflow.md) | Branches, commits, PRs e CI |
+| [07-workflow-additional-ideas](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/07-workflow-additional-ideas.md) | Ideias opcionais de colaboração |
+| [08-entity-inventory](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/08-entity-inventory.md) | Tabelas do MVP e escopo posterior |
+| [09-architecture-&-action-plan](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/09-architecture-%26-action-plan.md) | Notas complementares de arquitetura |
+| [10-domain-rules-decisions](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/10-domain-rules-decisions.md) | D-1 a D-11 e catálogos iniciais |
+| [11-event-mapping](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/11-event-mapping.md) | Tópicos Kafka, envelope, eventos e lote auditado |
+| [12-api-conventions](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/12-api-conventions.md) | Rotas, campos JSON, datas, paginação e erros |
+| [Backlog](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/Backlog.md) | Marcos, estado de BL-01 a BL-18 e critérios manuais |
+
+Quando uma mudança na `dev` altera uma decisão, um fluxo ou o estado do projeto, atualize a nota correspondente no Obsidian e publique a cópia na `dev-docs` por PR, a partir da própria `dev-docs`.
 
 ## 1. Arquitetura e dependências
+
+O ER original já inclui identidade por senha, outbox e auditoria. Ainda há diferenças de detalhe entre o desenho e as [migrations Flyway](src/main/resources/db/migration). Por exemplo, os limites de foco e pausa são restrições de `configuracoes_usuario` na V1, e `ganho_xp` tem FKs para `sessao`, `constelacao` e `insignia` na V3.
 
 A API usa Spring MVC. Controllers chamam serviços diretamente. Os serviços coordenam os casos de uso e delimitam as transações. Regras e transições do modelo de negócio são escritas em Java puro. Entidades JPA representam o schema e são convertidas por mapeadores.
 
@@ -59,9 +84,9 @@ Os pacotes usam nomes em inglês. Modelos, métodos, campos e mensagens usam por
 ### Persistência, cache e eventos
 
 - Mudanças de schema começam no ER e viram uma nova migration Flyway. Nunca edite migrations já mergeadas em `dev`; mantenha `ddl-auto=validate`.
-- PostgreSQL é a fonte da verdade. Redis usa cache-aside; escritas invalidam o cache e falha de cache é tratada como miss. A validação de conclusão de sessão lê estado autoritativo do banco.
+- PostgreSQL é a fonte da verdade. Redis guarda os catálogos de progressão no padrão cache-aside (seção 11). Nesse padrão, escritas invalidam as chaves correspondentes e falhas de cache são tratadas como miss. A validação de conclusão de sessão lê estado autoritativo do banco.
 - A progressão reage a eventos internos de conclusão, com XP consistente na mesma transação da sessão. O ledger `ganho_xp` é append-only e `perfil.xp_total` é seu cache transacional.
-- Eventos externos são gravados no outbox na transação de negócio e publicados depois no Kafka. Consumidores precisam ser idempotentes. A tabela de outbox deve estar no ER antes da migration (BL-12).
+- Eventos externos são gravados no outbox na transação de negócio e publicados depois no Kafka. Consumidores precisam ser idempotentes. Mudanças na tabela de outbox começam no ER.
 - O aceite de amizade atualiza o status do pedido; o trigger cria a amizade e exclui o pedido. O repositório faz flush, e o caso de uso carrega a amizade para a resposta.
 
 ## 4. Ambiente local e verificação
@@ -77,6 +102,8 @@ openssl rand -base64 48
 
 Antes de subir o Docker Compose ou iniciar a aplicação, preencha as variáveis em `.env`. Todos os perfis, inclusive `local`, exigem `JWT_SECRET` com pelo menos 32 bytes em UTF-8 e `JWT_VALIDITY_TIME` positivo. Use a saída do OpenSSL como valor de `JWT_SECRET` e mantenha `JWT_VALIDITY_TIME=3600000` para uma hora. Mantenha `.env` fora do versionamento.
 
+Gere valores distintos para `DB_API_PASSWORD` e `DB_AUDIT_PASSWORD` com `openssl rand -hex 32`. Em um ambiente com volume existente, preserve os valores de `POSTGRES_DB`, `POSTGRES_USER` e `POSTGRES_PASSWORD` usados pela instância e acrescente as duas senhas de execução ao `.env`.
+
 ### Aplicação completa via Docker Compose
 
 ```bash
@@ -85,12 +112,40 @@ docker compose up -d --build
 
 Abra `http://localhost:8088` ou use a porta configurada em `WEB_PORT`. O serviço `star-web` publica o nginx apenas no loopback. A SPA, as rotas `/api/**` e o Swagger em `/swagger-ui.html` usam a mesma origem e dispensam CORS. A API usa `SERVER_PORT` dentro da rede do Compose.
 
-### Desenvolvimento com Maven e Vite
+O Compose executa as migrations no serviço `star-db-migrate`. Depois, `star-db-permissions` aplica as permissões. A API usa `starlight_api` para acessar as tabelas de negócio do schema `public`. O worker usa `starlight_auditoria` para inserir em `auditoria.evento` e ler a coluna `id` exigida pela deduplicação. O histórico do Flyway fica reservado à administração.
 
-Suba apenas PostgreSQL, Redis e Kafka. Se a stack completa estiver em execução, pare `star-web` e `star-api` com `docker compose stop star-web star-api` antes de iniciar a API pelo Maven.
+### Dados de demonstração (#97)
+
+Em uma instância dedicada à apresentação, configure `SPRING_PROFILES_ACTIVE=demo` e `DEMO_PASSWORD` no `.env` e suba o Compose. Para executar via Maven, prepare o banco como na seção de desenvolvimento e inicie a API com o mesmo perfil. A carga inicial usa uma única transação e preserva o histórico das contas quando a aplicação reinicia. Use uma base nova para iniciar outra apresentação a partir do mesmo cenário.
+
+Entre em `/login` com a senha definida em `DEMO_PASSWORD` e um dos e-mails abaixo.
+
+| Conta | Estado inicial |
+| --- | --- |
+| `novata@example.test` | Primeiro dia, nível 1, sem estrelas ou XP. Recebeu um pedido da Regular. |
+| `regular@example.test` | 56 estrelas em 14 dias ativos ao longo de cerca de três semanas. É amiga da Veterana. |
+| `veterana@example.test` | 60 estrelas em 30 dias consecutivos, com descansos vinculados e constelações desbloqueadas. Bloqueou a Novata. |
+
+O histórico termina no dia lógico anterior à primeira inicialização. Para verificar a carga, consulte `GET /api/v1/me/progressao` com o JWT de cada conta e compare `xpTotal` com a soma de `ganho_xp` por usuário. Confira a amizade em `GET /api/v1/me/amigos` e o pedido em `GET /api/v1/me/pedidos`. O teste `DadosDemonstracaoTest` também verifica o bloqueio, que fica em `lista_bloqueio`, e a reexecução da carga.
+
+### Worker de auditoria
+
+O serviço `star-audit` usa o grupo Kafka `starlight-auditoria` e registra os sete eventos v1 de `starlight.sessoes`, `starlight.pedidos-amizade` e `starlight.perfis`. O worker confirma o offset após a gravação ou a detecção de uma duplicata pelo UUID do evento. Tipos fora do escopo são ignorados. Se uma mensagem auditada estiver inválida ou o banco falhar, o worker registra tópico, partição e offset no log e encerra o consumo sem confirmar a mensagem.
 
 ```bash
-docker compose up -d star-db star-redis star-kafka
+docker compose up -d --build star-audit
+docker compose logs -f star-audit
+```
+
+Para testar o módulo com Go 1.26 ou superior, execute `go test ./...` dentro de `workers/audit`.
+
+### Desenvolvimento com Maven e Vite
+
+Suba PostgreSQL, Redis e Kafka e espere o provisionamento do banco concluir antes de iniciar a API pelo Maven. Se a stack completa estiver em execução, pare `star-web` e `star-api` com `docker compose stop star-web star-api`.
+
+```bash
+docker compose up -d --build star-db-permissions star-redis star-kafka
+docker compose wait star-db-permissions
 ./mvnw -DskipTests compile
 ./mvnw -DskipTests spring-boot:run
 ```
@@ -119,7 +174,7 @@ Priorize testes unitários para invariantes de domínio e testes de integração
 ./mvnw test
 ```
 
-A CI verifica o build com `-DskipTests verify` durante a adoção inicial. A suíte passa a ser obrigatória quando sua execução na CI for reproduzível. Registre os testes executados e os passos manuais relevantes no PR.
+A CI verifica o build e executa `FluxoApiTest` com `-Dtest=FluxoApiTest verify`. O teste cobre o fluxo da #76 com PostgreSQL e Redis via Testcontainers. Registre os testes executados e os passos manuais relevantes no PR. Consulte também o [registro da regressão manual](docs/regressao-manual.md).
 
 ### Swagger e OpenAPI
 
@@ -134,7 +189,7 @@ No Docker Compose, use a porta de `WEB_PORT` se ela tiver sido alterada. O nginx
 
 No perfil `local`, as rotas de negócio funcionam no **Try it out** sem token, com o usuário padrão. O Swagger não oferece campo para `X-Usuario-Id`; para operar como outro usuário, use `curl` conforme [Acesso local sem JWT](#acesso-local-sem-jwt). Fora do `local`, execute `POST /api/v1/auth/login` no próprio Swagger e copie o `accessToken` da resposta. Em seguida, clique em **Authorize** e cole o token, sem o prefixo `Bearer`.
 
-A spec é a referência do contrato da API (**T-10**). No MVP, o frontend não gera tipos a partir dela: cada feature escreve os próprios tipos ao lado das chamadas, espelhando os records de resposta. As convenções de rotas, campos JSON, datas, paginação e erros estão em `12-api-conventions.md`, nas notas da `dev-docs` (**T-9**). Endpoints novos seguem essas convenções. As divergências conhecidas da spec, como status de sucesso e campos obrigatórios, são tratadas na #121.
+A spec é a referência do contrato da API (**T-10**). No MVP, o frontend não gera tipos a partir dela: cada feature escreve os próprios tipos ao lado das chamadas, espelhando os records de resposta. As convenções de rotas, campos JSON, datas, paginação e erros estão em [12-api-conventions](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/12-api-conventions.md) (**T-9**). Endpoints novos seguem essas convenções. As divergências conhecidas da spec, como status de sucesso e campos obrigatórios, são tratadas na #121.
 
 ### Autenticação
 
@@ -199,10 +254,10 @@ Para verificar um CRUD, crie uma anotação com `POST /api/v1/anotacoes` (`conte
 ## 6. Checklist de revisão
 
 - [ ] Classes estão na camada e no módulo corretos, com pacotes em inglês e identificadores de negócio em português?
-- [ ] Domínio usa apenas Java e tipos do próprio domínio?
-- [ ] Aplicação depende apenas do domínio e das próprias portas, respeitando a concessão para `@Service` e `@Transactional`?
-- [ ] Comunicação entre módulos usa porta de entrada pública ou evento interno?
-- [ ] Controladores dependem de portas de entrada e usam DTOs próprios?
+- [ ] `model/domain` usa apenas Java e tipos do próprio domínio, sem imports de Spring ou JPA?
+- [ ] Serviços em `service/<module>` delimitam as transações e dependem de repositórios do próprio módulo?
+- [ ] Comunicação entre módulos usa operação pública de serviço ou evento interno?
+- [ ] Controllers chamam serviços e usam records próprios de `records/<module>`?
 - [ ] Entidades JPA e modelos de domínio estão separados por mapeadores?
 - [ ] Tempo usa `Clock`, e enums seguem as migrations?
 - [ ] Schema, cache, transações e eventos respeitam as fontes da verdade?
@@ -210,7 +265,7 @@ Para verificar um CRUD, crie uma anotação com `POST /api/v1/anotacoes` (`conte
 
 ## 7. Contrato declarativo das insígnias (D-9)
 
-O seed `V6__seed_catalogos.sql` propõe a versão 1 de `insignia.criterio_json`. A migration guarda dados do catálogo; os avaliadores ainda serão implementados. `contagem_alvo` é o limiar numérico, e `xp_recompensa` é concedido uma única vez no desbloqueio.
+O seed `V6__seed_catalogos.sql` propõe a versão 1 de `insignia.criterio_json`. A migration guarda dados do catálogo como contrato declarativo; `CalculadoraMetricasInsignias` calcula em código as métricas de cada insígnia. `contagem_alvo` é o limiar numérico, e `xp_recompensa` é concedido uma única vez no desbloqueio.
 
 | `tipo_criterio` | Medida para comparar com `contagem_alvo` | Campos da versão 1 |
 | --- | --- | --- |
@@ -225,17 +280,17 @@ O seed `V6__seed_catalogos.sql` propõe a versão 1 de `insignia.criterio_json`.
 
 Todo JSON tem `versao: 1`. Em `filtros`, `tipo` e `status` usam os valores das migrations; `tempo_de_pausa: 0` restringe a sessão sem pausa. `janela_hora_local` usa `iniciado_em`, com limite inicial inclusivo e final exclusivo. `PERFIL_NA_AVALIACAO` significa interpretar o instante no fuso do perfil vigente na avaliação, conforme D-9; não altera `sessao.dia_local`, congelado no início pela D-7.
 
-`campo_dia: "dia_local"` usa o dia lógico da sessão, cuja virada é às 04:00 locais. Em `MINUTOS_FOCO`, `tempo_de_foco` está em segundos e o alvo em minutos. `vinculo_foco` requer foco concluído do mesmo usuário e início do descanso entre 0 e 120 segundos depois do término do foco. `DIAS_ANOTACOES` deriva o dia lógico de `criado_em`, nunca de `data_anotacao`. Para `ESPECIAL`, o avaliador em código usa `regra` para selecionar uma das quatro regras de D-9; não há avaliador genérico de JSON implementado neste PR.
+`campo_dia: "dia_local"` usa o dia lógico da sessão, cuja virada é às 04:00 locais. Em `MINUTOS_FOCO`, `tempo_de_foco` está em segundos e o alvo em minutos. `vinculo_foco` requer foco concluído do mesmo usuário e início do descanso entre 0 e 120 segundos depois do término do foco. `DIAS_ANOTACOES` deriva o dia lógico de `criado_em`, nunca de `data_anotacao`. Para `ESPECIAL`, o avaliador em código usa `regra` para selecionar uma das quatro regras de D-9; não há avaliador genérico de JSON (regra 10 do Contexo §8).
 
 ## 8. Concessão de progressão na conclusão (D-5, D-6, D-9 e D-11)
 
-O caso de uso da sessão conclui e persiste `sessao` e seu evento na transação corrente, cria `SessaoConcluida` e chama `ApplicationEventPublisher.publishEvent(evento)` antes do commit. O listener de progressão faz `flush` do contexto JPA e executa `ConcederProgressaoService` com propagação `MANDATORY`; assim, falhar a concessão desfaz também a conclusão. O publicador Spring é síncrono. Depois da publicação, `evento.recompensa()` contém `xpGanho`, os códigos das novas insígnias e constelações, `subiuDeNivel` e `novoNivel` para a resposta da conclusão.
+O caso de uso persiste a conclusão em `sessao` e publica `SessaoConcluida` na transação corrente. O listener faz `flush` do contexto JPA e executa `ConcederProgressaoService` com propagação `MANDATORY`. Depois da publicação síncrona, o caso de uso grava a recompensa em `sessao_evento.payload`, junto do tempo de foco. Se a concessão falhar, a mesma transação desfaz a conclusão.
 
-O adaptador de progressão bloqueia a linha de `perfil` antes de ler o histórico, serializando concessões do usuário. O ledger usa os índices únicos de `ganho_xp` para tornar a concessão idempotente. Só depois de gravar as três possíveis origens (`origem_sessao`, `origem_insignia`, `origem_constelacao`) o serviço acrescenta o total concedido a `perfil.xp_total`, na mesma transação. Descanso não ganha XP por sessão, mas pode avançar Cooling Nebula. O histórico lê sessões `COMPLETED` do PostgreSQL, sem Redis, e avalia as 22 métricas de D-9. `insignia_usuario` guarda o melhor progresso, com `desbloqueado_em` explicitamente nulo antes do desbloqueio; `constelacao_usuario` só recebe linhas após cumprir insígnias e estrelas. Reprocessar o evento de foco retorna recompensa zero e não avança métricas; o descanso usa métricas absolutas e as chaves únicas de desbloqueio para não repetir recompensa.
+A resposta da conclusão e os itens concluídos de `GET /api/v1/sessoes` trazem o resultado da sessão, com XP, insígnias, constelações, novo nível e a nova patente quando houver mudança. Isso vale para conclusões pelo navegador e pelo job. Para eventos antigos sem recompensa gravada, o histórico retorna `recompensa: null` e o Timer ainda pode usar a diferença entre os snapshots de progressão, quando disponíveis.
 
-Para verificar manualmente quando #31 estiver integrado: conclua um foco de 25 minutos, confira na resposta 75 XP, First Light e nível 2, e compare `perfil.xp_total` com `SUM(ganho_xp.quantidade)`. Publique de novo o mesmo evento e confirme que as contagens e o ledger não mudam. Conclua um descanso e confirme que não há linha `ganho_xp` com sua sessão como origem. Depois de dez focos e duas insígnias da First Firmament, confirme que o décimo foco desbloqueia a constelação uma única vez. Confira também que um foco abandonado não gera recompensa.
+O `ProgressaoRepository` bloqueia a linha de `perfil` antes de ler o histórico, serializando concessões do usuário. O ledger usa os índices únicos de `ganho_xp` para tornar a concessão idempotente. Só depois de gravar as três possíveis origens (`origem_sessao`, `origem_insignia`, `origem_constelacao`) o serviço acrescenta o total concedido a `perfil.xp_total`, na mesma transação. Descanso não ganha XP por sessão, mas pode avançar Cooling Nebula. O histórico lê sessões `COMPLETED` do PostgreSQL, sem Redis, e avalia as 22 métricas de D-9. `insignia_usuario` guarda o melhor progresso, com `desbloqueado_em` explicitamente nulo antes do desbloqueio; `constelacao_usuario` só recebe linhas após cumprir insígnias e estrelas. Reprocessar o evento de foco retorna recompensa zero e não avança métricas; o descanso usa métricas absolutas e as chaves únicas de desbloqueio para não repetir recompensa.
 
-### Consulta do perfil de progressão (#35)
+Para verificar manualmente: conclua um foco de 25 minutos, confira na resposta 75 XP, First Light e nível 2, e compare `perfil.xp_total` com `SUM(ganho_xp.quantidade)`. Publique de novo o mesmo evento e confirme que as contagens e o ledger não mudam. Conclua um descanso e confirme que não há linha `ganho_xp` com sua sessão como origem. Depois de dez focos e duas insígnias da First Firmament, confirme que o décimo foco desbloqueia a constelação uma única vez. Confira também que um foco abandonado não gera recompensa.
 
 ### API de sessão (#31)
 
@@ -247,9 +302,11 @@ Para verificar manualmente quando #31 estiver integrado: conclua um foco de 25 m
 
 No perfil `local`, esses endpoints usam o usuário padrão ou o UUID selecionado pelo cabeçalho opcional. Para verificar manualmente, inicie uma sessão e confira `INICIADA` e `dia_local` no banco; repita o POST e confira 409 com o mesmo ID; pause, retome e confira `ocorrido_em` e `reportado_em` distintos; tente concluir cedo e confira 409 e `CONCLUSAO_REJEITADA`; conclua no tempo e compare a recompensa com `ganho_xp`; depois confira a recuperação, a paginação filtrada, o 404 para sessão alheia e o encerramento pelo job. A compilação local usa `sh ./mvnw -DskipTests compile` enquanto o wrapper não tiver permissão de execução.
 
-`GET /api/v1/me/progressao` pode ser consultado no perfil `local`, sem login. A resposta contém `nivel`, `patente` (`codigo`, `nome`, `imagemTitulo`), `xpTotal`, `xpAtual` dentro do nível, `xpDoProximoNivel` como limite acumulado e `xpParaProximoNivel` como saldo faltante. No nível 60, os dois campos de próximo nível são `null`. Também devolve `estrelasForjadas`, `segundosEmOrbit`, `horasEmOrbit` com duas casas decimais e `orbitAtual` em dias lógicos consecutivos. Para cada insígnia, a resposta inclui código, nome, descrição, ícone, contagem atual, alvo e instante de desbloqueio; para cada constelação, inclui o total de estrelas, a meta de estrelas, o número de insígnias do grupo desbloqueadas, a meta de insígnias e o instante de desbloqueio.
+### Consulta do perfil de progressão (#35)
 
-O caso de uso lê o perfil e os desbloqueios do PostgreSQL, os catálogos pelas portas existentes e as sessões concluídas pelo histórico da #32. `orbitAtual` considera o dia lógico vigente no fuso IANA do perfil, com virada às 04:00; enquanto o dia ainda não tem foco, a sequência encerrada no dia anterior continua visível. A data `sessao.dia_local` já foi fixada quando a sessão começou e não é recalculada após troca de fuso. A ausência de sessões produz nível 1, patente inicial, zero estrelas, zero tempo e zero Orbit, com os catálogos completos e progresso zero. Um UUID sem perfil recebe `404` em `ProblemDetail`.
+`GET /api/v1/me/progressao` pode ser consultado no perfil `local`, sem login. A resposta contém `nivel`, `patente` (`codigo`, `nome`, `imagemTitulo`), `xpTotal`, `xpAtual` dentro do nível, `xpDoProximoNivel` como limite acumulado e `xpParaProximoNivel` como saldo faltante. No nível 60, os dois campos de próximo nível são `null`. Também devolve `estrelasForjadas`, `segundosEmOrbit`, `horasEmOrbit` com duas casas decimais e `orbitAtual` em dias lógicos consecutivos. Para cada insígnia, a resposta inclui código, nome, descrição, ícone, contagem atual, alvo e instante de desbloqueio; para cada constelação, inclui o total de estrelas, a meta de estrelas, o número de insígnias do grupo desbloqueadas, a meta de insígnias, os códigos das insígnias do conjunto (`insigniasDoConjunto`) e o instante de desbloqueio.
+
+O caso de uso lê o perfil e os desbloqueios do PostgreSQL, os catálogos pelo `CatalogoProgressaoRepository` e as sessões concluídas pelo histórico da #32. `orbitAtual` considera o dia lógico vigente no fuso IANA do perfil, com virada às 04:00; enquanto o dia ainda não tem foco, a sequência encerrada no dia anterior continua visível. A data `sessao.dia_local` já foi fixada quando a sessão começou e não é recalculada após troca de fuso. A ausência de sessões produz nível 1, patente inicial, zero estrelas, zero tempo e zero Orbit, com os catálogos completos e progresso zero. Um UUID sem perfil recebe `404` em `ProblemDetail`.
 
 Verificação manual: com a API no perfil `local`, chame `curl -i http://localhost:8081/api/v1/me/progressao`. Num banco local migrado até V6, um perfil sem sessões deve retornar nível 1, patente `STARGAZER`, XP zero, 22 insígnias e seis constelações. Duas sessões de foco concluídas em `dia_local` consecutivos devem retornar duas estrelas, 3.000 segundos, 0,83 hora e Orbit de dois dias. Um UUID inexistente no cabeçalho recebe `404`. Confira XP e desbloqueios contra `perfil`, `sessao`, `insignia_usuario` e `ganho_xp`; para a virada, consulte antes e depois das 04:00 no fuso do perfil.
 
@@ -263,13 +320,13 @@ Verificação manual: envie GET e PATCH aos quatro endpoints, com e sem `X-Usuar
 
 `POST /api/v1/amizades/pedidos` recebe `destinatarioId` (UUID) e cria um pedido `PENDENTE` para o usuário atual. Remetente e destinatário precisam ter `usuario.status = ACTIVE` e `excluido_em` nulo; um destinatário inexistente, desativado ou excluído retorna 404. Um pedido pendente já existente para o par, em qualquer direção, retorna 409. A consulta de bloqueio e amizade considera as duas direções do par. A persistência serializa operações do mesmo par com um lock transacional no PostgreSQL.
 
-`PATCH /api/v1/amizades/pedidos/{id}` recebe `acao` (`ACEITAR`, `RECUSAR` ou `CANCELAR`). Só o destinatário pode aceitar ou recusar; só o remetente pode cancelar. O serviço valida a transição de estado antes de atualizar a linha. Na aceitação, a aplicação altera somente `pedido_amizade.status`; o trigger da migration V5 cria a `amizade` com os UUIDs em ordem canônica e remove o pedido na mesma transação. O adaptador limpa o contexto JPA após o `UPDATE` e consulta a amizade para a resposta. Recusa e cancelamento mantêm o pedido com o status e `respondido_em` atualizados.
+`PATCH /api/v1/amizades/pedidos/{id}` recebe `acao` (`ACEITAR`, `RECUSAR` ou `CANCELAR`). Só o destinatário pode aceitar ou recusar; só o remetente pode cancelar. O serviço valida a transição de estado antes de atualizar a linha. Na aceitação, a aplicação altera somente `pedido_amizade.status`; o trigger da migration V5 cria a `amizade` com os UUIDs em ordem canônica e remove o pedido na mesma transação. O `CirculoSocialRepository` limpa o contexto JPA após o `UPDATE` e consulta a amizade para a resposta. Recusa e cancelamento mantêm o pedido com o status e `respondido_em` atualizados.
 
-As ações usam `ConsultarIdentidadePort` para obter o usuário atual. No perfil `local`, crie um segundo usuário pelo endpoint local e selecione cada participante pelo cabeçalho `X-Usuario-Id`. Verifique envio, aceite, recusa, cancelamento e o efeito do trigger no PostgreSQL.
+As ações usam `ConsultarIdentidadeService` para obter o usuário atual. No perfil `local`, crie um segundo usuário pelo endpoint local e selecione cada participante pelo cabeçalho `X-Usuario-Id`. Verifique envio, aceite, recusa, cancelamento e o efeito do trigger no PostgreSQL.
 
 ### Círculo social (#34)
 
-`GET /api/v1/me/amigos` devolve uma lista com `id`, `nomeExibido` e `avatar` do perfil de cada amigo. `GET /api/v1/me/pedidos` devolve `recebidos` e `enviados`, contendo apenas pedidos `PENDENTE`. A consulta de perfil público passa pela porta de entrada de identidade; o módulo social não acessa as entidades JPA de identidade.
+`GET /api/v1/me/amigos` devolve uma lista com `id`, `amizadeId`, `nomeExibido` e `avatar` do perfil de cada amigo. `GET /api/v1/me/pedidos` devolve `recebidos` e `enviados`, contendo apenas pedidos `PENDENTE`, cada item enriquecido com `outroUsuario` (`id`, `nomeExibido` e `avatar` do remetente nos recebidos e do destinatário nos enviados). `GET /api/v1/me/bloqueios` devolve uma lista com `id`, `nomeExibido` e `avatar` apenas dos usuários bloqueados pelo usuário atual, sem revelar quem o bloqueou. A consulta de perfil público passa por `ConsultarIdentidadeService`; o módulo social não acessa as entidades JPA de identidade.
 
 `DELETE /api/v1/amizades/{id}` permite que qualquer participante remova a amizade e devolve `204`; para um ID inexistente ou de outra pessoa, devolve `404`. `POST /api/v1/me/bloqueios/{usuarioId}` grava o bloqueio, remove a amizade e marca os pedidos pendentes do par como `CANCELADO` com `respondido_em`, tudo na mesma transação. `DELETE` no mesmo caminho remove somente o bloqueio: não recria amizade nem pedido. Bloquear e desbloquear novamente devolvem `204`. Bloquear a si mesmo devolve `422`; bloquear um usuário inexistente ou inativo devolve `404`. As mutações usam o lock por par de usuários já adotado nos pedidos de amizade.
 
@@ -277,6 +334,22 @@ No perfil `local`, verifique com dois usuários: aceite um pedido, consulte as d
 
 ## 10. Anotações privadas
 
-`POST`, `GET`, `PATCH` e `DELETE /api/v1/anotacoes` usam `ConsultarIdentidadePort` para obter o usuário atual. No perfil `local`, o cabeçalho `X-Usuario-Id` seleciona um usuário existente sem autenticação. A leitura, edição e exclusão de uma anotação alheia retornam `404`. A criação e a listagem por sessão também retornam `404` quando a sessão não pertence ao usuário selecionado.
+`POST`, `GET`, `PATCH` e `DELETE /api/v1/anotacoes` usam `ConsultarIdentidadeService` para obter o usuário atual. No perfil `local`, o cabeçalho `X-Usuario-Id` seleciona um usuário existente sem autenticação. A leitura, edição e exclusão de uma anotação alheia retornam `404`. A criação e a listagem por sessão também retornam `404` quando a sessão não pertence ao usuário selecionado.
 
 `GET /api/v1/anotacoes` exige exatamente um filtro: `sessaoId` ou `data` no formato ISO `YYYY-MM-DD`. Enviar os dois filtros ou nenhum retorna `400`. Para verificar manualmente, crie anotações de dia e de sessão com dois usuários locais, confira que cada um só acessa as próprias linhas e valide os retornos `400` e `404` descritos acima.
+
+## 11. Arte dos catálogos
+
+Os ícones dos catálogos de progressão ficam versionados como arquivos SVG estáticos em `frontend/public/progression/` e são referenciados no banco pelo caminho relativo à origem, preenchido pela migration `V10__arte_catalogos.sql`:
+
+| Catálogo | Coluna | Caminho público | `viewBox` |
+| --- | --- | --- | --- |
+| Insígnias | `insignia.icone` | `/progression/insignias/<slug>.svg` | `0 0 64 64` |
+| Constelações | `constelacao.asset_svg` | `/progression/constelacoes/<slug>.svg` | `0 0 200 200` |
+| Patentes | `patente.imagem_titulo` | `/progression/patentes/<slug>.svg` | `0 0 96 96` |
+
+- **Convenção de slug:** `lower(replace(codigo, '_', '-'))`, sempre derivado do `codigo` do catálogo e nunca do `nome` (por exemplo, `BADGE_SUPERNOVA` gera `badge-supernova.svg` e `BADGE_COOLING_NEBULA` gera `badge-cooling-nebula.svg`).
+- **Contrato dos SVGs:** XML bem formado com raiz `<svg xmlns="http://www.w3.org/2000/svg" viewBox="..." role="img">`, `<title>` igual ao `nome` do catálogo e tamanho de até 6 KB. Não use `<script>`, `<foreignObject>`, `<image>`, `<text>`, `<defs>`, `<style>`, `id`, `style`, atributos `on*`, `href`/`xlink:href`, `url(...)`, `var(...)` nem comentários XML. Use apenas `none` e os valores literais de cor definidos em `frontend/src/app/styles/tokens.css`, podendo combinar `opacity`, `fill-opacity` e `stroke-opacity` numéricos em `[0, 1]`.
+- **Regras por família:** o anel externo das insígnias usa o token de estágio da faixa de XP (50 → `--slt-stage-nebula`, 150 → `--slt-stage-cooling-nebula`, 400 → `--slt-stage-main-sequence`, 1000 → `--slt-stage-supernova`). Constelações agrupam linhas em `<g data-papel="linhas">`, estrelas auxiliares em `<circle data-papel="estrela">` e exatamente três pontos de insígnia em `<circle data-insignia="<codigo>">` correspondentes a `insignia_constelacao`. Patentes são emblemas sem texto com complexidade crescente do nível 1 ao 56.
+- **Entrega HTTP e adição de arte:** o Vite copia `frontend/public/progression/` para `dist/progression/`, e o `nginx` serve `/progression/` com `try_files $uri =404` e `Cache-Control: no-cache` para permitir atualizar arquivos sem migration e devolver `404` para caminhos ausentes. Para adicionar um item ao catálogo, crie uma nova migration Flyway com o caminho seguindo a convenção de slug, adicione o SVG correspondente em `frontend/public/progression/` e valide com `./mvnw test -Dtest=ArteCatalogosTest`.
+- **Cache Redis:** os catálogos ficam em cache no Redis com TTL de 10 minutos (chave `'all'`). Após aplicar a `V10` em um ambiente com cache quente, os caminhos passam a aparecer em até 10 minutos ou imediatamente após `FLUSHDB`.

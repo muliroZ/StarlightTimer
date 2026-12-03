@@ -45,6 +45,7 @@ import java.util.UUID;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -215,7 +216,7 @@ class FluxoApiTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.status").value("RUNNING"))
                 .andExpect(jsonPath("$.tempoDePausa").value(120));
 
-        relogio.avancar(Duration.ofHours(1));
+        relogio.avancar(Duration.ofMinutes(30));
         encerrarSessoes.encerrar();
 
         var persistida = jdbc.queryForObject("""
@@ -229,12 +230,29 @@ class FluxoApiTest extends AbstractIntegrationTest {
         assertThat(persistida.terminadoEm().toInstant())
                 .isEqualTo(persistida.iniciadoEm().toInstant().plusSeconds(1620));
         assertThat(persistida.tempoDeFoco()).isEqualTo(DURACAO_FOCO);
+        for (int acesso = 0; acesso < 2; acesso++) {
+            mvc.perform(autorizar(get(SESSOES), conta.token()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.itens[0].id").value(sessao.toString()))
+                    .andExpect(jsonPath("$.itens[0].recompensa.xpGanho").value(75))
+                    .andExpect(jsonPath("$.itens[0].recompensa.novoNivel").value(2))
+                    .andExpect(jsonPath("$.itens[0].recompensa.novasInsignias[0]").value("BADGE_FIRST_LIGHT"));
+        }
+        verificarXpTotal(conta.id(), 75);
+        verificarQuantidadeDeGanhosXp(conta.id(), 2);
         assertThat(jdbc.queryForObject("""
                 SELECT origem FROM sessao_evento WHERE sessao_id = ? AND tipo_evento = 'CONCLUIDA'
                 """, String.class, sessao)).isEqualTo("AGENDADOR");
         assertThat(jdbc.queryForObject("""
                 SELECT quantidade FROM ganho_xp WHERE usuario_id = ? AND origem_sessao = ?
                 """, Integer.class, conta.id(), sessao)).isEqualTo(25);
+        jdbc.update("""
+                UPDATE sessao_evento SET payload = (payload::jsonb - 'recompensa')::text
+                WHERE sessao_id = ? AND tipo_evento = 'CONCLUIDA'
+                """, sessao);
+        mvc.perform(autorizar(get(SESSOES), conta.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens[0].recompensa").doesNotExist());
     }
 
     @Test
@@ -327,6 +345,123 @@ class FluxoApiTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void fluxoSocialListaPedidosEnriquecidosAmizadeComIdEDesfazAmizade() throws Exception {
+        Conta usuarioA = cadastrarELogar("Pessoa A");
+        Conta usuarioB = cadastrarELogar("Pessoa B");
+
+        var envio = mvc.perform(autorizar(post(PEDIDOS), usuarioA.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(new EnviarPedidoAmizadeRequest(usuarioB.id()))))
+                .andExpect(status().isCreated());
+        UUID pedidoId = lerResposta(envio, PedidoAmizadeResponse.class).id();
+
+        mvc.perform(autorizar(get("/api/v1/me/pedidos"), usuarioB.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recebidos.length()").value(1))
+                .andExpect(jsonPath("$.recebidos[0].id").value(pedidoId.toString()))
+                .andExpect(jsonPath("$.recebidos[0].outroUsuario.id").value(usuarioA.id().toString()))
+                .andExpect(jsonPath("$.recebidos[0].outroUsuario.nomeExibido").value("Pessoa A"))
+                .andExpect(jsonPath("$.recebidos[0].outroUsuario.bio").doesNotExist())
+                .andExpect(jsonPath("$.enviados").isEmpty());
+
+        mvc.perform(autorizar(get("/api/v1/me/pedidos"), usuarioA.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recebidos").isEmpty())
+                .andExpect(jsonPath("$.enviados.length()").value(1))
+                .andExpect(jsonPath("$.enviados[0].id").value(pedidoId.toString()))
+                .andExpect(jsonPath("$.enviados[0].outroUsuario.id").value(usuarioB.id().toString()))
+                .andExpect(jsonPath("$.enviados[0].outroUsuario.nomeExibido").value("Pessoa B"))
+                .andExpect(jsonPath("$.enviados[0].outroUsuario.bio").doesNotExist());
+
+        var aceite = mvc.perform(autorizar(patch(PEDIDOS + "/{id}", pedidoId), usuarioB.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(new ResponderPedidoAmizadeRequest(AcaoPedidoAmizade.ACEITAR))))
+                .andExpect(status().isOk());
+        UUID amizadeId = lerResposta(aceite, AmizadeResponse.class).id();
+
+        mvc.perform(autorizar(get("/api/v1/me/amigos"), usuarioB.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(usuarioA.id().toString()))
+                .andExpect(jsonPath("$[0].amizadeId").value(amizadeId.toString()))
+                .andExpect(jsonPath("$[0].nomeExibido").value("Pessoa A"));
+
+        mvc.perform(autorizar(get("/api/v1/me/amigos"), usuarioA.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(usuarioB.id().toString()))
+                .andExpect(jsonPath("$[0].amizadeId").value(amizadeId.toString()))
+                .andExpect(jsonPath("$[0].nomeExibido").value("Pessoa B"));
+
+        mvc.perform(autorizar(delete("/api/v1/amizades/{id}", amizadeId), usuarioB.token()))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(autorizar(get("/api/v1/me/amigos"), usuarioA.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+        mvc.perform(autorizar(get("/api/v1/me/amigos"), usuarioB.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    void bloqueioRemoveDaListaDeAmigosListaApenasParaBloqueadorERejeitaPedidos() throws Exception {
+        Conta usuarioA = cadastrarELogar("Pessoa A");
+        Conta usuarioB = cadastrarELogar("Pessoa B");
+
+        var envio = mvc.perform(autorizar(post(PEDIDOS), usuarioA.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(new EnviarPedidoAmizadeRequest(usuarioB.id()))))
+                .andExpect(status().isCreated());
+        UUID pedidoId = lerResposta(envio, PedidoAmizadeResponse.class).id();
+
+        mvc.perform(autorizar(patch(PEDIDOS + "/{id}", pedidoId), usuarioB.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(new ResponderPedidoAmizadeRequest(AcaoPedidoAmizade.ACEITAR))))
+                .andExpect(status().isOk());
+
+        mvc.perform(autorizar(post("/api/v1/me/bloqueios/{usuarioId}", usuarioB.id()), usuarioA.token()))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(autorizar(get("/api/v1/me/amigos"), usuarioA.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+        mvc.perform(autorizar(get("/api/v1/me/amigos"), usuarioB.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        mvc.perform(autorizar(get("/api/v1/me/bloqueios"), usuarioA.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(usuarioB.id().toString()))
+                .andExpect(jsonPath("$[0].nomeExibido").value("Pessoa B"))
+                .andExpect(jsonPath("$[0].bio").doesNotExist());
+
+        mvc.perform(autorizar(get("/api/v1/me/bloqueios"), usuarioB.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+
+        mvc.perform(autorizar(post(PEDIDOS), usuarioB.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(new EnviarPedidoAmizadeRequest(usuarioA.id()))))
+                .andExpect(status().is(422))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+
+        mvc.perform(autorizar(post(PEDIDOS), usuarioA.token())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(new EnviarPedidoAmizadeRequest(usuarioB.id()))))
+                .andExpect(status().is(422))
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+
+        mvc.perform(autorizar(delete("/api/v1/me/bloqueios/{usuarioId}", usuarioB.id()), usuarioA.token()))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(autorizar(get("/api/v1/me/bloqueios"), usuarioA.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
     void rotaProtegidaSemTokenRetorna401() throws Exception {
         mvc.perform(get(PROGRESSAO))
                 .andExpect(status().isUnauthorized())
@@ -340,8 +475,12 @@ class FluxoApiTest extends AbstractIntegrationTest {
     }
 
     private Conta cadastrarELogar() throws Exception {
+        return cadastrarELogar("Pessoa de teste");
+    }
+
+    private Conta cadastrarELogar(String nomeExibido) throws Exception {
         String email = UUID.randomUUID() + "@example.com";
-        var cadastro = new CadastroContaRequest(email, SENHA, "Pessoa de teste", "America/Recife");
+        var cadastro = new CadastroContaRequest(email, SENHA, nomeExibido, "America/Recife");
         var cadastroFeito = mvc.perform(post(AUTH + "/cadastro")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(cadastro)))

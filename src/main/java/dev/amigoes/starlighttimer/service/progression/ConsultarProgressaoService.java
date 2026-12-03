@@ -4,6 +4,7 @@ import dev.amigoes.starlighttimer.exceptions.RecursoNaoEncontradoException;
 import dev.amigoes.starlighttimer.model.domain.progression.CurvaDeNiveis;
 import dev.amigoes.starlighttimer.records.progression.DadosPerfilProgressao;
 import dev.amigoes.starlighttimer.records.progression.HistoricoProgressao.Ciclo;
+import dev.amigoes.starlighttimer.records.progression.ResumoDiaResponse;
 import dev.amigoes.starlighttimer.records.progression.ResumoProgressao;
 import dev.amigoes.starlighttimer.records.progression.ResumoProgressaoPublica;
 import dev.amigoes.starlighttimer.repository.progression.CatalogoProgressaoRepository;
@@ -54,7 +55,8 @@ public class ConsultarProgressaoService {
         var progressoPersistido = dados.insignias().stream().collect(Collectors.toMap(
                 DadosPerfilProgressao.InsigniaUsuario::id, Function.identity()));
         Map<String, Integer> valores = metricas.calcular(historicoUsuario);
-        var insignias = catalogo.buscarInsignias().stream().map(insignia -> {
+        var catalogoInsignias = catalogo.buscarInsignias();
+        var insignias = catalogoInsignias.stream().map(insignia -> {
             var salvo = progressoPersistido.get(insignia.id());
             int progresso = Math.max(valores.getOrDefault(insignia.codigo(), 0),
                     salvo == null ? 0 : salvo.contagem());
@@ -69,12 +71,17 @@ public class ConsultarProgressaoService {
             int conquistadas = (int) constelacao.insignias().stream()
                     .filter(id -> progressoPersistido.containsKey(id)
                             && progressoPersistido.get(id).desbloqueadoEm() != null).count();
+            var insigniasDoConjunto = catalogoInsignias.stream()
+                    .filter(insignia -> constelacao.insignias().contains(insignia.id()))
+                    .map(insignia -> insignia.codigo())
+                    .sorted()
+                    .toList();
             var salvo = desbloqueios.get(constelacao.id());
             var desbloqueadoEm = salvo == null ? null : salvo.desbloqueadoEm();
             return new ResumoProgressao.Constelacao(constelacao.codigo(), constelacao.nome(),
                     constelacao.descricao(), constelacao.assetSvg(), estrelas,
                     constelacao.qtdEstrelas(), conquistadas, constelacao.qtdInsigniasRequeridas(),
-                    desbloqueadoEm != null, desbloqueadoEm);
+                    insigniasDoConjunto, desbloqueadoEm != null, desbloqueadoEm);
         }).toList();
         var dias = focos.stream().map(Ciclo::diaLocal).distinct()
                 .sorted(Comparator.reverseOrder()).toList();
@@ -159,5 +166,24 @@ public class ConsultarProgressaoService {
             esperado = esperado.minusDays(1);
         }
         return sequencia;
+    }
+
+    @Transactional(readOnly = true)
+    public ResumoDiaResponse consultarResumoDia(UUID usuarioId) {
+        ZoneId fuso = repositorio.buscarFusoHorario(usuarioId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Perfil nao encontrado"));
+
+        LocalDate diaLocal = relogio.instant().atZone(fuso).toLocalDateTime()
+                .minusHours(4).toLocalDate();
+
+        var estatisticas = repositorio.carregarEstatisticasDia(usuarioId, diaLocal);
+        var diasAtivos = repositorio.listarDiasFocoConcluido(usuarioId);
+
+        return new ResumoDiaResponse(
+                diaLocal,
+                estatisticas.estrelasHoje(),
+                estatisticas.tempoFocoHojeEmSegundos(),
+                orbitAtual(diasAtivos, fuso, relogio)
+        );
     }
 }

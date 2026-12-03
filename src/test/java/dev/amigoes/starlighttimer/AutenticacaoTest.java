@@ -121,7 +121,8 @@ class AutenticacaoTest extends AbstractIntegrationTest {
         mvc.perform(requisicao("/cadastro", cadastro(conta.email(), SENHA)))
                 .andExpect(status().isConflict())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.type").value("https://starlighttimer.dev/errors/email-ja-cadastrado"));
+                .andExpect(jsonPath("$.title").value("E-mail já cadastrado"))
+                .andExpect(jsonPath("$.type").doesNotExist());
     }
 
     @Test

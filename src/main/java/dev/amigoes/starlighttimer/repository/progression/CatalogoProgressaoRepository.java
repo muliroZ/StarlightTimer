@@ -1,5 +1,6 @@
 package dev.amigoes.starlighttimer.repository.progression;
 
+import dev.amigoes.starlighttimer.config.CacheConfig;
 import dev.amigoes.starlighttimer.model.jpa.progression.CatalogoMapper;
 import dev.amigoes.starlighttimer.model.jpa.progression.ConstelacaoEntity;
 import dev.amigoes.starlighttimer.model.jpa.progression.InsigniaConstelacaoEntity;
@@ -12,6 +13,7 @@ import dev.amigoes.starlighttimer.records.progression.LimiteNivel;
 import dev.amigoes.starlighttimer.records.progression.Patente;
 
 import jakarta.persistence.EntityManager;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,11 +30,13 @@ public class CatalogoProgressaoRepository {
         this.mapper = mapper;
     }
 
+    @Cacheable(cacheNames = CacheConfig.CACHE_LIMITES_NIVEL, key = "'all'")
     public List<LimiteNivel> buscarLimites() {
         return entidades.createQuery("select l from LimiteNivelEntity l order by l.nivel", LimiteNivelEntity.class)
                 .getResultList().stream().map(mapper::toDomain).toList();
     }
 
+    @Cacheable(cacheNames = CacheConfig.CACHE_PATENTES, key = "'all'")
     public List<Patente> buscarPatentes() {
         return entidades.createQuery("""
                         select p from PatenteEntity p join fetch p.nivelMinimo l order by l.nivel
@@ -40,11 +44,13 @@ public class CatalogoProgressaoRepository {
                 .getResultList().stream().map(mapper::toDomain).toList();
     }
 
+    @Cacheable(cacheNames = CacheConfig.CACHE_INSIGNIAS, key = "'all'")
     public List<Insignia> buscarInsignias() {
         return entidades.createQuery("select i from InsigniaEntity i order by i.tipoCriterio", InsigniaEntity.class)
                 .getResultList().stream().map(mapper::toDomain).toList();
     }
 
+    @Cacheable(cacheNames = CacheConfig.CACHE_CONSTELACOES, key = "'all'")
     public List<Constelacao> buscarConstelacoes() {
         return entidades.createQuery("select c from ConstelacaoEntity c order by c.codigo", ConstelacaoEntity.class)
                 .getResultList().stream().map(c -> mapper.toDomain(c, buscarVinculos(c))).toList();

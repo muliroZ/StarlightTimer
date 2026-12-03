@@ -62,7 +62,7 @@ public class ConcederProgressaoService {
             if (!repositorio.registrarGanhoXp(ganho(evento.usuarioId(), xpSessao,
                     evento.sessaoId(), null, null, agora))) {
                 int nivel = curva().calcular(xpAnterior).nivel();
-                return new SessaoConcluida.Recompensa(0, List.of(), List.of(), false, nivel);
+                return new SessaoConcluida.Recompensa(0, List.of(), List.of(), false, nivel, null);
             }
             xpGanho += xpSessao;
         }
@@ -126,10 +126,13 @@ public class ConcederProgressaoService {
 
         if (xpGanho != 0) repositorio.adicionar(evento.usuarioId(), xpGanho);
         var curva = curva();
-        int nivelAnterior = curva.calcular(xpAnterior).nivel();
-        int novoNivel = curva.calcular(Math.addExact(xpAnterior, xpGanho)).nivel();
+        var anterior = curva.calcular(xpAnterior);
+        var atual = curva.calcular(Math.addExact(xpAnterior, xpGanho));
+        var patente = atual.patente();
+        var novaPatente = patente.codigo().equals(anterior.patente().codigo())
+                ? null : new SessaoConcluida.PatenteConquistada(patente.codigo(), patente.nome());
         return new SessaoConcluida.Recompensa(xpGanho, novasInsignias, novasConstelacoes,
-                novoNivel > nivelAnterior, novoNivel);
+                atual.nivel() > anterior.nivel(), atual.nivel(), novaPatente);
     }
 
     private CurvaDeNiveis curva() {

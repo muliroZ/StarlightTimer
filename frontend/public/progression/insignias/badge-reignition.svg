@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Reignition</title>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(130, 150, 255, 0.4)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="22" fill="#04060f" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1"/>
+  <path d="M20 35 A13 13 0 1 0 44 35" fill="none" stroke="#8fa8ff" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="29" r="9" fill="#ff9a7a" fill-opacity="0.22"/>
+  <path d="M32 16 C36 22, 40 27, 38 34 C37 38, 34.5 40, 32 40 C29.5 40, 27 38, 26 34 C24 27, 28 22, 32 16 Z" fill="#ff9a7a"/>
+  <path d="M32 23 C34.5 27, 35.5 31, 34 35 C33.5 36.5, 32.8 37.5, 32 37.5 C31.2 37.5, 30.5 36.5, 30 35 C28.5 31, 29.5 27, 32 23 Z" fill="#ffe08a"/>
+  <circle cx="32" cy="33" r="2" fill="#f4f7ff"/>
+</svg>

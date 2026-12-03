@@ -11,5 +11,90 @@
   position: fixed;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.space-backdrop__estrelas {
+  position: absolute;
+  inset: 0;
+}
+
+.space-backdrop__estrela--neutra {
+  fill: var(--slt-text-bright);
+}
+
+.space-backdrop__estrela--fria {
+  fill: var(--slt-stage-cooling-nebula);
+}
+
+.space-backdrop__estrela--quente {
+  fill: var(--slt-stage-main-sequence);
+}
+
+.space-backdrop__estrela--cintila {
+  animation: space-backdrop-cintilar 6s ease-in-out infinite alternate;
+}
+
+.space-backdrop__estrela--cintila:nth-child(3n) {
+  animation-duration: 9s;
+  animation-delay: -3s;
+}
+
+.space-backdrop__estrela--cintila:nth-child(3n + 1) {
+  animation-duration: 7.5s;
+  animation-delay: -5s;
+}
+
+@keyframes space-backdrop-cintilar {
+  from {
+    fill-opacity: 1;
+  }
+  to {
+    fill-opacity: 0.35;
+  }
+}
+
+.space-backdrop__constelacao {
+  position: absolute;
+  inline-size: clamp(9rem, 18vw, 16rem);
+  block-size: auto;
+  opacity: 0.32;
+  user-select: none;
+}
+
+.space-backdrop__constelacao--slot-0 {
+  top: 14%;
+  left: 4%;
+}
+
+.space-backdrop__constelacao--slot-1 {
+  top: 12%;
+  right: 4%;
+}
+
+.space-backdrop__constelacao--slot-2 {
+  bottom: 6%;
+  left: 6%;
+}
+
+.space-backdrop__constelacao--slot-3 {
+  bottom: 4%;
+  right: 6%;
+}
+
+.space-backdrop__constelacao--slot-4 {
+  top: 44%;
+  left: 1%;
+}
+
+.space-backdrop__constelacao--slot-5 {
+  top: 46%;
+  right: 1%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-backdrop__estrela--cintila {
+    animation: none;
+  }
 }
