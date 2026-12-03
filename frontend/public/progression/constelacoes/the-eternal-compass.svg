@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img">
+  <title>The Eternal Compass</title>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1" stroke-dasharray="3 5"/>
+  <circle cx="100" cy="100" r="56" fill="none" stroke="rgba(120, 150, 255, 0.07)" stroke-width="1"/>
+  <g data-papel="linhas" fill="none" stroke="rgba(180, 205, 255, 0.5)" stroke-width="1.6" stroke-linecap="round">
+    <line x1="100" y1="36" x2="146" y2="96"/>
+    <line x1="146" y1="96" x2="100" y2="158"/>
+    <line x1="100" y1="158" x2="54" y2="96"/>
+    <line x1="54" y1="96" x2="100" y2="36"/>
+    <line x1="100" y1="36" x2="100" y2="158"/>
+    <line x1="54" y1="96" x2="146" y2="96"/>
+    <line x1="100" y1="158" x2="124" y2="172"/>
+  </g>
+  <circle data-papel="estrela" cx="100" cy="96" r="3.6" fill="#f4f7ff"/>
+  <circle data-papel="estrela" cx="100" cy="158" r="3" fill="#e9edff"/>
+  <circle data-papel="estrela" cx="124" cy="172" r="2.4" fill="#8fa8ff"/>
+  <circle data-papel="estrela" cx="42" cy="54" r="1.5" fill="rgba(190, 205, 255, 0.45)"/>
+  <circle data-papel="estrela" cx="158" cy="144" r="1.5" fill="rgba(190, 205, 255, 0.45)"/>
+  <circle data-insignia="BADGE_FIRST_ORBIT" cx="54" cy="96" r="7" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.2"/>
+  <circle data-insignia="BADGE_STEADY_ORBIT" cx="146" cy="96" r="7" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.2"/>
+  <circle data-insignia="BADGE_UNBROKEN_ORBIT" cx="100" cy="36" r="7" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.2"/>
+</svg>

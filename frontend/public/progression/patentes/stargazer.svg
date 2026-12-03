@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img">
+  <title>Stargazer</title>
+  <circle cx="48" cy="48" r="34" fill="#050a1c" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1.5"/>
+  <circle cx="48" cy="48" r="28" fill="#04060f" stroke="#8fa8ff" stroke-width="2"/>
+  <circle cx="48" cy="48" r="14" fill="#8fa8ff" fill-opacity="0.16"/>
+  <path d="M48 30 L51.4 44.6 L66 48 L51.4 51.4 L48 66 L44.6 51.4 L30 48 L44.6 44.6 Z" fill="#e9edff"/>
+  <circle cx="48" cy="48" r="3" fill="#8fa8ff"/>
+</svg>

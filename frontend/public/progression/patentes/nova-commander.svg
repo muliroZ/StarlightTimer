@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img">
+  <title>Nova Commander</title>
+  <path d="M10 34 L28 28 L24 44 L14 44 Z" fill="#ff9a7a" fill-opacity="0.75"/>
+  <path d="M86 34 L68 28 L72 44 L82 44 Z" fill="#ff9a7a" fill-opacity="0.75"/>
+  <path d="M14 48 L26 46 L24 58 L18 56 Z" fill="#ffe08a" fill-opacity="0.75"/>
+  <path d="M82 48 L70 46 L72 58 L78 56 Z" fill="#ffe08a" fill-opacity="0.75"/>
+  <circle cx="48" cy="40" r="30" fill="#050a1c" stroke="rgba(255, 130, 100, 0.5)" stroke-width="2"/>
+  <circle cx="48" cy="40" r="24" fill="#04060f" stroke="#ffe08a" stroke-width="2.4"/>
+  <circle cx="48" cy="40" r="16" fill="#ff9a7a" fill-opacity="0.22"/>
+  <path d="M48 18 L51.5 34.5 L64 24 L53.5 36.5 L70 40 L53.5 43.5 L64 56 L51.5 45.5 L48 62 L44.5 45.5 L32 56 L42.5 43.5 L26 40 L42.5 36.5 L32 24 L44.5 34.5 Z" fill="#ffe08a"/>
+  <circle cx="48" cy="40" r="5" fill="#f4f7ff"/>
+  <path d="M22 70 L48 80 L74 70" fill="none" stroke="#ff9a7a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 77 L48 85 L68 77" fill="none" stroke="#ffe08a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 84 L48 90 L62 84" fill="none" stroke="#f4f7ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

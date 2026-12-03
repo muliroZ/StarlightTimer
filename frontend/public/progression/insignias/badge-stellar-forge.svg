@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Stellar Forge</title>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(255, 205, 120, 0.5)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27" fill="#050a1c" stroke="#ffe08a" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="22" fill="#04060f" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1"/>
+  <circle cx="32" cy="27" r="10" fill="#ff9a7a" fill-opacity="0.22"/>
+  <path d="M18 37 L46 37 L42 42 L37 42 L39 47 L25 47 L27 42 L22 42 Z" fill="#b9d4ff" fill-opacity="0.85"/>
+  <path d="M32 14 L34.5 24.5 L45 27 L34.5 29.5 L32 36 L29.5 29.5 L19 27 L29.5 24.5 Z" fill="#ffe08a"/>
+  <circle cx="32" cy="27" r="2.6" fill="#f4f7ff"/>
+  <circle cx="21" cy="20" r="1.4" fill="#ff9a7a"/>
+  <circle cx="43" cy="20" r="1.4" fill="#ff9a7a"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Celestial Clockwork</title>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(255, 205, 120, 0.5)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27" fill="#050a1c" stroke="#ffe08a" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="22" fill="#04060f" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1"/>
+  <circle cx="32" cy="32" r="15.5" fill="none" stroke="#ffe08a" stroke-width="2" stroke-dasharray="4 4"/>
+  <circle cx="32" cy="32" r="12" fill="#050a1c" stroke="#b9d4ff" stroke-width="1.8"/>
+  <circle cx="32" cy="32" r="6" fill="none" stroke="#ffe08a" stroke-opacity="0.55" stroke-width="1.2"/>
+  <line x1="32" y1="32" x2="32" y2="23" stroke="#f4f7ff" stroke-width="2" stroke-linecap="round"/>
+  <line x1="32" y1="32" x2="39" y2="36" stroke="#ffe08a" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="2.3" fill="#ffe08a"/>
+</svg>

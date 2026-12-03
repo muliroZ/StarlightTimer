@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Night Watch</title>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(110, 200, 255, 0.45)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27" fill="#050a1c" stroke="#7fd8ff" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="22" fill="#04060f" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1"/>
+  <circle cx="31" cy="32" r="13" fill="#7fd8ff" fill-opacity="0.14"/>
+  <path d="M36 18 A14 14 0 1 0 44 42 A11 11 0 1 1 36 18 Z" fill="#e9edff"/>
+  <path d="M40 22 L41.2 25.3 L44.5 26.5 L41.2 27.7 L40 31 L38.8 27.7 L35.5 26.5 L38.8 25.3 Z" fill="#7fd8ff"/>
+  <circle cx="45" cy="34" r="1.5" fill="#b9d4ff"/>
+  <circle cx="36" cy="20" r="1.1" fill="#f4f7ff"/>
+</svg>

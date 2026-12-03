@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img">
+  <title>Starforger</title>
+  <polygon points="48,8 82,27 82,65 48,84 14,65 14,27" fill="#050a1c" stroke="rgba(170, 130, 255, 0.45)" stroke-width="2"/>
+  <polygon points="48,14 76,30 76,62 48,78 20,62 20,30" fill="#04060f" stroke="#a98bff" stroke-width="2.4"/>
+  <path d="M10 38 L18 46 L10 54" fill="none" stroke="#7fd8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M86 38 L78 46 L86 54" fill="none" stroke="#7fd8ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="46" r="18" fill="#a98bff" fill-opacity="0.18"/>
+  <polygon points="48,24 53,39 67,35 56,46 67,57 53,53 48,68 43,53 29,57 40,46 29,35 43,39" fill="#ffe08a"/>
+  <circle cx="48" cy="46" r="5.5" fill="#f4f7ff"/>
+  <circle cx="48" cy="8" r="2.6" fill="#ffe08a"/>
+  <circle cx="48" cy="84" r="2.6" fill="#a98bff"/>
+</svg>
