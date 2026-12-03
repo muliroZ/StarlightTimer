@@ -1,7 +1,13 @@
 import { authorizedRequest } from "../auth/session";
-import type { TimerSettings } from "../timer/timerSession";
 
-export type ConfiguracoesResponse = TimerSettings & {
+export type ConfiguracoesUsuario = {
+  focoEmSegundos: number;
+  pausaEmSegundos: number;
+  iniciarPausaAuto: boolean;
+  somHabilitado: boolean;
+};
+
+export type ConfiguracoesResponse = ConfiguracoesUsuario & {
   usuarioId: string;
 };
 
@@ -19,7 +25,7 @@ export function fetchConfiguracoes(signal?: AbortSignal): Promise<ConfiguracoesR
 }
 
 export function updateConfiguracoes(
-  payload: TimerSettings,
+  payload: ConfiguracoesUsuario,
   signal?: AbortSignal,
 ): Promise<ConfiguracoesResponse> {
   return authorizedRequest<ConfiguracoesResponse>("/v1/me/configuracoes", {

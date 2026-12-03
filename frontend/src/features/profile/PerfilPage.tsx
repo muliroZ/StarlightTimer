@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { ApiError } from "../../app/shared/api/client";
 import { defaultTimeZone } from "../auth/validation";
-import { applyTimerSettings } from "../timer/timerSession";
 import {
   BREAK_MAX_MINUTES,
   BREAK_MIN_MINUTES,
@@ -52,13 +51,6 @@ export default function PerfilPage() {
         setIniciarPausaAuto(config.iniciarPausaAuto);
         setSomHabilitado(config.somHabilitado);
         setFusoHorario(perfilCarregado.fusoHorario || defaultTimeZone());
-
-        applyTimerSettings({
-          focoEmSegundos: focoAjustado * 60,
-          pausaEmSegundos: pausaAjustada * 60,
-          iniciarPausaAuto: config.iniciarPausaAuto,
-          somHabilitado: config.somHabilitado,
-        });
       })
       .catch((failure: unknown) => {
         if (!controller.signal.aborted) {
@@ -93,13 +85,15 @@ export default function PerfilPage() {
     if (Object.keys(errors).length > 0) return;
 
     setSaving(true);
+    let configuracoesSalvas = false;
     try {
-      const configAtualizada = await updateConfiguracoes({
+      await updateConfiguracoes({
         focoEmSegundos: focoMinutos * 60,
         pausaEmSegundos: pausaMinutos * 60,
         iniciarPausaAuto,
         somHabilitado,
       });
+      configuracoesSalvas = true;
 
       if (fusoNormalizado !== perfil.fusoHorario) {
         const perfilAtualizado = await updateFusoHorario(perfil, fusoNormalizado);
@@ -107,17 +101,13 @@ export default function PerfilPage() {
         setFusoHorario(perfilAtualizado.fusoHorario);
       }
 
-      applyTimerSettings({
-        focoEmSegundos: configAtualizada.focoEmSegundos,
-        pausaEmSegundos: configAtualizada.pausaEmSegundos,
-        iniciarPausaAuto: configAtualizada.iniciarPausaAuto,
-        somHabilitado: configAtualizada.somHabilitado,
-      });
-
       setSaveSuccess("Configurações salvas. Novas durações valem a partir do próximo ignite.");
     } catch (failure: unknown) {
+      const detalhe = failure instanceof ApiError ? failure.message : "Tente novamente.";
       setSaveError(
-        failure instanceof ApiError ? failure.message : "Falha ao salvar as configurações. Tente novamente.",
+        configuracoesSalvas
+          ? `Durações e preferências salvas, mas o fuso horário não foi atualizado. ${detalhe}`
+          : `Falha ao salvar as configurações. ${detalhe}`,
       );
     } finally {
       setSaving(false);
@@ -243,7 +233,7 @@ export default function PerfilPage() {
                   Iniciar pausa automaticamente
                 </span>
                 <span id="switch-pausa-auto-hint" className="switch-hint">
-                  Inicia a pausa curta assim que um ciclo de foco é concluído.
+                  Preferência de começar a pausa curta logo após concluir um ciclo de foco.
                 </span>
               </div>
               <button
@@ -265,7 +255,7 @@ export default function PerfilPage() {
                   Som habilitado
                 </span>
                 <span id="switch-som-hint" className="switch-hint">
-                  Emite aviso sonoro ao concluir ciclos de foco e pausa.
+                  Preferência de aviso sonoro ao fim dos ciclos de foco e pausa.
                 </span>
               </div>
               <button
@@ -316,7 +306,7 @@ export default function PerfilPage() {
               {fieldErrors.fusoHorario && <p className="auth-error">{fieldErrors.fusoHorario}</p>}
             </div>
 
-            <p id="config-fuso-d7-aviso" className="timezone-notice" role={fusoAlterado ? "status" : undefined}>
+            <p id="config-fuso-d7-aviso" className="timezone-notice" role="status">
               {fusoAlterado
                 ? "Atenção (D-7): trocar o fuso horário ajusta apenas a virada dos próximos dias (às 04:00 no novo fuso). Seu histórico e os dias já concluídos no passado não mudam."
                 : "Regra D-7: seu dia lógico vira às 04:00 no fuso configurado. Alterar o fuso afeta apenas os próximos dias e não modifica o passado."}
