@@ -76,6 +76,16 @@ public class CirculoSocialRepository {
                 .getResultList().stream().map(BloqueioMapper::paraDominio).toList();
     }
 
+    public List<UUID> listarBloqueadosPor(UUID usuarioId) {
+        return entidades.createQuery("""
+                        select b.id.bloqueadoId from ListaBloqueioEntity b
+                        where b.id.usuarioId = :usuarioId
+                        order by b.id.bloqueadoId
+                        """, UUID.class)
+                .setParameter("usuarioId", usuarioId)
+                .getResultList();
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
     public void criarBloqueio(UUID usuarioId, UUID bloqueadoId) {
         var id = new BloqueioId(usuarioId, bloqueadoId);
