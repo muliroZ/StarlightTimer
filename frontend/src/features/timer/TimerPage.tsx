@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { Link } from "react-router";
+import { recarregarCeu } from "../../app/ceu/ceuStore";
 import SequenciaRecompensas from "../rewards/SequenciaRecompensas";
 import type { ResumoRecompensa } from "../rewards/recompensas";
 import { formatRemaining } from "./deriveStage";
@@ -212,6 +213,12 @@ export default function TimerPage() {
     tentarNovamente,
     tentarConcluirAgora,
   } = useActiveSession();
+
+  useEffect(() => {
+    if (versaoResumo > 0) {
+      recarregarCeu();
+    }
+  }, [versaoResumo]);
 
   const confirmarReset = () => {
     const ehDescanso = estado.tipo === "ativo" && estado.ancora.sessao.tipo !== "FOCUS";
