@@ -20,3 +20,78 @@
   border-color: var(--slt-border-hi);
   color: var(--slt-text-bright);
 }
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  max-inline-size: 14rem;
+  padding: 0.3rem 0.9rem 0.3rem 0.35rem;
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-pill);
+  background: var(--slt-panel-alt);
+  color: var(--slt-text-bright);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.user-chip:hover {
+  background: var(--slt-control-hi);
+  border-color: var(--slt-border-hi);
+}
+
+.user-chip__name {
+  min-inline-size: 0;
+  max-inline-size: 10.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slt-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 1px solid var(--slt-border-warm);
+  border-radius: var(--slt-radius-pill);
+  background: var(--slt-panel-alt);
+  color: var(--slt-text-bright);
+}
+
+.slt-avatar--sm {
+  inline-size: 2rem;
+  block-size: 2rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.slt-avatar--lg {
+  inline-size: 4.75rem;
+  block-size: 4.75rem;
+  font-size: 1.55rem;
+  font-weight: 600;
+}
+
+.slt-avatar__img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.slt-avatar__initials {
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-chip {
+    transition: none;
+  }
+}

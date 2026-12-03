@@ -14,6 +14,7 @@ import {
   validateConfigForm,
 } from "./configValidation";
 import type { ConfigFormErrors } from "./configValidation";
+import { definirPerfil } from "./perfilStore";
 import { fetchConfiguracoes, fetchPerfil, updateConfiguracoes, updateFusoHorario } from "./profileApi";
 import type { PerfilResponse } from "./profileApi";
 import "./perfil-page.css";
@@ -98,6 +99,7 @@ export default function PerfilPage() {
       if (fusoNormalizado !== perfil.fusoHorario) {
         const perfilAtualizado = await updateFusoHorario(perfil, fusoNormalizado);
         setPerfil(perfilAtualizado);
+        definirPerfil(perfilAtualizado);
         setFusoHorario(perfilAtualizado.fusoHorario);
       }
 
