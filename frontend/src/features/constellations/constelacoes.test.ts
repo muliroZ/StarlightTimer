@@ -8,7 +8,9 @@ import {
   caminhoConstelacaoSeguro,
   montarVisoes,
   requisito,
+  resumoPrimeiraMeta,
   svgSeguro,
+  textoPrimeiraMeta,
 } from "./constelacoes";
 import { buscarConstelacoes, isConstelacaoProgresso } from "./constellationsApi";
 import type { ConstelacaoProgresso, ProgressaoConstelacoes } from "./constellationsApi";
@@ -281,6 +283,102 @@ describe("montarVisoes", () => {
       "THE_CELESTIAL_ARCHIVE",
     ]);
     expect(entrada.map((item) => item.codigo)).toEqual(copiaCodigos);
+  });
+});
+
+describe("resumoPrimeiraMeta e textoPrimeiraMeta", () => {
+  test("extrai nome, alvos e nomes do conjunto a partir do payload quando ha primeira meta", () => {
+    const visoes = montarVisoes(
+      criarProgressaoConstelacoes({
+        estrelasForjadas: 0,
+        constelacoes: [
+          criarConstelacao({
+            codigo: "THE_STARFORGE",
+            nome: "The Starforge",
+            estrelasAlvo: 50,
+            insigniasAlvo: 3,
+          }),
+          criarConstelacao({
+            codigo: CODIGO_PRIMEIRA_META,
+            nome: "The First Firmament",
+            estrelasAlvo: 12,
+            insigniasAlvo: 2,
+            insigniasDoConjunto: ["BADGE_FIRST_LIGHT", "BADGE_FIRST_ORBIT", "BADGE_COOLING_NEBULA"],
+            desbloqueada: false,
+          }),
+        ],
+      }),
+    );
+
+    expect(resumoPrimeiraMeta(visoes)).toEqual({
+      nome: "The First Firmament",
+      estrelasAlvo: 12,
+      insigniasAlvo: 2,
+      nomesConjunto: ["First Light", "First Orbit", "Cooling Nebula"],
+    });
+  });
+
+  test("retorna null quando nao ha primeira meta bloqueada", () => {
+    const visoes = montarVisoes(
+      criarProgressaoConstelacoes({
+        constelacoes: [
+          criarConstelacao({
+            codigo: CODIGO_PRIMEIRA_META,
+            desbloqueada: true,
+            desbloqueadoEm: "2026-12-03T12:00:00Z",
+          }),
+        ],
+      }),
+    );
+
+    expect(resumoPrimeiraMeta(visoes)).toBeNull();
+    expect(resumoPrimeiraMeta([])).toBeNull();
+  });
+
+  test("formata texto da primeira meta com nomes, sem nomes e no singular", () => {
+    expect(
+      textoPrimeiraMeta({
+        nome: "The First Firmament",
+        estrelasAlvo: 10,
+        insigniasAlvo: 2,
+        nomesConjunto: ["Cooling Nebula", "First Light", "First Orbit"],
+      }),
+    ).toBe(
+      "Cada estrela forjada acende um pouco do mapa. Comece pela The First Firmament: forje 10 estrelas e desbloqueie 2 de 3 insígnias do conjunto (Cooling Nebula, First Light, First Orbit).",
+    );
+
+    expect(
+      textoPrimeiraMeta({
+        nome: "The First Firmament",
+        estrelasAlvo: 1,
+        insigniasAlvo: 1,
+        nomesConjunto: ["First Light"],
+      }),
+    ).toBe(
+      "Cada estrela forjada acende um pouco do mapa. Comece pela The First Firmament: forje 1 estrela e desbloqueie 1 de 1 insígnia do conjunto (First Light).",
+    );
+
+    expect(
+      textoPrimeiraMeta({
+        nome: "The First Firmament",
+        estrelasAlvo: 1,
+        insigniasAlvo: 1,
+        nomesConjunto: [],
+      }),
+    ).toBe(
+      "Cada estrela forjada acende um pouco do mapa. Comece pela The First Firmament: forje 1 estrela e desbloqueie 1 insígnia do conjunto.",
+    );
+
+    expect(
+      textoPrimeiraMeta({
+        nome: "The First Firmament",
+        estrelasAlvo: 10,
+        insigniasAlvo: 2,
+        nomesConjunto: [],
+      }),
+    ).toBe(
+      "Cada estrela forjada acende um pouco do mapa. Comece pela The First Firmament: forje 10 estrelas e desbloqueie 2 insígnias do conjunto.",
+    );
   });
 });
 

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiError } from "../../app/shared/api/client";
+import EstadoVazio from "../../app/shared/ui/EstadoVazio";
 import { usePerfil } from "../profile/perfilStore";
 import { assetProgressaoSeguro, formatarDataDesbloqueio, formatarNumero } from "../profile/profile";
 import ConstelacaoArte from "./ConstelacaoArte";
-import { montarVisoes } from "./constelacoes";
+import { montarVisoes, resumoPrimeiraMeta, textoPrimeiraMeta } from "./constelacoes";
 import type { VisaoConstelacao } from "./constelacoes";
 import { buscarConstelacoes } from "./constellationsApi";
 import type { ProgressaoConstelacoes } from "./constellationsApi";
@@ -211,6 +212,10 @@ export default function ConstelacoesPage() {
     () => visoes.filter((item) => item.constelacao.desbloqueada).length,
     [visoes],
   );
+  const primeiraMeta = useMemo(
+    () => resumoPrimeiraMeta(visoes),
+    [visoes],
+  );
   const fusoHorario = perfilState.perfil?.fusoHorario;
 
   return (
@@ -247,7 +252,7 @@ export default function ConstelacoesPage() {
             className="constelacoes-button constelacoes-button--primary"
             onClick={executarCarga}
           >
-            Tentar novamente
+            Tentar de novo
           </button>
         </div>
       )}
@@ -256,6 +261,15 @@ export default function ConstelacoesPage() {
         <p className="constelacoes-empty" role="status">
           Nenhuma constelação disponível no momento.
         </p>
+      )}
+
+      {progressao !== null && progressao.estrelasForjadas === 0 && primeiraMeta !== null && (
+        <EstadoVazio
+          titulo="Seu céu ainda está escuro"
+          acao={{ para: "/", rotulo: "Ir para o Timer" }}
+        >
+          {textoPrimeiraMeta(primeiraMeta)}
+        </EstadoVazio>
       )}
 
       {visoes.length > 0 && (

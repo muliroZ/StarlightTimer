@@ -268,17 +268,6 @@
   font: 500 1.25rem / 1.15 var(--slt-font-ibm-plex-mono), monospace;
 }
 
-.profile-hero__welcome {
-  margin: 0;
-  padding: 0.9rem 1.1rem;
-  background: var(--slt-panel-alt);
-  border: 1px solid var(--slt-border-warm);
-  border-radius: var(--slt-radius-tile);
-  color: var(--slt-text);
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
 .profile-edit-card {
   display: grid;
   gap: 1.25rem;
@@ -484,6 +473,12 @@
   opacity: 0.85;
 }
 
+.badge-medal--proxima {
+  background: var(--slt-panel);
+  border-color: var(--slt-border-warm);
+  opacity: 1;
+}
+
 .badge-medal__icon-wrap {
   display: inline-grid;
   place-items: center;
@@ -519,10 +514,30 @@
   min-inline-size: 0;
 }
 
+.badge-medal__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
 .badge-medal__title {
   margin: 0;
   color: var(--slt-text-bright);
   font-size: 0.96rem;
+  line-height: 1.25;
+}
+
+.badge-medal__proxima {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border: 1px solid var(--slt-border-warm);
+  border-radius: var(--slt-radius-pill);
+  background: var(--slt-panel-alt);
+  color: var(--slt-stage-main-sequence);
+  font-size: 0.72rem;
+  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -565,6 +580,10 @@
   color: var(--slt-text-faint);
   font-family: var(--slt-font-ibm-plex-mono), monospace;
   font-size: 0.78rem;
+}
+
+.badge-medal__count--nao-iniciada {
+  margin: 0.25rem 0 0;
 }
 
 @media (max-width: 44rem) {

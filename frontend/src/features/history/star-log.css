@@ -109,8 +109,7 @@
   outline-offset: 3px;
 }
 
-.star-log-status,
-.star-log-empty {
+.star-log-status {
   margin: 2.5rem 0;
   padding: 1.5rem;
   text-align: center;

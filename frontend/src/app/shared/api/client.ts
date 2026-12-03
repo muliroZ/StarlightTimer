@@ -15,6 +15,10 @@ export class ApiError extends Error {
   }
 }
 
+export function falhaTransitoria(erro: unknown): boolean {
+  return erro instanceof ApiError && (erro.status === 0 || (erro.status >= 500 && erro.status <= 599));
+}
+
 export type RequestOptions = {
   method?: string;
   body?: unknown;

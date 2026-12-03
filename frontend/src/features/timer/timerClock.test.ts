@@ -3,6 +3,7 @@ import type { SessaoDto } from "./sessionApi";
 import {
   agoraServidorMs,
   criarAncora,
+  esperaReconexaoSegundos,
   LIMITE_PAUSA_SEGUNDOS,
   modoDoTimer,
   segundosDecorridos,
@@ -179,5 +180,24 @@ describe("modoDoTimer", () => {
     expect(modoDoTimer("FOCUS")).toBe("focus");
     expect(modoDoTimer("SHORT_BREAK")).toBe("break");
     expect(modoDoTimer("LONG_BREAK")).toBe("break");
+  });
+});
+
+describe("esperaReconexaoSegundos", () => {
+  test.each([
+    [1, 2],
+    [2, 4],
+    [3, 8],
+    [4, 15],
+    [5, 30],
+    [6, 30],
+    [10, 30],
+    [0, 2],
+    [-2, 2],
+    [Number.NaN, 2],
+    [Number.POSITIVE_INFINITY, 2],
+    [Number.NEGATIVE_INFINITY, 2],
+  ])("calcula backoff para tentativa %p como %is", (tentativa, esperado) => {
+    expect(esperaReconexaoSegundos(tentativa)).toBe(esperado);
   });
 });

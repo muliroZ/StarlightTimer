@@ -171,6 +171,7 @@ export default function TimerPage() {
     agoraMs,
     configuracoes,
     emVoo,
+    semConexao,
     aviso,
     versaoResumo,
     iniciarFoco,
@@ -180,6 +181,7 @@ export default function TimerPage() {
     resetar,
     continuar,
     tentarNovamente,
+    tentarConcluirAgora,
   } = useActiveSession();
 
   const confirmarReset = () => {
@@ -247,7 +249,7 @@ export default function TimerPage() {
               className="timer-btn timer-btn--primary"
               onClick={() => void tentarNovamente()}
             >
-              Tentar novamente
+              Tentar de novo
             </button>
           </div>
         )}
@@ -276,6 +278,36 @@ export default function TimerPage() {
 
             {estado.tipo === "finalizando" && (
               <p className="timer-finalizing" role="status">Finalizando…</p>
+            )}
+
+            {semConexao && estado.tipo === "ativo" && (
+              <p className="timer-offline" role="status">
+                Sem conexão com o servidor. O timer continua contando.
+              </p>
+            )}
+
+            {semConexao && estado.tipo === "ocioso" && (
+              <p className="timer-offline" role="status">
+                Sem conexão com o servidor. Tente de novo em instantes.
+              </p>
+            )}
+
+            {semConexao && estado.tipo === "finalizando" && (
+              <div className="timer-offline timer-offline--box" role="status">
+                <p className="timer-offline__text">
+                  {estado.ancora.sessao.tipo === "FOCUS"
+                    ? "Sem conexão com o servidor. Sua estrela será registrada assim que a conexão voltar."
+                    : "Sem conexão com o servidor. Seu descanso será registrado assim que a conexão voltar."}
+                </p>
+                <button
+                  type="button"
+                  className="timer-btn timer-btn--primary"
+                  disabled={emVoo}
+                  onClick={tentarConcluirAgora}
+                >
+                  Tentar agora
+                </button>
+              </div>
             )}
 
             {aviso && (

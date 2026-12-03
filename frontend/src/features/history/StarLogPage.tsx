@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
 import { ApiError } from "../../app/shared/api/client";
+import EstadoVazio from "../../app/shared/ui/EstadoVazio";
 import { listarHistorico } from "./historyApi";
 import type { FiltroDatas, SessaoHistorico, TipoSessao } from "./historyApi";
 import {
@@ -244,9 +245,21 @@ export default function StarLogPage() {
       )}
 
       {!carregando && !erro && grupos.length === 0 && (
-        <p className="star-log-empty" role="status">
-          {temFiltroAtivo ? "Nenhum ciclo neste período" : "Nenhum ciclo ainda"}
-        </p>
+        temFiltroAtivo ? (
+          <EstadoVazio
+            titulo="Nenhum ciclo neste período"
+            acao={{ onClick: handleLimpar, rotulo: "Limpar filtro" }}
+          >
+            Tente outro intervalo de datas.
+          </EstadoVazio>
+        ) : (
+          <EstadoVazio
+            titulo="Seu Star Log está vazio"
+            acao={{ para: "/", rotulo: "Ir para o Timer" }}
+          >
+            Cada ciclo que você acender aparece aqui, agrupado por dia. Conclua o primeiro foco para forjar a First Light.
+          </EstadoVazio>
+        )
       )}
 
       {grupos.length > 0 && (

@@ -92,6 +92,43 @@ export function montarVisoes(p: ProgressaoConstelacoes): VisaoConstelacao[] {
   });
 }
 
+export type ResumoPrimeiraMeta = {
+  nome: string;
+  estrelasAlvo: number;
+  insigniasAlvo: number;
+  nomesConjunto: string[];
+};
+
+export function resumoPrimeiraMeta(visoes: VisaoConstelacao[]): ResumoPrimeiraMeta | null {
+  const encontrada = visoes.find((visao) => visao.primeiraMeta);
+  if (!encontrada) return null;
+  return {
+    nome: encontrada.constelacao.nome,
+    estrelasAlvo: encontrada.estrelas.alvo,
+    insigniasAlvo: encontrada.insignias.alvo,
+    nomesConjunto: encontrada.conjunto.map((insignia) => insignia.nome),
+  };
+}
+
+export function textoPrimeiraMeta(resumo: ResumoPrimeiraMeta): string {
+  const estrelasTexto = resumo.estrelasAlvo === 1
+    ? "1 estrela"
+    : `${resumo.estrelasAlvo} estrelas`;
+  const totalConjunto = resumo.nomesConjunto.length;
+
+  if (totalConjunto === 0) {
+    const insigniasTexto = resumo.insigniasAlvo === 1
+      ? "1 insígnia"
+      : `${resumo.insigniasAlvo} insígnias`;
+    return `Cada estrela forjada acende um pouco do mapa. Comece pela ${resumo.nome}: forje ${estrelasTexto} e desbloqueie ${insigniasTexto} do conjunto.`;
+  }
+
+  const alvoTexto = totalConjunto === 1
+    ? `${resumo.insigniasAlvo} de 1 insígnia`
+    : `${resumo.insigniasAlvo} de ${totalConjunto} insígnias`;
+  return `Cada estrela forjada acende um pouco do mapa. Comece pela ${resumo.nome}: forje ${estrelasTexto} e desbloqueie ${alvoTexto} do conjunto (${resumo.nomesConjunto.join(", ")}).`;
+}
+
 export function caminhoConstelacaoSeguro(valor: string | null | undefined): string | null {
   const seguro = assetProgressaoSeguro(valor);
   if (seguro === null) return null;

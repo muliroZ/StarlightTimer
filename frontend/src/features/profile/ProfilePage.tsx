@@ -103,7 +103,7 @@ export default function ProfilePage() {
             className="profile-button profile-button--primary"
             onClick={handleTentarNovamente}
           >
-            Tentar novamente
+            Tentar de novo
           </button>
         </div>
       )}

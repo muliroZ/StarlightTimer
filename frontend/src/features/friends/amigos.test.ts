@@ -347,12 +347,12 @@ describe("mensagemErroSocial", () => {
 
     const erroRede = new ApiError(0, null);
     expect(mensagemErroSocial(erroRede, "carregar")).toBe(
-      "Não foi possível conectar ao servidor.",
+      "Sem conexão com o servidor. Verifique sua internet e tente de novo.",
     );
 
     const erroServidor = new ApiError(503, null);
     expect(mensagemErroSocial(erroServidor, "perfil")).toBe(
-      "Erro no servidor. Tente novamente.",
+      "Servidor indisponível no momento. Tente de novo em instantes.",
     );
 
     expect(mensagemErroSocial(new ApiError(404, null), "perfil")).toBe("Perfil indisponível.");
