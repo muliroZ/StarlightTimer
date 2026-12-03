@@ -15,6 +15,7 @@ services:
     environment:
       SERVER_PORT: ${SERVER_PORT:-8081}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-local}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       SPRING_DATASOURCE_URL: jdbc:postgresql://star-db:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: starlight_api
       SPRING_DATASOURCE_PASSWORD: ${DB_API_PASSWORD:?Configure DB_API_PASSWORD no .env}
