@@ -1,8 +1,10 @@
 import { Link } from "react-router";
+import SequenciaRecompensas from "../rewards/SequenciaRecompensas";
+import type { ResumoRecompensa } from "../rewards/recompensas";
 import { formatRemaining } from "./deriveStage";
 import StellarTimer from "./StellarTimer";
 import TonightPanel from "./TonightPanel";
-import type { Recompensa, TipoSessao } from "./sessionApi";
+import type { TipoSessao } from "./sessionApi";
 import {
   LIMITE_PAUSA_SEGUNDOS,
   modoDoTimer,
@@ -17,15 +19,6 @@ function formatarMinutos(segundos: number): number {
   return Math.max(1, Math.round(segundos / 60));
 }
 
-function formatarCodigo(codigo: string): string {
-  return codigo
-    .replace(/^BADGE_/, "")
-    .split("_")
-    .filter(Boolean)
-    .map((parte) => parte.charAt(0).toUpperCase() + parte.slice(1).toLowerCase())
-    .join(" ");
-}
-
 function ModePill({ texto }: { texto: string }) {
   return <span className="timer-mode-pill">{texto}</span>;
 }
@@ -34,55 +27,34 @@ function AvisoRecompensa({
   sessaoId,
   diaLocal,
   tipoSessao,
-  recompensa,
+  resumo,
+  origem,
   onContinuar,
 }: {
   sessaoId: string;
   diaLocal: string;
   tipoSessao: TipoSessao;
-  recompensa: Recompensa | null;
+  resumo: ResumoRecompensa | null;
+  origem: "ao-vivo" | "ausente";
   onContinuar: () => void;
 }) {
   const ehDescanso = tipoSessao !== "FOCUS";
-  const mostrarXp = recompensa !== null && (!ehDescanso || recompensa.xpGanho > 0);
-  const mostrarNivel = recompensa !== null && recompensa.subiuDeNivel;
-  const insignias = recompensa?.novasInsignias ?? [];
-  const constelacoes = recompensa?.novasConstelacoes ?? [];
+  const titulo = origem === "ausente"
+    ? (ehDescanso
+      ? "Descanso concluído enquanto você estava fora"
+      : "Estrela forjada enquanto você estava fora")
+    : (ehDescanso ? "Descanso concluído" : "Ciclo concluído");
 
   return (
     <div className="timer-reward" role="status">
-      <h2 className="timer-reward__title">
-        {ehDescanso ? "Descanso concluído" : "Ciclo concluído"}
-      </h2>
+      <h2 className="timer-reward__title">{titulo}</h2>
 
-      {mostrarXp && (
-        <p className="timer-reward__xp">+{recompensa.xpGanho} XP</p>
-      )}
-
-      {mostrarNivel && (
-        <p className="timer-reward__level">Novo nível alcançado: {recompensa.novoNivel}</p>
-      )}
-
-      {insignias.length > 0 && (
-        <div className="timer-reward__group">
-          <span className="timer-reward__label">Insígnias desbloqueadas</span>
-          <ul className="timer-reward__list">
-            {insignias.map((codigo) => (
-              <li key={codigo}>{formatarCodigo(codigo)}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {constelacoes.length > 0 && (
-        <div className="timer-reward__group">
-          <span className="timer-reward__label">Constelações desbloqueadas</span>
-          <ul className="timer-reward__list">
-            {constelacoes.map((codigo) => (
-              <li key={codigo}>{formatarCodigo(codigo)}</li>
-            ))}
-          </ul>
-        </div>
+      {resumo !== null && (
+        <SequenciaRecompensas
+          key={sessaoId}
+          resumo={resumo}
+          tipoSessao={tipoSessao}
+        />
       )}
 
       <div className="timer-reward__actions">
@@ -315,7 +287,8 @@ export default function TimerPage() {
                 sessaoId={estado.sessaoId}
                 diaLocal={estado.diaLocal}
                 tipoSessao={estado.tipoSessao}
-                recompensa={estado.recompensa}
+                resumo={estado.resumo}
+                origem={estado.origem}
                 onContinuar={continuar}
               />
             ) : (

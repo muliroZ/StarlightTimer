@@ -145,49 +145,6 @@
   font-size: 1.25rem;
 }
 
-.timer-reward__xp {
-  margin: 0;
-  color: var(--slt-stage-main-sequence);
-  font: 500 1.1rem / 1.2 var(--slt-font-ibm-plex-mono), monospace;
-}
-
-.timer-reward__level {
-  margin: 0;
-  color: var(--slt-stage-supernova);
-  font-weight: 600;
-}
-
-.timer-reward__group {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.timer-reward__label {
-  color: var(--slt-text-faint);
-  font: 500 0.75rem / 1.2 var(--slt-font-ibm-plex-mono), monospace;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.timer-reward__list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.45rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.timer-reward__list li {
-  padding: 0.3rem 0.7rem;
-  background: var(--slt-control);
-  border: 1px solid var(--slt-border);
-  border-radius: var(--slt-radius-pill);
-  color: var(--slt-text-bright);
-  font-size: 0.84rem;
-}
-
 .timer-reward__actions {
   display: flex;
   flex-wrap: wrap;

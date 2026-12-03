@@ -1,12 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "../../app/shared/api/client";
+import { listarHistorico } from "../history/historyApi";
+import type { PaginaSessoes } from "../history/historyApi";
+import { buscarProgressao } from "../profile/profileApi";
+import { deveTocarAlerta, tocarAlertaSupernova } from "../rewards/alertaSupernova";
+import {
+  montarRecompensa,
+  recompensaPorDiferenca,
+  snapshotDe,
+} from "../rewards/recompensas";
+import type { ResumoRecompensa, SnapshotProgressao } from "../rewards/recompensas";
+import {
+  gravarPendente,
+  lerPendente,
+  limparPendente,
+  resolverCandidatoAusente,
+} from "../rewards/registroRecompensa";
 import {
   buscarConfiguracoes,
   buscarSessaoAtiva,
   iniciarSessao,
   transicionarSessao,
 } from "./sessionApi";
-import type { ConfiguracoesTimer, Recompensa, TipoSessao } from "./sessionApi";
+import type { ConfiguracoesTimer, TipoSessao } from "./sessionApi";
 import {
   criarAncora,
   DESCANSO_PADRAO_SEGUNDOS,
@@ -22,7 +38,14 @@ export type EstadoSessao =
   | { tipo: "ocioso" }
   | { tipo: "ativo"; ancora: Ancora }
   | { tipo: "finalizando"; ancora: Ancora; proximaTentativaEm: number }
-  | { tipo: "concluido"; sessaoId: string; diaLocal: string; tipoSessao: TipoSessao; recompensa: Recompensa | null }
+  | {
+    tipo: "concluido";
+    sessaoId: string;
+    diaLocal: string;
+    tipoSessao: TipoSessao;
+    resumo: ResumoRecompensa | null;
+    origem: "ao-vivo" | "ausente";
+  }
   | { tipo: "erro"; mensagem: string };
 
 export type UseActiveSessionResult = {
@@ -68,8 +91,10 @@ export function useActiveSession(): UseActiveSessionResult {
   const [estado, setEstado] = useState<EstadoSessao>({ tipo: "carregando" });
   const [agoraMs, setAgoraMs] = useState<number>(() => Date.now());
   const [configuracoes, setConfiguracoes] = useState<ConfiguracoesTimer>({
+    usuarioId: null,
     focoEmSegundos: FOCO_PADRAO_SEGUNDOS,
     pausaEmSegundos: DESCANSO_PADRAO_SEGUNDOS,
+    somHabilitado: false,
   });
   const [emVoo, setEmVoo] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -79,8 +104,13 @@ export function useActiveSession(): UseActiveSessionResult {
   const epochRef = useRef(0);
   const estadoRef = useRef<EstadoSessao>({ tipo: "carregando" });
   const emVooRef = useRef(false);
+  const usuarioIdRef = useRef<string | null>(null);
+  const configCarregadaRef = useRef<{ somHabilitado: boolean } | null>(null);
+  const configPromessaRef = useRef<Promise<void> | null>(null);
   const syncControllerRef = useRef<AbortController | null>(null);
   const mutationControllerRef = useRef<AbortController | null>(null);
+  const snapshotControllerRef = useRef<AbortController | null>(null);
+  const snapshotAntesRef = useRef<{ sessaoId: string; antes: SnapshotProgressao | null } | null>(null);
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const conclusaoEnviadaParaIdRef = useRef<string | null>(null);
   const tentativas409Ref = useRef(0);
@@ -91,6 +121,77 @@ export function useActiveSession(): UseActiveSessionResult {
       retryTimeoutRef.current = null;
     }
   }, []);
+
+  const cancelarSnapshot = useCallback(() => {
+    snapshotControllerRef.current?.abort();
+    snapshotControllerRef.current = null;
+  }, []);
+
+  const limparRegistroAtivo = useCallback(() => {
+    cancelarSnapshot();
+    snapshotAntesRef.current = null;
+    const usuarioId = usuarioIdRef.current;
+    if (usuarioId) {
+      limparPendente(usuarioId);
+    }
+  }, [cancelarSnapshot]);
+
+  const capturarSnapshotEmSegundoPlano = useCallback((sessaoId: string, preservarExistente: boolean) => {
+    const usuarioId = usuarioIdRef.current;
+    if (preservarExistente) {
+      const memoria = snapshotAntesRef.current;
+      if (memoria !== null && memoria.sessaoId === sessaoId && memoria.antes !== null) {
+        if (usuarioId) {
+          gravarPendente(usuarioId, { sessaoId, antes: memoria.antes });
+        }
+        return;
+      }
+
+      const existente = usuarioId ? lerPendente(usuarioId) : null;
+      if (existente && existente.sessaoId === sessaoId) {
+        if (snapshotAntesRef.current?.sessaoId !== sessaoId || snapshotAntesRef.current.antes === null) {
+          snapshotAntesRef.current = { sessaoId, antes: existente.antes };
+        }
+        if (existente.antes !== null) return;
+        if (snapshotControllerRef.current !== null) return;
+      }
+    }
+
+    cancelarSnapshot();
+    snapshotAntesRef.current = { sessaoId, antes: null };
+    if (usuarioId) {
+      gravarPendente(usuarioId, { sessaoId, antes: null });
+    }
+
+    const snapController = new AbortController();
+    snapshotControllerRef.current = snapController;
+
+    void buscarProgressao(snapController.signal)
+      .then((progressao) => {
+        if (!mountedRef.current || snapController.signal.aborted || snapshotControllerRef.current !== snapController) {
+          return;
+        }
+        const atual = estadoRef.current;
+        if (
+          (atual.tipo !== "ativo" && atual.tipo !== "finalizando")
+          || atual.ancora.sessao.id !== sessaoId
+        ) {
+          return;
+        }
+        const antes = snapshotDe(progressao);
+        snapshotAntesRef.current = { sessaoId, antes };
+        const usuarioAtual = usuarioIdRef.current;
+        if (usuarioAtual) {
+          gravarPendente(usuarioAtual, { sessaoId, antes });
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (snapshotControllerRef.current === snapController) {
+          snapshotControllerRef.current = null;
+        }
+      });
+  }, [cancelarSnapshot]);
 
   const atualizarEstado = useCallback((proximo: EstadoSessao) => {
     estadoRef.current = proximo;
@@ -121,39 +222,125 @@ export function useActiveSession(): UseActiveSessionResult {
       const sessao = await buscarSessaoAtiva(controller.signal);
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
+      if (usuarioIdRef.current === null && configPromessaRef.current !== null) {
+        await configPromessaRef.current;
+        if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
+      }
+
       limparRetry();
       tentativas409Ref.current = 0;
-      conclusaoEnviadaParaIdRef.current = null;
 
       const agora = Date.now();
       setAgoraMs(agora);
 
       if (sessao !== null) {
+        conclusaoEnviadaParaIdRef.current = null;
         atualizarEstado({ tipo: "ativo", ancora: criarAncora(sessao, agora) });
+        capturarSnapshotEmSegundoPlano(sessao.id, true);
         return;
       }
 
       const anterior = estadoRef.current;
-      if (anterior.tipo === "ativo" || anterior.tipo === "finalizando") {
-        const { sessao: sessaoAnterior } = anterior.ancora;
-        const decorridos = segundosDecorridos(anterior.ancora, agora);
-        const pausaAcumulada = segundosDePausaAcumulados(anterior.ancora, agora);
-        setVersaoResumo((v) => v + 1);
+      const tinhaAtiva = anterior.tipo === "ativo" || anterior.tipo === "finalizando";
+      const sessaoAnterior = tinhaAtiva ? anterior.ancora.sessao : null;
 
-        if (
-          (anterior.tipo === "finalizando" || sessaoAnterior.status === "RUNNING")
-          && decorridos >= sessaoAnterior.duracaoPlanejada - TOLERANCIA_CONCLUSAO_SEGUNDOS
-        ) {
+      if (sessaoAnterior !== null) {
+        conclusaoEnviadaParaIdRef.current = sessaoAnterior.id;
+      } else {
+        conclusaoEnviadaParaIdRef.current = null;
+      }
+
+      const usuarioId = usuarioIdRef.current;
+      const pendenteStorage = usuarioId ? lerPendente(usuarioId) : null;
+      const candidato = resolverCandidatoAusente(pendenteStorage, sessaoAnterior?.id ?? null);
+      const candidatoSessaoId = candidato?.sessaoId ?? null;
+      const candidatoAntes = candidato?.antes ?? null;
+
+      if (candidatoSessaoId !== null) {
+        let paginaHistorico: PaginaSessoes | null = null;
+        let erroHistorico = false;
+        try {
+          paginaHistorico = await listarHistorico(0, {}, controller.signal);
+        } catch {
+          erroHistorico = true;
+        }
+        if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
+
+        if (erroHistorico) {
+          if (tinhaAtiva && sessaoAnterior !== null) {
+            const decorridos = segundosDecorridos(anterior.ancora, agora);
+            const pausaAcumulada = segundosDePausaAcumulados(anterior.ancora, agora);
+            setVersaoResumo((v) => v + 1);
+
+            if (
+              (anterior.tipo === "finalizando" || sessaoAnterior.status === "RUNNING")
+              && decorridos >= sessaoAnterior.duracaoPlanejada - TOLERANCIA_CONCLUSAO_SEGUNDOS
+            ) {
+              limparRegistroAtivo();
+              conclusaoEnviadaParaIdRef.current = null;
+              setAviso(null);
+              atualizarEstado({
+                tipo: "concluido",
+                sessaoId: sessaoAnterior.id,
+                diaLocal: sessaoAnterior.diaLocal,
+                tipoSessao: sessaoAnterior.tipo,
+                resumo: null,
+                origem: "ausente",
+              });
+              return;
+            }
+
+            if (sessaoAnterior.status === "PAUSED" && pausaAcumulada > LIMITE_PAUSA_SEGUNDOS) {
+              conclusaoEnviadaParaIdRef.current = null;
+              setAviso(MENSAGEM_PAUSA_LONGA);
+              atualizarEstado({ tipo: "ocioso" });
+              return;
+            }
+          }
+
+          conclusaoEnviadaParaIdRef.current = null;
+          atualizarEstado({ tipo: "ocioso" });
+          if (origem === "recuperacao") {
+            setVersaoResumo((v) => v + 1);
+          }
+          return;
+        }
+
+        const encontrada = paginaHistorico?.itens.find((item) => item.id === candidatoSessaoId) ?? null;
+
+        if (encontrada !== null && encontrada.status === "COMPLETED") {
+          let resumo: ResumoRecompensa | null = null;
+          if (candidatoAntes !== null) {
+            const depois = await buscarProgressao(controller.signal).catch(() => null);
+            if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
+            if (depois !== null) {
+              resumo = recompensaPorDiferenca(candidatoAntes, depois);
+            }
+          }
+
+          limparRegistroAtivo();
+          conclusaoEnviadaParaIdRef.current = null;
           setAviso(null);
+          setVersaoResumo((v) => v + 1);
           atualizarEstado({
             tipo: "concluido",
-            sessaoId: sessaoAnterior.id,
-            diaLocal: sessaoAnterior.diaLocal,
-            tipoSessao: sessaoAnterior.tipo,
-            recompensa: null,
+            sessaoId: encontrada.id,
+            diaLocal: encontrada.diaLocal,
+            tipoSessao: encontrada.tipo,
+            resumo,
+            origem: "ausente",
           });
           return;
         }
+
+        limparRegistroAtivo();
+      }
+
+      conclusaoEnviadaParaIdRef.current = null;
+
+      if (tinhaAtiva && sessaoAnterior !== null) {
+        const pausaAcumulada = segundosDePausaAcumulados(anterior.ancora, agora);
+        setVersaoResumo((v) => v + 1);
 
         if (sessaoAnterior.status === "PAUSED" && pausaAcumulada > LIMITE_PAUSA_SEGUNDOS) {
           setAviso(MENSAGEM_PAUSA_LONGA);
@@ -182,7 +369,7 @@ export function useActiveSession(): UseActiveSessionResult {
         syncControllerRef.current = null;
       }
     }
-  }, [atualizarEstado, limparRetry]);
+  }, [atualizarEstado, capturarSnapshotEmSegundoPlano, limparRegistroAtivo, limparRetry]);
 
   const concluirSessaoRef = useRef<(ancora: Ancora) => Promise<void>>(async () => {});
 
@@ -194,6 +381,7 @@ export function useActiveSession(): UseActiveSessionResult {
     limparRetry();
     syncControllerRef.current?.abort();
     mutationControllerRef.current?.abort();
+    cancelarSnapshot();
 
     const controller = new AbortController();
     mutationControllerRef.current = controller;
@@ -205,6 +393,27 @@ export function useActiveSession(): UseActiveSessionResult {
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
       tentativas409Ref.current = 0;
+
+      if (deveTocarAlerta(configCarregadaRef.current)) {
+        tocarAlertaSupernova();
+      }
+
+      const usuarioId = usuarioIdRef.current;
+      const registro = usuarioId ? lerPendente(usuarioId) : null;
+      const antesMemoria = snapshotAntesRef.current?.sessaoId === concluida.id
+        ? snapshotAntesRef.current.antes
+        : null;
+      const antesRegistro = registro?.sessaoId === concluida.id ? registro.antes : null;
+      const antes = antesMemoria ?? antesRegistro;
+
+      let resumo: ResumoRecompensa | null = null;
+      if (concluida.recompensa !== null) {
+        const depois = await buscarProgressao(controller.signal).catch(() => null);
+        if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
+        resumo = montarRecompensa(concluida.recompensa, antes, depois);
+      }
+
+      limparRegistroAtivo();
       definirEmVoo(false);
       setAviso(null);
       setVersaoResumo((v) => v + 1);
@@ -213,7 +422,8 @@ export function useActiveSession(): UseActiveSessionResult {
         sessaoId: concluida.id,
         diaLocal: concluida.diaLocal,
         tipoSessao: concluida.tipo,
-        recompensa: concluida.recompensa,
+        resumo,
+        origem: "ao-vivo",
       });
     } catch (erro: unknown) {
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
@@ -259,9 +469,12 @@ export function useActiveSession(): UseActiveSessionResult {
     } finally {
       if (mutationControllerRef.current === controller) {
         mutationControllerRef.current = null;
+        if (mountedRef.current) {
+          definirEmVoo(false);
+        }
       }
     }
-  }, [atualizarEstado, definirEmVoo, limparRetry, sincronizar]);
+  }, [atualizarEstado, cancelarSnapshot, definirEmVoo, limparRegistroAtivo, limparRetry, sincronizar]);
 
   useEffect(() => {
     concluirSessaoRef.current = concluirSessao;
@@ -271,14 +484,34 @@ export function useActiveSession(): UseActiveSessionResult {
     mountedRef.current = true;
     const configController = new AbortController();
 
-    void buscarConfiguracoes(configController.signal)
+    const configPromessa = buscarConfiguracoes(configController.signal)
       .then((dados) => {
         if (!mountedRef.current || configController.signal.aborted) return;
-        if (dados.focoEmSegundos > 0 && dados.pausaEmSegundos > 0) {
-          setConfiguracoes(dados);
+        usuarioIdRef.current = dados.usuarioId;
+        configCarregadaRef.current = { somHabilitado: dados.somHabilitado };
+        setConfiguracoes((atual) => ({
+          usuarioId: dados.usuarioId,
+          focoEmSegundos: dados.focoEmSegundos > 0 ? dados.focoEmSegundos : atual.focoEmSegundos,
+          pausaEmSegundos: dados.pausaEmSegundos > 0 ? dados.pausaEmSegundos : atual.pausaEmSegundos,
+          somHabilitado: dados.somHabilitado,
+        }));
+
+        const atual = estadoRef.current;
+        if (
+          dados.usuarioId
+          && snapshotAntesRef.current !== null
+          && (atual.tipo === "ativo" || atual.tipo === "finalizando")
+          && atual.ancora.sessao.id === snapshotAntesRef.current.sessaoId
+        ) {
+          const existente = lerPendente(dados.usuarioId);
+          if (!existente || existente.sessaoId !== snapshotAntesRef.current.sessaoId || existente.antes === null) {
+            gravarPendente(dados.usuarioId, snapshotAntesRef.current);
+          }
         }
       })
       .catch(() => undefined);
+
+    configPromessaRef.current = configPromessa;
 
     void Promise.resolve().then(() => sincronizar("inicial"));
 
@@ -287,6 +520,7 @@ export function useActiveSession(): UseActiveSessionResult {
       configController.abort();
       syncControllerRef.current?.abort();
       mutationControllerRef.current?.abort();
+      snapshotControllerRef.current?.abort();
       limparRetry();
     };
   }, [limparRetry, sincronizar]);
@@ -355,6 +589,7 @@ export function useActiveSession(): UseActiveSessionResult {
       conclusaoEnviadaParaIdRef.current = null;
       definirEmVoo(false);
       atualizarEstado({ tipo: "ativo", ancora: criarAncora(sessao, agora) });
+      capturarSnapshotEmSegundoPlano(sessao.id, false);
     } catch (erro: unknown) {
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
@@ -370,7 +605,7 @@ export function useActiveSession(): UseActiveSessionResult {
         mutationControllerRef.current = null;
       }
     }
-  }, [atualizarEstado, definirEmVoo, limparRetry, sincronizar]);
+  }, [atualizarEstado, capturarSnapshotEmSegundoPlano, definirEmVoo, limparRetry, sincronizar]);
 
   const iniciarFoco = useCallback(() => iniciar("FOCUS"), [iniciar]);
   const iniciarDescanso = useCallback(() => iniciar("SHORT_BREAK"), [iniciar]);
@@ -445,6 +680,7 @@ export function useActiveSession(): UseActiveSessionResult {
       definirEmVoo(false);
 
       if (sessao.status === "ABANDONED") {
+        limparRegistroAtivo();
         setAviso(MENSAGEM_PAUSA_LONGA);
         setVersaoResumo((v) => v + 1);
         atualizarEstado({ tipo: "ocioso" });
@@ -467,7 +703,7 @@ export function useActiveSession(): UseActiveSessionResult {
         mutationControllerRef.current = null;
       }
     }
-  }, [atualizarEstado, definirEmVoo, limparRetry, sincronizar]);
+  }, [atualizarEstado, definirEmVoo, limparRegistroAtivo, limparRetry, sincronizar]);
 
   const resetar = useCallback(async () => {
     if (!mountedRef.current || emVooRef.current) return;
@@ -490,6 +726,7 @@ export function useActiveSession(): UseActiveSessionResult {
 
       tentativas409Ref.current = 0;
       conclusaoEnviadaParaIdRef.current = null;
+      limparRegistroAtivo();
       definirEmVoo(false);
       setVersaoResumo((v) => v + 1);
       atualizarEstado({ tipo: "ocioso" });
@@ -508,7 +745,7 @@ export function useActiveSession(): UseActiveSessionResult {
         mutationControllerRef.current = null;
       }
     }
-  }, [atualizarEstado, definirEmVoo, limparRetry, sincronizar]);
+  }, [atualizarEstado, definirEmVoo, limparRegistroAtivo, limparRetry, sincronizar]);
 
   const continuar = useCallback(() => {
     setAviso(null);

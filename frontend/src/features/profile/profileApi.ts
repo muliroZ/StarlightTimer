@@ -29,6 +29,13 @@ export type InsigniaProgresso = {
   desbloqueadoEm: string | null;
 };
 
+export type ConstelacaoProgresso = {
+  codigo: string;
+  nome: string;
+  assetSvg: string | null;
+  desbloqueada: boolean;
+};
+
 export type Progressao = {
   nivel: number;
   patente: PatenteProgressao;
@@ -40,6 +47,7 @@ export type Progressao = {
   segundosEmOrbit: number;
   orbitAtual: number;
   insignias: InsigniaProgresso[];
+  constelacoes: ConstelacaoProgresso[];
 };
 
 export type Perfil = {
@@ -94,6 +102,16 @@ function isInsigniaProgresso(valor: unknown): valor is InsigniaProgresso {
   );
 }
 
+function isConstelacaoProgresso(valor: unknown): valor is ConstelacaoProgresso {
+  if (!isRegistro(valor)) return false;
+  return (
+    typeof valor.codigo === "string"
+    && typeof valor.nome === "string"
+    && isStringOuNulo(valor.assetSvg)
+    && typeof valor.desbloqueada === "boolean"
+  );
+}
+
 export function isProgressao(valor: unknown): valor is Progressao {
   if (!isRegistro(valor)) return false;
   return (
@@ -108,6 +126,8 @@ export function isProgressao(valor: unknown): valor is Progressao {
     && isNumeroFinito(valor.orbitAtual)
     && Array.isArray(valor.insignias)
     && valor.insignias.every(isInsigniaProgresso)
+    && Array.isArray(valor.constelacoes)
+    && valor.constelacoes.every(isConstelacaoProgresso)
   );
 }
 
