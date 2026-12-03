@@ -8,7 +8,7 @@ type TonightPanelProps = {
 };
 
 type EstadoResumo = {
-  versaoCarregada: number;
+  chaveCarregada: string;
   resumo: ResumoDia | null;
   erro: string | null;
 };
@@ -35,11 +35,14 @@ function StatTile({ rotulo, valor }: { rotulo: string; valor: string }) {
 }
 
 export default function TonightPanel({ versaoResumo }: TonightPanelProps) {
+  const [tentativa, setTentativa] = useState(0);
   const [estado, setEstado] = useState<EstadoResumo>({
-    versaoCarregada: -1,
+    chaveCarregada: "",
     resumo: null,
     erro: null,
   });
+
+  const chaveCarga = `${versaoResumo}:${tentativa}`;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -47,7 +50,7 @@ export default function TonightPanel({ versaoResumo }: TonightPanelProps) {
     void buscarResumoDia(controller.signal)
       .then((resumo) => {
         if (controller.signal.aborted) return;
-        setEstado({ versaoCarregada: versaoResumo, resumo, erro: null });
+        setEstado({ chaveCarregada: chaveCarga, resumo, erro: null });
       })
       .catch((erro: unknown) => {
         if (controller.signal.aborted) return;
@@ -55,21 +58,22 @@ export default function TonightPanel({ versaoResumo }: TonightPanelProps) {
           ? erro.message
           : "Não foi possível atualizar o resumo de hoje.";
         setEstado((anterior) => ({
-          versaoCarregada: versaoResumo,
+          chaveCarregada: chaveCarga,
           resumo: anterior.resumo,
           erro: mensagem,
         }));
       });
 
     return () => controller.abort();
-  }, [versaoResumo]);
+  }, [chaveCarga]);
 
-  const carregando = estado.versaoCarregada !== versaoResumo;
+  const carregando = estado.chaveCarregada !== chaveCarga;
   const resumo = estado.resumo;
   const primeiroDia = resumo !== null
     && resumo.estrelasHoje === 0
     && resumo.tempoFocoHojeEmSegundos === 0
     && resumo.orbitAtual === 0;
+  const tentarDeNovo = () => setTentativa((n) => n + 1);
 
   return (
     <aside className="tonight-panel" aria-label="Resumo de hoje">
@@ -80,7 +84,17 @@ export default function TonightPanel({ versaoResumo }: TonightPanelProps) {
       )}
 
       {resumo === null && !carregando && estado.erro && (
-        <p className="tonight-panel__error" role="alert">{estado.erro}</p>
+        <div className="tonight-panel__error-box" role="alert">
+          <p className="tonight-panel__error">{estado.erro}</p>
+          <button
+            type="button"
+            className="timer-btn tonight-panel__retry"
+            disabled={carregando}
+            onClick={tentarDeNovo}
+          >
+            Tentar de novo
+          </button>
+        </div>
       )}
 
       {resumo !== null && (
@@ -103,7 +117,17 @@ export default function TonightPanel({ versaoResumo }: TonightPanelProps) {
           )}
 
           {!carregando && estado.erro && (
-            <p className="tonight-panel__error" role="alert">{estado.erro}</p>
+            <div className="tonight-panel__error-box" role="alert">
+              <p className="tonight-panel__error">{estado.erro}</p>
+              <button
+                type="button"
+                className="timer-btn tonight-panel__retry"
+                disabled={carregando}
+                onClick={tentarDeNovo}
+              >
+                Tentar de novo
+              </button>
+            </div>
           )}
         </>
       )}

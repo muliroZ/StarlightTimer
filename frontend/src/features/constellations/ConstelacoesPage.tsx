@@ -247,7 +247,7 @@ export default function ConstelacoesPage() {
             className="constelacoes-button constelacoes-button--primary"
             onClick={executarCarga}
           >
-            Tentar novamente
+            Tentar de novo
           </button>
         </div>
       )}

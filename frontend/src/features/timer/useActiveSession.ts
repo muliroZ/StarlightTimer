@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError } from "../../app/shared/api/client";
+import { ApiError, falhaTransitoria } from "../../app/shared/api/client";
 import { listarHistorico } from "../history/historyApi";
 import type { PaginaSessoes } from "../history/historyApi";
 import { buscarProgressao } from "../profile/profileApi";
@@ -26,6 +26,7 @@ import type { ConfiguracoesTimer, TipoSessao } from "./sessionApi";
 import {
   criarAncora,
   DESCANSO_PADRAO_SEGUNDOS,
+  esperaReconexaoSegundos,
   FOCO_PADRAO_SEGUNDOS,
   LIMITE_PAUSA_SEGUNDOS,
   segundosDecorridos,
@@ -53,6 +54,7 @@ export type UseActiveSessionResult = {
   agoraMs: number;
   configuracoes: ConfiguracoesTimer;
   emVoo: boolean;
+  semConexao: boolean;
   aviso: string | null;
   versaoResumo: number;
   iniciarFoco: () => Promise<void>;
@@ -62,6 +64,7 @@ export type UseActiveSessionResult = {
   resetar: () => Promise<void>;
   continuar: () => void;
   tentarNovamente: () => Promise<void>;
+  tentarConcluirAgora: () => void;
   limparAviso: () => void;
 };
 
@@ -97,6 +100,7 @@ export function useActiveSession(): UseActiveSessionResult {
     somHabilitado: false,
   });
   const [emVoo, setEmVoo] = useState(false);
+  const [semConexao, setSemConexao] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [versaoResumo, setVersaoResumo] = useState(0);
 
@@ -104,6 +108,7 @@ export function useActiveSession(): UseActiveSessionResult {
   const epochRef = useRef(0);
   const estadoRef = useRef<EstadoSessao>({ tipo: "carregando" });
   const emVooRef = useRef(false);
+  const semConexaoRef = useRef(false);
   const usuarioIdRef = useRef<string | null>(null);
   const configCarregadaRef = useRef<{ somHabilitado: boolean } | null>(null);
   const configPromessaRef = useRef<Promise<void> | null>(null);
@@ -114,6 +119,7 @@ export function useActiveSession(): UseActiveSessionResult {
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const conclusaoEnviadaParaIdRef = useRef<string | null>(null);
   const tentativas409Ref = useRef(0);
+  const tentativasConexaoRef = useRef(0);
 
   const limparRetry = useCallback(() => {
     if (retryTimeoutRef.current !== null) {
@@ -203,6 +209,32 @@ export function useActiveSession(): UseActiveSessionResult {
     setEmVoo(ativo);
   }, []);
 
+  const definirSemConexao = useCallback((offline: boolean) => {
+    semConexaoRef.current = offline;
+    setSemConexao(offline);
+  }, []);
+
+  const concluirSessaoRef = useRef<(ancora: Ancora) => Promise<void>>(async () => {});
+
+  const agendarReconexaoConclusao = useCallback((ancora: Ancora) => {
+    limparRetry();
+    tentativasConexaoRef.current += 1;
+    const esperaSegundos = esperaReconexaoSegundos(tentativasConexaoRef.current);
+    const agora = Date.now();
+    setAgoraMs(agora);
+    const proximaTentativaEm = agora + esperaSegundos * 1000;
+    atualizarEstado({ tipo: "finalizando", ancora, proximaTentativaEm });
+
+    retryTimeoutRef.current = setTimeout(() => {
+      retryTimeoutRef.current = null;
+      if (!mountedRef.current) return;
+      const atual = estadoRef.current;
+      if (atual.tipo !== "finalizando" || atual.ancora.sessao.id !== ancora.sessao.id) return;
+      conclusaoEnviadaParaIdRef.current = null;
+      void concluirSessaoRef.current(ancora);
+    }, esperaSegundos * 1000);
+  }, [atualizarEstado, limparRetry]);
+
   const sincronizar = useCallback(async (origem: OrigemSync) => {
     if (!mountedRef.current) return;
     if (origem === "janela") {
@@ -228,6 +260,8 @@ export function useActiveSession(): UseActiveSessionResult {
       }
 
       limparRetry();
+      definirSemConexao(false);
+      tentativasConexaoRef.current = 0;
       tentativas409Ref.current = 0;
 
       const agora = Date.now();
@@ -358,7 +392,25 @@ export function useActiveSession(): UseActiveSessionResult {
       }
     } catch (erro: unknown) {
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
-      if (origem === "janela") return;
+      if (falhaTransitoria(erro)) {
+        definirSemConexao(true);
+        if (origem === "janela") return;
+        const atual = estadoRef.current;
+        if (atual.tipo === "ativo") return;
+        if (atual.tipo === "finalizando") {
+          if (retryTimeoutRef.current === null) {
+            conclusaoEnviadaParaIdRef.current = null;
+            agendarReconexaoConclusao(atual.ancora);
+          }
+          return;
+        }
+      } else if (erro instanceof ApiError) {
+        definirSemConexao(false);
+        tentativasConexaoRef.current = 0;
+        if (origem === "janela") return;
+      } else if (origem === "janela") {
+        return;
+      }
       limparRetry();
       atualizarEstado({
         tipo: "erro",
@@ -369,9 +421,7 @@ export function useActiveSession(): UseActiveSessionResult {
         syncControllerRef.current = null;
       }
     }
-  }, [atualizarEstado, capturarSnapshotEmSegundoPlano, limparRegistroAtivo, limparRetry]);
-
-  const concluirSessaoRef = useRef<(ancora: Ancora) => Promise<void>>(async () => {});
+  }, [agendarReconexaoConclusao, atualizarEstado, capturarSnapshotEmSegundoPlano, definirSemConexao, limparRegistroAtivo, limparRetry]);
 
   const concluirSessao = useCallback(async (ancora: Ancora) => {
     if (!mountedRef.current) return;
@@ -392,6 +442,8 @@ export function useActiveSession(): UseActiveSessionResult {
       const concluida = await transicionarSessao(ancora.sessao.id, "COMPLETED", controller.signal);
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
+      definirSemConexao(false);
+      tentativasConexaoRef.current = 0;
       tentativas409Ref.current = 0;
 
       if (deveTocarAlerta(configCarregadaRef.current)) {
@@ -429,6 +481,18 @@ export function useActiveSession(): UseActiveSessionResult {
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
       definirEmVoo(false);
+
+      if (falhaTransitoria(erro)) {
+        definirSemConexao(true);
+        conclusaoEnviadaParaIdRef.current = null;
+        agendarReconexaoConclusao(ancora);
+        return;
+      }
+
+      if (erro instanceof ApiError) {
+        definirSemConexao(false);
+        tentativasConexaoRef.current = 0;
+      }
 
       if (erro instanceof ApiError && erro.status === 409) {
         tentativas409Ref.current += 1;
@@ -474,7 +538,7 @@ export function useActiveSession(): UseActiveSessionResult {
         }
       }
     }
-  }, [atualizarEstado, cancelarSnapshot, definirEmVoo, limparRegistroAtivo, limparRetry, sincronizar]);
+  }, [agendarReconexaoConclusao, atualizarEstado, cancelarSnapshot, definirEmVoo, definirSemConexao, limparRegistroAtivo, limparRetry, sincronizar]);
 
   useEffect(() => {
     concluirSessaoRef.current = concluirSessao;
@@ -525,6 +589,15 @@ export function useActiveSession(): UseActiveSessionResult {
     };
   }, [limparRetry, sincronizar]);
 
+  const tentarConcluirAgora = useCallback(() => {
+    if (!mountedRef.current || emVooRef.current || !semConexaoRef.current) return;
+    const atual = estadoRef.current;
+    if (atual.tipo !== "finalizando") return;
+    limparRetry();
+    conclusaoEnviadaParaIdRef.current = null;
+    void concluirSessaoRef.current(atual.ancora);
+  }, [limparRetry]);
+
   useEffect(() => {
     const aoMudarVisibilidade = () => {
       if (document.visibilityState === "visible") {
@@ -534,15 +607,24 @@ export function useActiveSession(): UseActiveSessionResult {
     const aoFocarJanela = () => {
       void sincronizar("janela");
     };
+    const aoFicarOnline = () => {
+      if (estadoRef.current.tipo === "finalizando") {
+        tentarConcluirAgora();
+        return;
+      }
+      void sincronizar("janela");
+    };
 
     document.addEventListener("visibilitychange", aoMudarVisibilidade);
     window.addEventListener("focus", aoFocarJanela);
+    window.addEventListener("online", aoFicarOnline);
 
     return () => {
       document.removeEventListener("visibilitychange", aoMudarVisibilidade);
       window.removeEventListener("focus", aoFocarJanela);
+      window.removeEventListener("online", aoFicarOnline);
     };
-  }, [sincronizar]);
+  }, [sincronizar, tentarConcluirAgora]);
 
   useEffect(() => {
     if (estado.tipo !== "ativo") return;
@@ -585,6 +667,8 @@ export function useActiveSession(): UseActiveSessionResult {
 
       const agora = Date.now();
       setAgoraMs(agora);
+      definirSemConexao(false);
+      tentativasConexaoRef.current = 0;
       tentativas409Ref.current = 0;
       conclusaoEnviadaParaIdRef.current = null;
       definirEmVoo(false);
@@ -594,6 +678,14 @@ export function useActiveSession(): UseActiveSessionResult {
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
       definirEmVoo(false);
+      if (falhaTransitoria(erro)) {
+        definirSemConexao(true);
+        return;
+      }
+      if (erro instanceof ApiError) {
+        definirSemConexao(false);
+        tentativasConexaoRef.current = 0;
+      }
       if (erro instanceof ApiError && erro.status === 409) {
         void sincronizar("recuperacao");
         return;
@@ -605,7 +697,7 @@ export function useActiveSession(): UseActiveSessionResult {
         mutationControllerRef.current = null;
       }
     }
-  }, [atualizarEstado, capturarSnapshotEmSegundoPlano, definirEmVoo, limparRetry, sincronizar]);
+  }, [atualizarEstado, capturarSnapshotEmSegundoPlano, definirEmVoo, definirSemConexao, limparRetry, sincronizar]);
 
   const iniciarFoco = useCallback(() => iniciar("FOCUS"), [iniciar]);
   const iniciarDescanso = useCallback(() => iniciar("SHORT_BREAK"), [iniciar]);
@@ -633,6 +725,8 @@ export function useActiveSession(): UseActiveSessionResult {
 
       const agora = Date.now();
       setAgoraMs(agora);
+      definirSemConexao(false);
+      tentativasConexaoRef.current = 0;
       tentativas409Ref.current = 0;
       conclusaoEnviadaParaIdRef.current = null;
       definirEmVoo(false);
@@ -641,6 +735,14 @@ export function useActiveSession(): UseActiveSessionResult {
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
       definirEmVoo(false);
+      if (falhaTransitoria(erro)) {
+        definirSemConexao(true);
+        return;
+      }
+      if (erro instanceof ApiError) {
+        definirSemConexao(false);
+        tentativasConexaoRef.current = 0;
+      }
       if (erro instanceof ApiError && (erro.status === 422 || erro.status === 404)) {
         void sincronizar("recuperacao");
         return;
@@ -652,7 +754,7 @@ export function useActiveSession(): UseActiveSessionResult {
         mutationControllerRef.current = null;
       }
     }
-  }, [atualizarEstado, definirEmVoo, limparRetry, sincronizar]);
+  }, [atualizarEstado, definirEmVoo, definirSemConexao, limparRetry, sincronizar]);
 
   const retomar = useCallback(async () => {
     if (!mountedRef.current || emVooRef.current) return;
@@ -675,6 +777,8 @@ export function useActiveSession(): UseActiveSessionResult {
 
       const agora = Date.now();
       setAgoraMs(agora);
+      definirSemConexao(false);
+      tentativasConexaoRef.current = 0;
       tentativas409Ref.current = 0;
       conclusaoEnviadaParaIdRef.current = null;
       definirEmVoo(false);
@@ -692,6 +796,14 @@ export function useActiveSession(): UseActiveSessionResult {
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
       definirEmVoo(false);
+      if (falhaTransitoria(erro)) {
+        definirSemConexao(true);
+        return;
+      }
+      if (erro instanceof ApiError) {
+        definirSemConexao(false);
+        tentativasConexaoRef.current = 0;
+      }
       if (erro instanceof ApiError && (erro.status === 422 || erro.status === 404)) {
         void sincronizar("recuperacao");
         return;
@@ -703,7 +815,7 @@ export function useActiveSession(): UseActiveSessionResult {
         mutationControllerRef.current = null;
       }
     }
-  }, [atualizarEstado, definirEmVoo, limparRegistroAtivo, limparRetry, sincronizar]);
+  }, [atualizarEstado, definirEmVoo, definirSemConexao, limparRegistroAtivo, limparRetry, sincronizar]);
 
   const resetar = useCallback(async () => {
     if (!mountedRef.current || emVooRef.current) return;
@@ -724,6 +836,8 @@ export function useActiveSession(): UseActiveSessionResult {
       await transicionarSessao(atual.ancora.sessao.id, "ABANDONED", controller.signal);
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
+      definirSemConexao(false);
+      tentativasConexaoRef.current = 0;
       tentativas409Ref.current = 0;
       conclusaoEnviadaParaIdRef.current = null;
       limparRegistroAtivo();
@@ -734,6 +848,14 @@ export function useActiveSession(): UseActiveSessionResult {
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
       definirEmVoo(false);
+      if (falhaTransitoria(erro)) {
+        definirSemConexao(true);
+        return;
+      }
+      if (erro instanceof ApiError) {
+        definirSemConexao(false);
+        tentativasConexaoRef.current = 0;
+      }
       if (erro instanceof ApiError && (erro.status === 422 || erro.status === 404)) {
         void sincronizar("recuperacao");
         return;
@@ -745,7 +867,7 @@ export function useActiveSession(): UseActiveSessionResult {
         mutationControllerRef.current = null;
       }
     }
-  }, [atualizarEstado, definirEmVoo, limparRegistroAtivo, limparRetry, sincronizar]);
+  }, [atualizarEstado, definirEmVoo, definirSemConexao, limparRegistroAtivo, limparRetry, sincronizar]);
 
   const continuar = useCallback(() => {
     setAviso(null);
@@ -767,6 +889,7 @@ export function useActiveSession(): UseActiveSessionResult {
     agoraMs,
     configuracoes,
     emVoo,
+    semConexao,
     aviso,
     versaoResumo,
     iniciarFoco,
@@ -776,6 +899,7 @@ export function useActiveSession(): UseActiveSessionResult {
     resetar,
     continuar,
     tentarNovamente,
+    tentarConcluirAgora,
     limparAviso,
   };
 }

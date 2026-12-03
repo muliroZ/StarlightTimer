@@ -71,3 +71,13 @@ export function segundosDePausaAcumulados(ancora: Ancora, clienteAgoraMs: number
 export function modoDoTimer(tipo: TipoSessao): TimerMode {
   return tipo === "FOCUS" ? "focus" : "break";
 }
+
+const ESPERAS_RECONEXAO_SEGUNDOS = [2, 4, 8, 15, 30] as const;
+
+export function esperaReconexaoSegundos(tentativa: number): number {
+  if (!Number.isFinite(tentativa) || tentativa <= 1) {
+    return ESPERAS_RECONEXAO_SEGUNDOS[0];
+  }
+  const indice = Math.min(Math.floor(tentativa) - 1, ESPERAS_RECONEXAO_SEGUNDOS.length - 1);
+  return ESPERAS_RECONEXAO_SEGUNDOS[indice];
+}

@@ -47,10 +47,14 @@ export function problemMessage(problem: ProblemDetail | null, status: number): s
   }
 
   switch (status) {
-    case 0: return "Não foi possível conectar ao servidor.";
+    case 0: return "Sem conexão com o servidor. Verifique sua internet e tente de novo.";
     case 400: return "Dados inválidos.";
     case 401: return "Não autenticado.";
     case 409: return "Conflito.";
+    case 502:
+    case 503:
+    case 504:
+      return "Servidor indisponível no momento. Tente de novo em instantes.";
     default:
       return status >= 500 && status <= 599
         ? "Erro no servidor. Tente novamente."

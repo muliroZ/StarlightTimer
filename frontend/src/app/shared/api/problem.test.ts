@@ -31,15 +31,23 @@ describe("problemMessage", () => {
   });
 
   test.each([
-    [0, "Não foi possível conectar ao servidor."],
+    [0, "Sem conexão com o servidor. Verifique sua internet e tente de novo."],
     [400, "Dados inválidos."],
     [401, "Não autenticado."],
     [409, "Conflito."],
     [500, "Erro no servidor. Tente novamente."],
+    [502, "Servidor indisponível no momento. Tente de novo em instantes."],
+    [503, "Servidor indisponível no momento. Tente de novo em instantes."],
+    [504, "Servidor indisponível no momento. Tente de novo em instantes."],
     [599, "Erro no servidor. Tente novamente."],
     [404, "Falha na requisição (HTTP 404)."],
   ])("uses the fallback for HTTP %i", (status, message) => {
     expect(problemMessage(null, status)).toBe(message);
+  });
+
+  test("prefers detail and title over 502/503/504 fallbacks", () => {
+    expect(problemMessage({ detail: "Em manutenção." }, 503)).toBe("Em manutenção.");
+    expect(problemMessage({ title: "Gateway indisponível" }, 502)).toBe("Gateway indisponível");
   });
 });
 
