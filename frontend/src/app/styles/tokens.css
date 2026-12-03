@@ -20,8 +20,8 @@
   /* TEXTO */
   --slt-text: #e9edff; /* corpo */
   --slt-text-bright: #f4f7ff; /* dígitos do timer, títulos */
-  --slt-text-muted: rgba(206, 218, 255, 0.62);
-  --slt-text-faint: rgba(190, 205, 255, 0.45); /* eyebrows de seção */
+  --slt-text-muted: rgba(206, 218, 255, 0.82);
+  --slt-text-faint: rgba(190, 205, 255, 0.75);
   --slt-link: #7fb2ff;
   --slt-link-hover: #b9d4ff;
 
