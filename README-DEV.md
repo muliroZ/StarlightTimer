@@ -91,6 +91,20 @@ Abra `http://localhost:8088` ou use a porta configurada em `WEB_PORT`. O serviç
 
 O Compose executa as migrations no serviço `star-db-migrate`. Depois, `star-db-permissions` aplica as permissões. A API usa `starlight_api` para acessar as tabelas de negócio do schema `public`. O worker usa `starlight_auditoria` para inserir em `auditoria.evento` e ler a coluna `id` exigida pela deduplicação. O histórico do Flyway fica reservado à administração.
 
+### Dados de demonstração (#97)
+
+Em uma instância dedicada à apresentação, configure `SPRING_PROFILES_ACTIVE=demo` e `DEMO_PASSWORD` no `.env` e suba o Compose. Para executar via Maven, prepare o banco como na seção de desenvolvimento e inicie a API com o mesmo perfil. A carga inicial usa uma única transação e preserva o histórico das contas quando a aplicação reinicia. Use uma base nova para iniciar outra apresentação a partir do mesmo cenário.
+
+Entre em `/login` com a senha definida em `DEMO_PASSWORD` e um dos e-mails abaixo.
+
+| Conta | Estado inicial |
+| --- | --- |
+| `novata@example.test` | Primeiro dia, nível 1, sem estrelas ou XP. Recebeu um pedido da Regular. |
+| `regular@example.test` | 56 estrelas em 14 dias ativos ao longo de cerca de três semanas. É amiga da Veterana. |
+| `veterana@example.test` | 60 estrelas em 30 dias consecutivos, com descansos vinculados e constelações desbloqueadas. Bloqueou a Novata. |
+
+O histórico termina no dia lógico anterior à primeira inicialização. Para verificar a carga, consulte `GET /api/v1/me/progressao` com o JWT de cada conta e compare `xpTotal` com a soma de `ganho_xp` por usuário. Confira a amizade em `GET /api/v1/me/amigos` e o pedido em `GET /api/v1/me/pedidos`. O teste `DadosDemonstracaoTest` também verifica o bloqueio, que fica em `lista_bloqueio`, e a reexecução da carga.
+
 ### Worker de auditoria
 
 O serviço `star-audit` usa o grupo Kafka `starlight-auditoria` e registra os sete eventos v1 de `starlight.sessoes`, `starlight.pedidos-amizade` e `starlight.perfis`. O worker confirma o offset após a gravação ou a detecção de uma duplicata pelo UUID do evento. Tipos fora do escopo são ignorados. Se uma mensagem auditada estiver inválida ou o banco falhar, o worker registra tópico, partição e offset no log e encerra o consumo sem confirmar a mensagem.
