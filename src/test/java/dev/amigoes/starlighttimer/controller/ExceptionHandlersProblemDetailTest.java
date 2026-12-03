@@ -78,12 +78,18 @@ class ExceptionHandlersProblemDetailTest {
     }
 
     @Test
-    void cadastroUsuarioExceptionHandlerPadronizaSemDefinirType() {
+    void cadastroUsuarioExceptionHandlerPadronizaSemDefinirTypeENaoDuplicaGlobal() {
         ProblemDetail emailDuplicado = cadastro.handleEmailJaCadastrado(new EmailJaCadastradoException());
         validar(emailDuplicado, 409, "E-mail já cadastrado", emailDuplicado.getDetail());
 
-        ProblemDetail dadosInvalidos = cadastro.handleDadosInvalidos(new ConstraintViolationException(Set.of()));
-        validar(dadosInvalidos, 400, "Erro de validação do cadastro", "Dados de cadastro inválidos");
+        boolean duplicaConstraintViolation = Arrays.stream(CadastroUsuarioExceptionHandler.class.getDeclaredMethods())
+                .map(Method::getAnnotations)
+                .flatMap(Arrays::stream)
+                .filter(ExceptionHandler.class::isInstance)
+                .map(ExceptionHandler.class::cast)
+                .flatMap(anotacao -> Arrays.stream(anotacao.value()))
+                .anyMatch(ConstraintViolationException.class::equals);
+        assertThat(duplicaConstraintViolation).isFalse();
     }
 
     @Test
