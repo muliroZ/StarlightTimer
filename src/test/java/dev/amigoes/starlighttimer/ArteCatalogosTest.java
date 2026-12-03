@@ -95,6 +95,22 @@ class ArteCatalogosTest extends AbstractIntegrationTest {
                     .as("assetSvg da constelacao %s", constelacao.codigo())
                     .isNotNull()
                     .isEqualTo(caminhoEsperado("constelacoes", constelacao.codigo()));
+
+            Set<String> insigniasNoBanco = new HashSet<>(jdbc.queryForList("""
+                    SELECT i.codigo
+                    FROM insignia_constelacao ic
+                    JOIN insignia i ON i.id = ic.insignia_id
+                    JOIN constelacao c ON c.id = ic.constelacao_id
+                    WHERE c.codigo = ?
+                    """, String.class, constelacao.codigo()));
+
+            assertThat(constelacao.insigniasDoConjunto())
+                    .as("insigniasDoConjunto da constelacao %s", constelacao.codigo())
+                    .hasSize(3)
+                    .isSorted();
+            assertThat(new HashSet<>(constelacao.insigniasDoConjunto()))
+                    .as("conjunto insigniasDoConjunto da constelacao %s", constelacao.codigo())
+                    .isEqualTo(insigniasNoBanco);
         }
     }
 

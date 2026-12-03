@@ -46,6 +46,9 @@ export default function TopBar() {
           <NavLink className="auth-button app-nav-link" to="/perfil">
             Perfil
           </NavLink>
+          <NavLink className="auth-button app-nav-link" to="/constelacoes">
+            Constelações
+          </NavLink>
           <NavLink className="auth-button app-nav-link" to="/configuracoes">
             Configurações
           </NavLink>

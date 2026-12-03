@@ -6,6 +6,7 @@ import LoginPage from "../features/auth/LoginPage";
 import RedirectIfAuthenticated from "../features/auth/RedirectIfAuthenticated";
 import RequireAuth from "../features/auth/RequireAuth";
 import { restoreSession } from "../features/auth/session";
+import ConstelacoesPage from "../features/constellations/ConstelacoesPage";
 import StarLogPage from "../features/history/StarLogPage";
 import PerfilPage from "../features/profile/PerfilPage";
 import ProfilePage from "../features/profile/ProfilePage";
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/star-log" element={<StarLogPage />} />
             <Route path="/anotacoes" element={<AnotacoesPage />} />
             <Route path="/perfil" element={<ProfilePage />} />
+            <Route path="/constelacoes" element={<ConstelacoesPage />} />
             <Route path="/configuracoes" element={<PerfilPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
