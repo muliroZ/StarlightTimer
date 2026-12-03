@@ -1,3 +1,4 @@
+import EstadoVazio from "../../app/shared/ui/EstadoVazio";
 import Avatar from "./Avatar";
 import XpBar from "./XpBar";
 import {
@@ -74,25 +75,28 @@ export default function ProfileHero({ perfil, progressao, editando, onEditar }: 
 
       <XpBar nivel={progressao.nivel} xp={xp} />
 
-      <div className="profile-stats">
-        <StatTile
-          rotulo="Estrelas forjadas"
-          valor={formatarNumero(progressao.estrelasForjadas)}
-        />
-        <StatTile
-          rotulo="Tempo em orbit"
-          valor={formatarTempoOrbit(progressao.segundosEmOrbit)}
-        />
-        <StatTile
-          rotulo="Orbit atual"
-          valor={formatarOrbit(progressao.orbitAtual)}
-        />
-      </div>
-
-      {primeiroDia && (
-        <p className="profile-hero__welcome" role="status">
-          Bem-vindo à sua jornada estelar. Conclua seu primeiro ciclo de foco no Timer para forjar sua primeira estrela e iniciar sua orbit.
-        </p>
+      {primeiroDia ? (
+        <EstadoVazio
+          titulo="Primeira missão: forjar a First Light"
+          acao={{ para: "/", rotulo: "Ir para o Timer" }}
+        >
+          Conclua um ciclo de foco no Timer. Sua primeira estrela rende XP extra e acende o primeiro ponto da The First Firmament.
+        </EstadoVazio>
+      ) : (
+        <div className="profile-stats">
+          <StatTile
+            rotulo="Estrelas forjadas"
+            valor={formatarNumero(progressao.estrelasForjadas)}
+          />
+          <StatTile
+            rotulo="Tempo em orbit"
+            valor={formatarTempoOrbit(progressao.segundosEmOrbit)}
+          />
+          <StatTile
+            rotulo="Orbit atual"
+            valor={formatarOrbit(progressao.orbitAtual)}
+          />
+        </div>
       )}
     </section>
   );

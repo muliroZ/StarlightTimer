@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:
 import { setAccessToken } from "../auth/tokenStore";
 import {
   AVATARES_PRESET,
+  CODIGO_PRIMEIRA_INSIGNIA,
   assetProgressaoSeguro,
   avatarPreset,
   estadoXp,
@@ -11,11 +12,12 @@ import {
   fracaoInsignia,
   iniciais,
   montarPatchPerfil,
+  ordenarInsigniasPrimeiroDia,
   rotuloProgressoInsignia,
   validarPerfil,
 } from "./profile";
 import { isPerfil, isProgressao } from "./profileApi";
-import type { Perfil, Progressao } from "./profileApi";
+import type { InsigniaProgresso, Perfil, Progressao } from "./profileApi";
 
 function criarPerfil(parcial: Partial<Perfil> = {}): Perfil {
   return {
@@ -187,6 +189,72 @@ describe("rotuloProgressoInsignia e fracaoInsignia", () => {
   test("trata alvo zero sem NaN", () => {
     expect(rotuloProgressoInsignia({ progresso: 5, alvo: 0 })).toBe("0 / 0");
     expect(fracaoInsignia({ progresso: 5, alvo: 0 })).toBe(0);
+  });
+});
+
+describe("ordenarInsigniasPrimeiroDia", () => {
+  function criarInsignia(codigo: string, desbloqueada = false): InsigniaProgresso {
+    return {
+      codigo,
+      nome: codigo,
+      descricao: null,
+      icone: null,
+      progresso: desbloqueada ? 1 : 0,
+      alvo: 1,
+      desbloqueada,
+      desbloqueadoEm: desbloqueada ? "2026-12-03T12:00:00Z" : null,
+    };
+  }
+
+  test("move First Light para o inicio quando nenhuma insignia esta desbloqueada sem mutar entrada", () => {
+    const entrada = [
+      criarInsignia("BADGE_FIRST_ORBIT"),
+      criarInsignia(CODIGO_PRIMEIRA_INSIGNIA),
+      criarInsignia("BADGE_COOLING_NEBULA"),
+    ];
+    const codigosOriginais = entrada.map((item) => item.codigo);
+
+    const ordenadas = ordenarInsigniasPrimeiroDia(entrada);
+
+    expect(ordenadas.map((item) => item.codigo)).toEqual([
+      CODIGO_PRIMEIRA_INSIGNIA,
+      "BADGE_FIRST_ORBIT",
+      "BADGE_COOLING_NEBULA",
+    ]);
+    expect(entrada.map((item) => item.codigo)).toEqual(codigosOriginais);
+    expect(ordenadas).not.toBe(entrada);
+  });
+
+  test("mantem ordem original quando ja existe alguma insignia desbloqueada", () => {
+    const entrada = [
+      criarInsignia("BADGE_FIRST_ORBIT", true),
+      criarInsignia(CODIGO_PRIMEIRA_INSIGNIA, false),
+      criarInsignia("BADGE_COOLING_NEBULA", false),
+    ];
+
+    const ordenadas = ordenarInsigniasPrimeiroDia(entrada);
+
+    expect(ordenadas.map((item) => item.codigo)).toEqual([
+      "BADGE_FIRST_ORBIT",
+      CODIGO_PRIMEIRA_INSIGNIA,
+      "BADGE_COOLING_NEBULA",
+    ]);
+    expect(ordenadas).not.toBe(entrada);
+  });
+
+  test("mantem ordem original quando First Light nao esta na lista", () => {
+    const entrada = [
+      criarInsignia("BADGE_FIRST_ORBIT"),
+      criarInsignia("BADGE_COOLING_NEBULA"),
+    ];
+
+    const ordenadas = ordenarInsigniasPrimeiroDia(entrada);
+
+    expect(ordenadas.map((item) => item.codigo)).toEqual([
+      "BADGE_FIRST_ORBIT",
+      "BADGE_COOLING_NEBULA",
+    ]);
+    expect(ordenadas).not.toBe(entrada);
   });
 });
 

@@ -15,6 +15,7 @@ const AVATARES_VALIDOS = new Set(AVATARES_PRESET.map((item) => item.valor));
 
 export const LIMITE_NOME = 50;
 export const LIMITE_BIO = 280;
+export const CODIGO_PRIMEIRA_INSIGNIA = "BADGE_FIRST_LIGHT";
 
 export function avatarPreset(valor: string | null | undefined): string | null {
   if (typeof valor !== "string") return null;
@@ -71,6 +72,20 @@ export function rotuloProgressoInsignia(i: Pick<InsigniaProgresso, "progresso" |
 export function fracaoInsignia(i: Pick<InsigniaProgresso, "progresso" | "alvo">): number {
   if (!Number.isFinite(i.alvo) || i.alvo <= 0 || !Number.isFinite(i.progresso)) return 0;
   return Math.min(1, Math.max(0, i.progresso / i.alvo));
+}
+
+export function ordenarInsigniasPrimeiroDia(insignias: InsigniaProgresso[]): InsigniaProgresso[] {
+  const copia = [...insignias];
+  if (copia.some((item) => item.desbloqueada)) {
+    return copia;
+  }
+  const indice = copia.findIndex((item) => item.codigo === CODIGO_PRIMEIRA_INSIGNIA);
+  if (indice <= 0) {
+    return copia;
+  }
+  const [primeira] = copia.splice(indice, 1);
+  copia.unshift(primeira);
+  return copia;
 }
 
 export function formatarDataDesbloqueio(iso: string, fuso?: string): string {
