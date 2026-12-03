@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Link } from "react-router";
 import { recarregarCeu } from "../../app/ceu/ceuStore";
 import SequenciaRecompensas from "../rewards/SequenciaRecompensas";
@@ -89,16 +89,44 @@ function TimerControls({
   onIniciarDescanso: () => void;
   onPausar: () => void;
   onRetomar: () => void;
-  onResetar: () => void;
+  onResetar: () => boolean;
 }) {
+  const controles = useRef<HTMLDivElement>(null);
+  const ultimoAcionamento = useRef<{ botao: HTMLElement; reset: boolean } | null>(null);
+
+  useLayoutEffect(() => {
+    if (emVoo || !ultimoAcionamento.current) return;
+
+    const { botao, reset } = ultimoAcionamento.current;
+    ultimoAcionamento.current = null;
+    if (document.activeElement !== document.body) return;
+
+    const mudouParaInicio = reset && estado.tipo === "ocioso";
+    const destino = botao.isConnected && !mudouParaInicio
+      ? botao
+      : controles.current?.querySelector<HTMLButtonElement>("button:not(:disabled)");
+    destino?.focus();
+  }, [emVoo, estado]);
+
+  function executar(acao: () => void | boolean) {
+    const atual = document.activeElement;
+    const manterFoco = atual instanceof HTMLElement
+      && atual.matches(":focus-visible")
+      && controles.current?.contains(atual);
+
+    if (acao() !== false && manterFoco) {
+      ultimoAcionamento.current = { botao: atual, reset: acao === onResetar };
+    }
+  }
+
   if (estado.tipo === "ocioso") {
     return (
-      <div className="timer-controls">
+      <div className="timer-controls" ref={controles}>
         <button
           type="button"
           className="timer-btn timer-btn--primary"
           disabled={emVoo}
-          onClick={onIniciarFoco}
+          onClick={() => executar(onIniciarFoco)}
         >
           Ignite
         </button>
@@ -106,7 +134,7 @@ function TimerControls({
           type="button"
           className="timer-btn"
           disabled={emVoo}
-          onClick={onIniciarDescanso}
+          onClick={() => executar(onIniciarDescanso)}
         >
           Break
         </button>
@@ -121,12 +149,12 @@ function TimerControls({
 
   if (!ehFoco) {
     return (
-      <div className="timer-controls">
+      <div className="timer-controls" ref={controles}>
         <button
           type="button"
           className="timer-btn timer-btn--danger"
           disabled={emVoo}
-          onClick={onResetar}
+          onClick={() => executar(onResetar)}
         >
           Skip
         </button>
@@ -135,13 +163,13 @@ function TimerControls({
   }
 
   return (
-    <div className="timer-controls">
+    <div className="timer-controls" ref={controles}>
       {sessao.status === "RUNNING" ? (
         <button
           type="button"
           className="timer-btn timer-btn--primary"
           disabled={emVoo}
-          onClick={onPausar}
+          onClick={() => executar(onPausar)}
         >
           Pause
         </button>
@@ -150,7 +178,7 @@ function TimerControls({
           type="button"
           className="timer-btn timer-btn--primary"
           disabled={emVoo}
-          onClick={onRetomar}
+          onClick={() => executar(onRetomar)}
         >
           Resume
         </button>
@@ -159,7 +187,7 @@ function TimerControls({
         type="button"
         className="timer-btn timer-btn--danger"
         disabled={emVoo}
-        onClick={onResetar}
+        onClick={() => executar(onResetar)}
       >
         Reset
       </button>
@@ -197,9 +225,10 @@ export default function TimerPage() {
     const pergunta = ehDescanso
       ? "Pular este descanso agora?"
       : "Encerrar este ciclo agora? O progresso atual será perdido e não contará XP.";
-    if (window.confirm(pergunta)) {
-      void resetar();
-    }
+    if (!window.confirm(pergunta)) return false;
+
+    void resetar();
+    return true;
   };
 
   let textoPill = `focus cycle · ${formatarMinutos(configuracoes.focoEmSegundos)} min`;

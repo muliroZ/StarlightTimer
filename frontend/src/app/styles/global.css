@@ -1,3 +1,10 @@
 body {
+  background-color: var(--slt-void);
+  color: var(--slt-text);
   font-family: var(--slt-font-space-grotesk), sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--slt-link);
+  outline-offset: 3px;
 }

@@ -348,7 +348,7 @@
   border-color: var(--slt-border-warm);
 }
 
-.constelacao-insignia--apagada {
+.constelacao-insignia--apagada .constelacao-insignia__icon {
   opacity: 0.65;
 }
 
