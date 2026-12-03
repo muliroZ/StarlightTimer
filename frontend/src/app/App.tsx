@@ -5,10 +5,11 @@ import LoginPage from "../features/auth/LoginPage";
 import RedirectIfAuthenticated from "../features/auth/RedirectIfAuthenticated";
 import RequireAuth from "../features/auth/RequireAuth";
 import { restoreSession } from "../features/auth/session";
+import StarLogPage from "../features/history/StarLogPage";
 import PerfilPage from "../features/profile/PerfilPage";
 import "../features/auth/auth-pages.css";
+import TimerPage from "../features/timer/TimerPage";
 import AppShell from "./AppShell";
-import HomePage from "./HomePage";
 
 export default function App() {
   useEffect(() => {
@@ -24,7 +25,8 @@ export default function App() {
             <Route path="/cadastro" element={<CadastroPage />} />
           </Route>
           <Route element={<RequireAuth />}>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<TimerPage />} />
+            <Route path="/star-log" element={<StarLogPage />} />
             <Route path="/perfil" element={<PerfilPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

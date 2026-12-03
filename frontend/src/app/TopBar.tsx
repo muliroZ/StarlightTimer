@@ -9,11 +9,14 @@ export default function TopBar() {
     <header className="auth-topbar">
       <h1>StarlightTimer</h1>
       {status === "authenticated" && (
-        <nav aria-label="Navegação principal" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-          <NavLink className="auth-button" to="/" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+        <nav className="app-nav" aria-label="Navegação principal">
+          <NavLink className="auth-button app-nav-link" to="/" end>
             Timer
           </NavLink>
-          <NavLink className="auth-button" to="/perfil" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
+          <NavLink className="auth-button app-nav-link" to="/star-log">
+            Star Log
+          </NavLink>
+          <NavLink className="auth-button app-nav-link" to="/perfil">
             Perfil
           </NavLink>
           <button className="auth-button" type="button" onClick={() => void logout().catch(() => undefined)}>

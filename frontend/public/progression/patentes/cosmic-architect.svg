@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img">
+  <title>Cosmic Architect</title>
+  <circle cx="48" cy="48" r="44" fill="none" stroke="rgba(255, 140, 230, 0.6)" stroke-width="1.6"/>
+  <circle cx="48" cy="48" r="40" fill="none" stroke="#ffe08a" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <circle cx="48" cy="48" r="34" fill="#050a1c" stroke="#ff7ad9" stroke-width="2.4"/>
+  <polygon points="48,8 82,28 82,68 48,88 14,68 14,28" fill="#04060f" stroke="#ffe08a" stroke-width="2"/>
+  <ellipse cx="48" cy="48" rx="40" ry="14" transform="rotate(30 48 48)" fill="none" stroke="#7fd8ff" stroke-width="1.8"/>
+  <ellipse cx="48" cy="48" rx="40" ry="14" transform="rotate(-30 48 48)" fill="none" stroke="#a98bff" stroke-width="1.8"/>
+  <polygon points="48,16 74,64 22,64" fill="none" stroke="#ff7ad9" stroke-width="1.6"/>
+  <polygon points="48,80 74,32 22,32" fill="none" stroke="#ffe08a" stroke-width="1.6"/>
+  <circle cx="48" cy="48" r="20" fill="#ff7ad9" fill-opacity="0.22"/>
+  <circle cx="48" cy="48" r="13" fill="#ffe08a" fill-opacity="0.28"/>
+  <path d="M48 20 L52 40 L68 28 L56 44 L76 48 L56 52 L68 68 L52 56 L48 76 L44 56 L28 68 L40 52 L20 48 L40 44 L28 28 L44 40 Z" fill="#ffe08a"/>
+  <polygon points="48,30 52,44 66,48 52,52 48,66 44,52 30,48 44,44" fill="#f4f7ff"/>
+  <circle cx="48" cy="48" r="5" fill="#ff7ad9"/>
+  <circle cx="48" cy="48" r="2.4" fill="#f4f7ff"/>
+  <circle cx="48" cy="8" r="3.2" fill="#f4f7ff"/>
+  <circle cx="82" cy="28" r="2.6" fill="#ffe08a"/>
+  <circle cx="82" cy="68" r="2.6" fill="#7fd8ff"/>
+  <circle cx="48" cy="88" r="3.2" fill="#f4f7ff"/>
+  <circle cx="14" cy="68" r="2.6" fill="#7fd8ff"/>
+  <circle cx="14" cy="28" r="2.6" fill="#ffe08a"/>
+</svg>

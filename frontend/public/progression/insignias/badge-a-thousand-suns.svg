@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>A Thousand Suns</title>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(255, 140, 230, 0.6)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27" fill="#050a1c" stroke="#ff7ad9" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="22" fill="#04060f" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1"/>
+  <circle cx="32" cy="32" r="14" fill="#ff7ad9" fill-opacity="0.18"/>
+  <circle cx="32" cy="32" r="16" fill="none" stroke="#ffe08a" stroke-opacity="0.45" stroke-width="1"/>
+  <circle cx="32" cy="16" r="2.3" fill="#ffe08a"/>
+  <circle cx="43.3" cy="20.7" r="2" fill="#ff7ad9"/>
+  <circle cx="48" cy="32" r="2.3" fill="#ffe08a"/>
+  <circle cx="43.3" cy="43.3" r="2" fill="#ff7ad9"/>
+  <circle cx="32" cy="48" r="2.3" fill="#ffe08a"/>
+  <circle cx="20.7" cy="43.3" r="2" fill="#ff7ad9"/>
+  <circle cx="16" cy="32" r="2.3" fill="#ffe08a"/>
+  <circle cx="20.7" cy="20.7" r="2" fill="#ff7ad9"/>
+  <path d="M32 21 L34.4 29.6 L43 32 L34.4 34.4 L32 43 L29.6 34.4 L21 32 L29.6 29.6 Z" fill="#ffe08a"/>
+  <circle cx="32" cy="32" r="4" fill="#f4f7ff"/>
+</svg>

@@ -298,3 +298,19 @@ No perfil `local`, verifique com dois usuários: aceite um pedido, consulte as d
 `POST`, `GET`, `PATCH` e `DELETE /api/v1/anotacoes` usam `ConsultarIdentidadePort` para obter o usuário atual. No perfil `local`, o cabeçalho `X-Usuario-Id` seleciona um usuário existente sem autenticação. A leitura, edição e exclusão de uma anotação alheia retornam `404`. A criação e a listagem por sessão também retornam `404` quando a sessão não pertence ao usuário selecionado.
 
 `GET /api/v1/anotacoes` exige exatamente um filtro: `sessaoId` ou `data` no formato ISO `YYYY-MM-DD`. Enviar os dois filtros ou nenhum retorna `400`. Para verificar manualmente, crie anotações de dia e de sessão com dois usuários locais, confira que cada um só acessa as próprias linhas e valide os retornos `400` e `404` descritos acima.
+
+## 11. Arte dos catálogos
+
+Os ícones dos catálogos de progressão ficam versionados como arquivos SVG estáticos em `frontend/public/progression/` e são referenciados no banco pelo caminho relativo à origem, preenchido pela migration `V10__arte_catalogos.sql`:
+
+| Catálogo | Coluna | Caminho público | `viewBox` |
+| --- | --- | --- | --- |
+| Insígnias | `insignia.icone` | `/progression/insignias/<slug>.svg` | `0 0 64 64` |
+| Constelações | `constelacao.asset_svg` | `/progression/constelacoes/<slug>.svg` | `0 0 200 200` |
+| Patentes | `patente.imagem_titulo` | `/progression/patentes/<slug>.svg` | `0 0 96 96` |
+
+- **Convenção de slug:** `lower(replace(codigo, '_', '-'))`, sempre derivado do `codigo` do catálogo e nunca do `nome` (por exemplo, `BADGE_SUPERNOVA` gera `badge-supernova.svg` e `BADGE_COOLING_NEBULA` gera `badge-cooling-nebula.svg`).
+- **Contrato dos SVGs:** XML bem formado com raiz `<svg xmlns="http://www.w3.org/2000/svg" viewBox="..." role="img">`, `<title>` igual ao `nome` do catálogo e tamanho de até 6 KB. Não use `<script>`, `<foreignObject>`, `<image>`, `<text>`, `<defs>`, `<style>`, `id`, `style`, atributos `on*`, `href`/`xlink:href`, `url(...)`, `var(...)` nem comentários XML. Use apenas `none` e os valores literais de cor definidos em `frontend/src/app/styles/tokens.css`, podendo combinar `opacity`, `fill-opacity` e `stroke-opacity` numéricos em `[0, 1]`.
+- **Regras por família:** o anel externo das insígnias usa o token de estágio da faixa de XP (50 → `--slt-stage-nebula`, 150 → `--slt-stage-cooling-nebula`, 400 → `--slt-stage-main-sequence`, 1000 → `--slt-stage-supernova`). Constelações agrupam linhas em `<g data-papel="linhas">`, estrelas auxiliares em `<circle data-papel="estrela">` e exatamente três pontos de insígnia em `<circle data-insignia="<codigo>">` correspondentes a `insignia_constelacao`. Patentes são emblemas sem texto com complexidade crescente do nível 1 ao 56.
+- **Entrega HTTP e adição de arte:** o Vite copia `frontend/public/progression/` para `dist/progression/`, e o `nginx` serve `/progression/` com `try_files $uri =404` e `Cache-Control: no-cache` para permitir atualizar arquivos sem migration e devolver `404` para caminhos ausentes. Para adicionar um item ao catálogo, crie uma nova migration Flyway com o caminho seguindo a convenção de slug, adicione o SVG correspondente em `frontend/public/progression/` e valide com `./mvnw test -Dtest=ArteCatalogosTest`.
+- **Cache Redis:** os catálogos ficam em cache no Redis com TTL de 10 minutos (chave `'all'`). Após aplicar a `V10` em um ambiente com cache quente, os caminhos passam a aparecer em até 10 minutos ou imediatamente após `FLUSHDB`.

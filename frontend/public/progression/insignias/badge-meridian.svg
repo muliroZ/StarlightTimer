@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Meridian</title>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(110, 200, 255, 0.45)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27" fill="#050a1c" stroke="#7fd8ff" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="22" fill="#04060f" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1"/>
+  <path d="M17 44 A17 17 0 0 1 47 44" fill="none" stroke="#7fd8ff" stroke-opacity="0.55" stroke-width="1.6"/>
+  <line x1="32" y1="14" x2="32" y2="49" stroke="#7fd8ff" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+  <circle cx="32" cy="24" r="9" fill="#ffe08a" fill-opacity="0.22"/>
+  <circle cx="32" cy="24" r="5.5" fill="#ffe08a"/>
+  <circle cx="32" cy="24" r="2.6" fill="#f4f7ff"/>
+  <circle cx="32" cy="45" r="2" fill="#7fd8ff"/>
+</svg>

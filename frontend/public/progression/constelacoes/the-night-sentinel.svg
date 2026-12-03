@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img">
+  <title>The Night Sentinel</title>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1" stroke-dasharray="3 5"/>
+  <circle cx="100" cy="100" r="62" fill="none" stroke="rgba(120, 150, 255, 0.07)" stroke-width="1"/>
+  <g data-papel="linhas" fill="none" stroke="rgba(180, 205, 255, 0.5)" stroke-width="1.6" stroke-linecap="round">
+    <line x1="100" y1="38" x2="58" y2="68"/>
+    <line x1="100" y1="38" x2="142" y2="68"/>
+    <line x1="58" y1="68" x2="66" y2="122"/>
+    <line x1="142" y1="68" x2="134" y2="122"/>
+    <line x1="66" y1="122" x2="100" y2="162"/>
+    <line x1="134" y1="122" x2="100" y2="162"/>
+    <line x1="58" y1="68" x2="142" y2="68"/>
+    <line x1="100" y1="38" x2="100" y2="162"/>
+  </g>
+  <circle data-papel="estrela" cx="100" cy="38" r="3.4" fill="#f4f7ff"/>
+  <circle data-papel="estrela" cx="66" cy="122" r="2.8" fill="#b9d4ff"/>
+  <circle data-papel="estrela" cx="134" cy="122" r="2.8" fill="#b9d4ff"/>
+  <circle data-papel="estrela" cx="100" cy="102" r="2.6" fill="#e9edff"/>
+  <circle data-papel="estrela" cx="38" cy="106" r="1.4" fill="rgba(190, 205, 255, 0.45)"/>
+  <circle data-papel="estrela" cx="164" cy="96" r="1.4" fill="rgba(190, 205, 255, 0.45)"/>
+  <circle data-insignia="BADGE_NIGHT_WATCH" cx="58" cy="68" r="7" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.2"/>
+  <circle data-insignia="BADGE_SILENT_CORE" cx="142" cy="68" r="7" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.2"/>
+  <circle data-insignia="BADGE_DEEP_FIELD" cx="100" cy="162" r="7" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.2"/>
+</svg>
