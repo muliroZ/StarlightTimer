@@ -34,8 +34,10 @@ export type ResumoDia = {
 };
 
 export type ConfiguracoesTimer = {
+  usuarioId: string | null;
   focoEmSegundos: number;
   pausaEmSegundos: number;
+  somHabilitado: boolean;
 };
 
 export async function buscarSessaoAtiva(signal?: AbortSignal): Promise<SessaoDto | null> {
@@ -64,9 +66,16 @@ export function buscarResumoDia(signal?: AbortSignal): Promise<ResumoDia> {
 }
 
 export async function buscarConfiguracoes(signal?: AbortSignal): Promise<ConfiguracoesTimer> {
-  const dados = await authorizedRequest<ConfiguracoesTimer>("/v1/me/configuracoes", { signal });
+  const dados = await authorizedRequest<{
+    usuarioId?: unknown;
+    focoEmSegundos: number;
+    pausaEmSegundos: number;
+    somHabilitado?: unknown;
+  }>("/v1/me/configuracoes", { signal });
   return {
+    usuarioId: typeof dados.usuarioId === "string" && dados.usuarioId.trim().length > 0 ? dados.usuarioId : null,
     focoEmSegundos: dados.focoEmSegundos,
     pausaEmSegundos: dados.pausaEmSegundos,
+    somHabilitado: dados.somHabilitado === true,
   };
 }

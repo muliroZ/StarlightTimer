@@ -1,0 +1,167 @@
+.recompensa-sequencia {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  inline-size: 100%;
+}
+
+.recompensa-xp {
+  margin: 0;
+  color: var(--slt-stage-main-sequence);
+  font: 500 1.15rem / 1.2 var(--slt-font-ibm-plex-mono), monospace;
+}
+
+.recompensa-bloco {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+  inline-size: 100%;
+}
+
+.recompensa-stage {
+  inline-size: 100%;
+}
+
+.recompensa-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 0.9rem 1rem;
+  background: var(--slt-panel);
+  border: 1px solid var(--slt-border-hi);
+  border-radius: var(--slt-radius-tile);
+  text-align: left;
+  animation: recompensa-entrada 0.26s ease-out both;
+}
+
+.recompensa-card--nivel {
+  border-color: var(--slt-stage-supernova);
+}
+
+.recompensa-card--patente {
+  border-color: var(--slt-border-warm);
+}
+
+.recompensa-card--insignia {
+  border-color: var(--slt-stage-protostar);
+}
+
+.recompensa-card--constelacao {
+  border-color: var(--slt-stage-cooling-nebula);
+}
+
+.recompensa-card__emblema {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  background: var(--slt-control);
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-tile);
+}
+
+.recompensa-card__midia {
+  inline-size: 2rem;
+  block-size: 2rem;
+  object-fit: contain;
+}
+
+.recompensa-card__midia--constelacao {
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+}
+
+.recompensa-card__simbolo {
+  color: var(--slt-stage-main-sequence);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.recompensa-card--nivel .recompensa-card__simbolo {
+  color: var(--slt-stage-supernova);
+}
+
+.recompensa-card--constelacao .recompensa-card__simbolo {
+  color: var(--slt-stage-cooling-nebula);
+}
+
+.recompensa-card__texto {
+  display: grid;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+
+.recompensa-card__categoria {
+  color: var(--slt-text-faint);
+  font: 500 0.72rem / 1.1 var(--slt-font-ibm-plex-mono), monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.recompensa-card__rotulo {
+  margin: 0;
+  color: var(--slt-text-bright);
+  font: 600 0.96rem / 1.3 var(--slt-font-space-grotesk), sans-serif;
+}
+
+.recompensa-navegacao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+}
+
+.recompensa-contador {
+  color: var(--slt-text-muted);
+  font: 500 0.78rem / 1 var(--slt-font-ibm-plex-mono), monospace;
+  letter-spacing: 0.06em;
+}
+
+.recompensa-proxima {
+  box-sizing: border-box;
+  min-block-size: 2.25rem;
+  padding: 0.45rem 1.05rem;
+  border: 1px solid var(--slt-border-hi);
+  border-radius: var(--slt-radius-pill);
+  background: var(--slt-control);
+  color: var(--slt-text-bright);
+  font: 600 0.86rem / 1 var(--slt-font-space-grotesk), sans-serif;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.recompensa-proxima:hover {
+  background: var(--slt-control-hi);
+  border-color: var(--slt-link);
+}
+
+.recompensa-proxima:focus-visible {
+  outline: 2px solid var(--slt-link);
+  outline-offset: 3px;
+}
+
+@keyframes recompensa-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recompensa-card {
+    animation: none;
+  }
+
+  .recompensa-proxima {
+    transition: none;
+  }
+}

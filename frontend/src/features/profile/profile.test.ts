@@ -56,6 +56,14 @@ function criarProgressao(parcial: Partial<Progressao> = {}): Progressao {
         desbloqueadoEm: "2026-12-03T02:30:00Z",
       },
     ],
+    constelacoes: [
+      {
+        codigo: "THE_FIRST_FIRMAMENT",
+        nome: "The First Firmament",
+        assetSvg: "/progression/constelacoes/the-first-firmament.svg",
+        desbloqueada: false,
+      },
+    ],
     ...parcial,
   };
 }
@@ -363,11 +371,24 @@ describe("formatarTempoOrbit e formatarOrbit", () => {
 });
 
 describe("isProgressao e isPerfil", () => {
-  test("aceita payload completo e ignora horasEmOrbit e constelacoes", () => {
+  test("aceita payload completo e ignora horasEmOrbit e campos extras de constelacoes", () => {
     const payload = {
       ...criarProgressao(),
       horasEmOrbit: 5.0,
-      constelacoes: [{ codigo: "CONST_1" }],
+      constelacoes: [
+        {
+          codigo: "THE_FIRST_FIRMAMENT",
+          nome: "The First Firmament",
+          descricao: "Desc",
+          assetSvg: "/progression/constelacoes/the-first-firmament.svg",
+          estrelas: 12,
+          estrelasAlvo: 10,
+          insignias: 2,
+          insigniasAlvo: 2,
+          desbloqueada: true,
+          desbloqueadoEm: "2026-12-03T02:30:00Z",
+        },
+      ],
     };
     expect(isProgressao(payload)).toBe(true);
   });
@@ -404,6 +425,7 @@ describe("isProgressao e isPerfil", () => {
       ],
     });
     expect(isProgressao(insigniaInvalida)).toBe(false);
+    expect(isProgressao({ ...criarProgressao(), constelacoes: [{ codigo: "CONST_1" }] })).toBe(false);
     expect(isProgressao(null)).toBe(false);
   });
 
