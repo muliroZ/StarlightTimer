@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img">
+  <title>The First Firmament</title>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1" stroke-dasharray="3 5"/>
+  <circle cx="100" cy="100" r="64" fill="none" stroke="rgba(120, 150, 255, 0.07)" stroke-width="1"/>
+  <g data-papel="linhas" fill="none" stroke="rgba(180, 205, 255, 0.5)" stroke-width="1.6" stroke-linecap="round">
+    <line x1="36" y1="126" x2="62" y2="82"/>
+    <line x1="62" y1="82" x2="100" y2="54"/>
+    <line x1="100" y1="54" x2="138" y2="82"/>
+    <line x1="138" y1="82" x2="164" y2="126"/>
+    <line x1="62" y1="82" x2="100" y2="112"/>
+    <line x1="138" y1="82" x2="100" y2="112"/>
+    <line x1="100" y1="112" x2="100" y2="152"/>
+  </g>
+  <circle data-papel="estrela" cx="36" cy="126" r="3" fill="#e9edff"/>
+  <circle data-papel="estrela" cx="164" cy="126" r="3" fill="#e9edff"/>
+  <circle data-papel="estrela" cx="100" cy="112" r="3.4" fill="#b9d4ff"/>
+  <circle data-papel="estrela" cx="100" cy="152" r="2.6" fill="#8fa8ff"/>
+  <circle data-papel="estrela" cx="48" cy="56" r="1.4" fill="rgba(190, 205, 255, 0.45)"/>
+  <circle data-papel="estrela" cx="154" cy="58" r="1.4" fill="rgba(190, 205, 255, 0.45)"/>
+  <circle data-insignia="BADGE_FIRST_LIGHT" cx="100" cy="54" r="7" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.2"/>
+  <circle data-insignia="BADGE_FIRST_ORBIT" cx="62" cy="82" r="7" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.2"/>
+  <circle data-insignia="BADGE_COOLING_NEBULA" cx="138" cy="82" r="7" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.2"/>
+</svg>

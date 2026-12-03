@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>First Orbit</title>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(130, 150, 255, 0.4)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27" fill="#050a1c" stroke="#8fa8ff" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="22" fill="#04060f" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1"/>
+  <ellipse cx="32" cy="32" rx="17" ry="7.5" transform="rotate(-24 32 32)" fill="none" stroke="#8fa8ff" stroke-width="1.8"/>
+  <circle cx="32" cy="32" r="6" fill="#8fa8ff" fill-opacity="0.28"/>
+  <circle cx="32" cy="32" r="4" fill="#e9edff"/>
+  <circle cx="46.5" cy="25.5" r="2.8" fill="#ffe08a"/>
+</svg>

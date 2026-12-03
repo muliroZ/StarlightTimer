@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Deep Field</title>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(110, 200, 255, 0.45)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27" fill="#050a1c" stroke="#7fd8ff" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="22" fill="#04060f" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1"/>
+  <circle cx="32" cy="32" r="14" fill="none" stroke="#7fd8ff" stroke-opacity="0.45" stroke-width="1.2"/>
+  <line x1="32" y1="14" x2="32" y2="21" stroke="#7fd8ff" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="32" y1="43" x2="32" y2="50" stroke="#7fd8ff" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="14" y1="32" x2="21" y2="32" stroke="#7fd8ff" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="43" y1="32" x2="50" y2="32" stroke="#7fd8ff" stroke-width="1.5" stroke-linecap="round"/>
+  <ellipse cx="32" cy="32" rx="9.5" ry="4.5" transform="rotate(-28 32 32)" fill="#a98bff" fill-opacity="0.32" stroke="#a98bff" stroke-width="1.4"/>
+  <circle cx="32" cy="32" r="2.5" fill="#f4f7ff"/>
+  <circle cx="24" cy="24" r="1.2" fill="#e9edff"/>
+  <circle cx="41" cy="39" r="1.2" fill="#7fd8ff"/>
+</svg>

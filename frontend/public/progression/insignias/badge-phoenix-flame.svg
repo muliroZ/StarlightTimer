@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img">
+  <title>Phoenix Flame</title>
+  <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(110, 200, 255, 0.45)" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="27" fill="#050a1c" stroke="#7fd8ff" stroke-width="2.5"/>
+  <circle cx="32" cy="32" r="22" fill="#04060f" stroke="rgba(150, 180, 255, 0.18)" stroke-width="1"/>
+  <path d="M32 36 C25 32, 18 26, 16 19 C21 21, 26 24, 29 29 C24 28, 19 30, 17 34 C22 35, 27 36, 30 39 Z" fill="#ff9a7a"/>
+  <path d="M32 36 C39 32, 46 26, 48 19 C43 21, 38 24, 35 29 C40 28, 45 30, 47 34 C42 35, 37 36, 34 39 Z" fill="#ff9a7a"/>
+  <path d="M32 16 L35 28 L32 47 L29 28 Z" fill="#ffe08a"/>
+  <circle cx="32" cy="27" r="3" fill="#f4f7ff"/>
+</svg>
