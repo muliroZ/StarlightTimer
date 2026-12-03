@@ -130,6 +130,14 @@
   gap: 0.85rem;
 }
 
+.star-log-day-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 .star-log-day-heading {
   margin: 0;
   color: var(--slt-text-bright);

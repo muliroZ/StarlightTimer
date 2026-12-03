@@ -40,6 +40,9 @@ export default function TopBar() {
           <NavLink className="auth-button app-nav-link" to="/star-log">
             Star Log
           </NavLink>
+          <NavLink className="auth-button app-nav-link" to="/anotacoes">
+            Anotações
+          </NavLink>
           <NavLink className="auth-button app-nav-link" to="/perfil">
             Perfil
           </NavLink>

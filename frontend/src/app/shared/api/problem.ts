@@ -7,6 +7,29 @@ export type ProblemDetail = {
   [key: string]: unknown;
 };
 
+export type ErroDeCampo = {
+  campo: string;
+  mensagem: string;
+};
+
+export function problemFieldErrors(problem: ProblemDetail | null): ErroDeCampo[] {
+  if (problem === null || !Array.isArray(problem.erros)) return [];
+
+  const resultado: ErroDeCampo[] = [];
+  for (const item of problem.erros) {
+    if (item === null || typeof item !== "object" || Array.isArray(item)) continue;
+    const registro = item as Record<string, unknown>;
+    if (typeof registro.campo !== "string" || typeof registro.mensagem !== "string") continue;
+
+    const campo = registro.campo.trim();
+    const mensagem = registro.mensagem.trim();
+    if (!campo || !mensagem) continue;
+
+    resultado.push({ campo, mensagem });
+  }
+  return resultado;
+}
+
 export async function readProblem(response: Response): Promise<ProblemDetail | null> {
   try {
     const value: unknown = await response.json();

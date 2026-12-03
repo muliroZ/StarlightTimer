@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import AnotacoesPage from "../features/annotations/AnotacoesPage";
 import CadastroPage from "../features/auth/CadastroPage";
 import LoginPage from "../features/auth/LoginPage";
 import RedirectIfAuthenticated from "../features/auth/RedirectIfAuthenticated";
@@ -28,6 +29,7 @@ export default function App() {
           <Route element={<RequireAuth />}>
             <Route path="/" element={<TimerPage />} />
             <Route path="/star-log" element={<StarLogPage />} />
+            <Route path="/anotacoes" element={<AnotacoesPage />} />
             <Route path="/perfil" element={<ProfilePage />} />
             <Route path="/configuracoes" element={<PerfilPage />} />
           </Route>

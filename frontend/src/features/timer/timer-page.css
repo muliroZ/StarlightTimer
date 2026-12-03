@@ -188,6 +188,41 @@
   font-size: 0.84rem;
 }
 
+.timer-reward__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.timer-reward__link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 7.5rem;
+  min-block-size: 2.75rem;
+  padding: 0.6rem 1.35rem;
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-pill);
+  background: var(--slt-control);
+  color: var(--slt-link);
+  font: 600 0.95rem / 1 var(--slt-font-space-grotesk), sans-serif;
+  text-decoration: none;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.timer-reward__link:hover {
+  background: var(--slt-control-hi);
+  border-color: var(--slt-border-hi);
+  color: var(--slt-link-hover);
+}
+
+.timer-reward__link:focus-visible {
+  outline: 2px solid var(--slt-link);
+  outline-offset: 3px;
+}
+
 .tonight-panel {
   display: grid;
   gap: 1rem;
