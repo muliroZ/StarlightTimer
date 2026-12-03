@@ -16,6 +16,9 @@ export default function TopBar() {
           <NavLink className="auth-button app-nav-link" to="/star-log">
             Star Log
           </NavLink>
+          <NavLink className="auth-button app-nav-link" to="/perfil">
+            Perfil
+          </NavLink>
           <button className="auth-button" type="button" onClick={() => void logout().catch(() => undefined)}>
             Sair
           </button>
