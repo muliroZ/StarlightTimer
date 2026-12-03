@@ -1,3 +1,22 @@
 .app-shell {
-    isolation: isolate;
+  isolation: isolate;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.app-nav-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.app-nav-link[aria-current="page"] {
+  background: var(--slt-nav-active);
+  border-color: var(--slt-border-hi);
+  color: var(--slt-text-bright);
 }
