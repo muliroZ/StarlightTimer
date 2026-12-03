@@ -117,6 +117,22 @@ describe("snapshotDe", () => {
 });
 
 describe("montarRecompensa", () => {
+  test("mostra a patente concedida pela sessão sem snapshot de progressão", () => {
+    const resumo = montarRecompensa({
+      xpGanho: 25,
+      novasInsignias: [],
+      novasConstelacoes: [],
+      subiuDeNivel: true,
+      novoNivel: 6,
+      novaPatente: { codigo: "STAR_SEEKER", nome: "Star Seeker" },
+    }, null, null);
+
+    expect(resumo.conquistas).toEqual([
+      { tipo: "nivel", nivel: 6 },
+      { tipo: "patente", codigo: "STAR_SEEKER", nome: "Star Seeker" },
+    ]);
+  });
+
   test("CA-1 (D-9): monta XP, subida de nivel e insignia enriquecida", () => {
     const antesNivel1 = snapshotDe(criarProgressao({ nivel: 1, xpTotal: 0 }));
     const depoisNivel2 = criarProgressao({

@@ -49,8 +49,7 @@ public class EncerrarSessoesVencidasService {
                     - sessao.getTempoDePausa() >= sessao.getDuracaoPlanejada()) {
                 try {
                     SessaoEvento evento = transicoes.concluirPorAgendador(sessao);
-                    sessoes.salvarComEvento(sessao, evento);
-                    gerenciar.publicarConclusao(sessao);
+                    gerenciar.registrarConclusao(sessao, evento);
                 } catch (ConclusaoAntecipadaException ignorada) {
                 }
             }

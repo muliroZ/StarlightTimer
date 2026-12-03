@@ -38,13 +38,30 @@ public class SessaoRepository {
     if (!sessao.getId().equals(evento.sessaoId())) {
       throw new IllegalArgumentException("evento pertence a outra sessao");
     }
-    SessaoEntity sessaoEntity = SessaoMapper.paraEntidade(sessao);
-    entidades.merge(sessaoEntity);
-
-    SessaoEventoEntity eventoEntity = SessaoMapper.paraEntidade(evento);
-    entidades.merge(eventoEntity);
-
+    salvar(sessao);
+    salvarEvento(evento);
     return sessao;
+  }
+
+  public void salvar(Sessao sessao) {
+    entidades.merge(SessaoMapper.paraEntidade(sessao));
+  }
+
+  public void salvarEvento(SessaoEvento evento) {
+    entidades.merge(SessaoMapper.paraEntidade(evento));
+  }
+
+  public List<SessaoEvento> buscarConclusoes(List<UUID> ids) {
+    if (ids.isEmpty()) return List.of();
+
+    return entidades.createQuery("""
+            select e from SessaoEventoEntity e
+            where e.sessaoId in :ids and e.tipoEvento = :tipo
+            order by e.ocorridoEm desc, e.id desc
+            """, SessaoEventoEntity.class)
+        .setParameter("ids", ids)
+        .setParameter("tipo", TipoEvento.CONCLUIDA)
+        .getResultList().stream().map(SessaoMapper::paraDominio).toList();
   }
 
   public Optional<Sessao> buscarPorIdEUsuario(UUID id, UUID usuarioId) {

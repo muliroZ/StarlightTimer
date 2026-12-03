@@ -54,7 +54,10 @@ export function montarRecompensa(
     conquistas.push({ tipo: "nivel", nivel: r.novoNivel });
   }
 
-  if (antes !== null && depois !== null && antes.patente.codigo !== depois.patente.codigo) {
+  if (r.novaPatente) {
+    conquistas.push({ tipo: "patente", ...r.novaPatente });
+  } else if (r.novaPatente === undefined
+    && antes !== null && depois !== null && antes.patente.codigo !== depois.patente.codigo) {
     conquistas.push({
       tipo: "patente",
       codigo: depois.patente.codigo,
