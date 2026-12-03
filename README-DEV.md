@@ -1,6 +1,29 @@
 # Guia de desenvolvimento — StarlightTimer
 
-Este guia segue o contexto do projeto. O [ER original](docs/assets/modelo-er.png) mostra as entidades e seus relacionamentos. O [diagrama de macro-arquitetura](docs/assets/macro-arquitetura.svg) mostra a topologia e os fluxos de dados. A [cena original do macro](docs/assets/Macro-arquitetura.md) pode ser aberta no Obsidian com o Excalidraw. As decisões D-1 a D-11 estão em `10-domain-rules-decisions.md` no Obsidian.
+Este guia segue o [contexto do projeto](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/Contexo.md). O [ER original](docs/assets/modelo-er.png) mostra as entidades e seus relacionamentos. O [diagrama de macro-arquitetura](docs/assets/macro-arquitetura.svg) mostra a topologia e os fluxos de dados. A [cena original do macro](docs/assets/Macro-arquitetura.md) pode ser aberta no Obsidian com o Excalidraw. As decisões D-1 a D-11 estão em [10-domain-rules-decisions](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/10-domain-rules-decisions.md).
+
+## Documentação do projeto
+
+As notas do projeto são mantidas no Obsidian e publicadas como cópia de referência na branch [`dev-docs`](https://github.com/muliroZ/StarlightTimer/tree/dev-docs/docs). O [índice das notas](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/README-INTERNAL.md) indica a ordem de leitura e as fontes da verdade.
+
+| Nota | Conteúdo |
+| --- | --- |
+| [Contexo](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/Contexo.md) | Estado do repositório, stack, arquitetura, convenções, divergências e decisões |
+| [01-product-overview](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/01-product-overview.md) | Visão, escopo do MVP e termos temáticos |
+| [02-architecture](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/02-architecture.md) | Topologia, organização do backend e decisões AD |
+| [03-domain-model](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/03-domain-model.md) | Entidades e regras do modelo |
+| [04-frontend-design-system](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/04-frontend-design-system.md) | Tokens, telas e timer estelar |
+| [05-planning-checklist](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/05-planning-checklist.md) | IDs de decisões resolvidas e em aberto, incluindo a matriz L-5 |
+| [06-git-workflow](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/06-git-workflow.md) | Branches, commits, PRs e CI |
+| [07-workflow-additional-ideas](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/07-workflow-additional-ideas.md) | Ideias opcionais de colaboração |
+| [08-entity-inventory](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/08-entity-inventory.md) | Tabelas do MVP e escopo posterior |
+| [09-architecture-&-action-plan](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/09-architecture-%26-action-plan.md) | Notas complementares de arquitetura |
+| [10-domain-rules-decisions](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/10-domain-rules-decisions.md) | D-1 a D-11 e catálogos iniciais |
+| [11-event-mapping](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/11-event-mapping.md) | Tópicos Kafka, envelope, eventos e lote auditado |
+| [12-api-conventions](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/12-api-conventions.md) | Rotas, campos JSON, datas, paginação e erros |
+| [Backlog](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/Backlog.md) | Marcos, estado de BL-01 a BL-18 e critérios manuais |
+
+Quando uma mudança na `dev` altera uma decisão, um fluxo ou o estado do projeto, atualize a nota correspondente no Obsidian e publique a cópia na `dev-docs` por PR, a partir da própria `dev-docs`.
 
 ## 1. Arquitetura e dependências
 
@@ -166,7 +189,7 @@ No Docker Compose, use a porta de `WEB_PORT` se ela tiver sido alterada. O nginx
 
 No perfil `local`, as rotas de negócio funcionam no **Try it out** sem token, com o usuário padrão. O Swagger não oferece campo para `X-Usuario-Id`; para operar como outro usuário, use `curl` conforme [Acesso local sem JWT](#acesso-local-sem-jwt). Fora do `local`, execute `POST /api/v1/auth/login` no próprio Swagger e copie o `accessToken` da resposta. Em seguida, clique em **Authorize** e cole o token, sem o prefixo `Bearer`.
 
-A spec é a referência do contrato da API (**T-10**). No MVP, o frontend não gera tipos a partir dela: cada feature escreve os próprios tipos ao lado das chamadas, espelhando os records de resposta. As convenções de rotas, campos JSON, datas, paginação e erros estão em `12-api-conventions.md`, nas notas da `dev-docs` (**T-9**). Endpoints novos seguem essas convenções. As divergências conhecidas da spec, como status de sucesso e campos obrigatórios, são tratadas na #121.
+A spec é a referência do contrato da API (**T-10**). No MVP, o frontend não gera tipos a partir dela: cada feature escreve os próprios tipos ao lado das chamadas, espelhando os records de resposta. As convenções de rotas, campos JSON, datas, paginação e erros estão em [12-api-conventions](https://github.com/muliroZ/StarlightTimer/blob/dev-docs/docs/12-api-conventions.md) (**T-9**). Endpoints novos seguem essas convenções. As divergências conhecidas da spec, como status de sucesso e campos obrigatórios, são tratadas na #121.
 
 ### Autenticação
 
