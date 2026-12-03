@@ -77,7 +77,7 @@ public class SessaoController {
                                            @RequestParam(required = false) LocalDate dataFim) {
         List<SessaoResponse> itens = sessoes.listarHistorico(dataInicio, dataFim, tamanho + 1,
                         Math.multiplyExact(pagina, tamanho)).stream()
-                .map(sessao -> SessaoResponse.deDominio(sessao, transicoes.horarioServidor(), null)).toList();
+                .map(item -> SessaoResponse.deDominio(item.sessao(), transicoes.horarioServidor(), item.recompensa())).toList();
         return new PaginaSessoesResponse(itens.stream().limit(tamanho).toList(), pagina, tamanho, itens.size() > tamanho);
     }
 

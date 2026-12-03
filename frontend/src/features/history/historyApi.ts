@@ -1,5 +1,6 @@
 import { ApiError } from "../../app/shared/api/client";
 import { authorizedRequest } from "../auth/session";
+import type { Recompensa } from "../timer/sessionApi";
 
 export type TipoSessao = "FOCUS" | "SHORT_BREAK" | "LONG_BREAK";
 export type StatusSessao = "RUNNING" | "PAUSED" | "COMPLETED" | "ABANDONED";
@@ -14,6 +15,7 @@ export type SessaoHistorico = {
   diaLocal: string;
   iniciadoEm: string;
   terminadoEm: string | null;
+  recompensa?: Recompensa | null;
 };
 
 export type PaginaSessoes = {

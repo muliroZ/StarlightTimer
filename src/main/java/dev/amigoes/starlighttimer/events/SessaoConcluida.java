@@ -44,10 +44,12 @@ public final class SessaoConcluida {
 
     public record Recompensa(int xpGanho, List<String> novasInsignias,
                             List<String> novasConstelacoes, boolean subiuDeNivel,
-                            int novoNivel) {
+                            int novoNivel, PatenteConquistada novaPatente) {
         public Recompensa {
             novasInsignias = List.copyOf(novasInsignias);
             novasConstelacoes = List.copyOf(novasConstelacoes);
         }
     }
+
+    public record PatenteConquistada(String codigo, String nome) {}
 }

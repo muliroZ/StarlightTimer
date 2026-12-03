@@ -216,7 +216,7 @@ class FluxoApiTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.status").value("RUNNING"))
                 .andExpect(jsonPath("$.tempoDePausa").value(120));
 
-        relogio.avancar(Duration.ofHours(1));
+        relogio.avancar(Duration.ofMinutes(30));
         encerrarSessoes.encerrar();
 
         var persistida = jdbc.queryForObject("""
@@ -230,12 +230,29 @@ class FluxoApiTest extends AbstractIntegrationTest {
         assertThat(persistida.terminadoEm().toInstant())
                 .isEqualTo(persistida.iniciadoEm().toInstant().plusSeconds(1620));
         assertThat(persistida.tempoDeFoco()).isEqualTo(DURACAO_FOCO);
+        for (int acesso = 0; acesso < 2; acesso++) {
+            mvc.perform(autorizar(get(SESSOES), conta.token()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.itens[0].id").value(sessao.toString()))
+                    .andExpect(jsonPath("$.itens[0].recompensa.xpGanho").value(75))
+                    .andExpect(jsonPath("$.itens[0].recompensa.novoNivel").value(2))
+                    .andExpect(jsonPath("$.itens[0].recompensa.novasInsignias[0]").value("BADGE_FIRST_LIGHT"));
+        }
+        verificarXpTotal(conta.id(), 75);
+        verificarQuantidadeDeGanhosXp(conta.id(), 2);
         assertThat(jdbc.queryForObject("""
                 SELECT origem FROM sessao_evento WHERE sessao_id = ? AND tipo_evento = 'CONCLUIDA'
                 """, String.class, sessao)).isEqualTo("AGENDADOR");
         assertThat(jdbc.queryForObject("""
                 SELECT quantidade FROM ganho_xp WHERE usuario_id = ? AND origem_sessao = ?
                 """, Integer.class, conta.id(), sessao)).isEqualTo(25);
+        jdbc.update("""
+                UPDATE sessao_evento SET payload = (payload::jsonb - 'recompensa')::text
+                WHERE sessao_id = ? AND tipo_evento = 'CONCLUIDA'
+                """, sessao);
+        mvc.perform(autorizar(get(SESSOES), conta.token()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens[0].recompensa").doesNotExist());
     }
 
     @Test

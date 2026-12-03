@@ -344,10 +344,12 @@ export function useActiveSession(): UseActiveSessionResult {
 
         if (encontrada !== null && encontrada.status === "COMPLETED") {
           let resumo: ResumoRecompensa | null = null;
-          if (candidatoAntes !== null) {
+          if (encontrada.recompensa || candidatoAntes !== null) {
             const depois = await buscarProgressao(controller.signal).catch(() => null);
             if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
-            if (depois !== null) {
+            if (encontrada.recompensa) {
+              resumo = montarRecompensa(encontrada.recompensa, candidatoAntes, depois);
+            } else if (candidatoAntes !== null && depois !== null) {
               resumo = recompensaPorDiferenca(candidatoAntes, depois);
             }
           }

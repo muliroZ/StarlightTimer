@@ -9,6 +9,7 @@ export type Recompensa = {
   novasConstelacoes: string[];
   subiuDeNivel: boolean;
   novoNivel: number;
+  novaPatente?: { codigo: string; nome: string } | null;
 };
 
 export type SessaoDto = {

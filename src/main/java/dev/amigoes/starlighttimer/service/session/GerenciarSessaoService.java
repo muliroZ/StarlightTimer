@@ -2,6 +2,7 @@ package dev.amigoes.starlighttimer.service.session;
 
 import dev.amigoes.starlighttimer.enums.session.AcaoSessao;
 import dev.amigoes.starlighttimer.enums.session.MotivoAbandonoSessao;
+import dev.amigoes.starlighttimer.enums.session.StatusSessao;
 import dev.amigoes.starlighttimer.enums.session.TipoSessao;
 import dev.amigoes.starlighttimer.events.SessaoConcluida;
 import dev.amigoes.starlighttimer.events.kafka.EventoEnvelope;
@@ -27,11 +28,13 @@ import dev.amigoes.starlighttimer.service.identity.UsuarioAtualPort;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -48,6 +51,9 @@ public class GerenciarSessaoService {
     private final ApplicationEventPublisher eventos;
     private final GravadorOutbox gravador;
     private final Clock clock;
+    private final ObjectMapper json;
+
+    private record PayloadConclusao(int tempoDeFocoSegundos, SessaoConcluida.Recompensa recompensa) {}
 
     public GerenciarSessaoService(
             UsuarioAtualPort usuarioAtual,
@@ -56,7 +62,7 @@ public class GerenciarSessaoService {
             SessaoRepository sessoes,
             TransicoesSessaoService transicoes,
             ApplicationEventPublisher eventos,
-            GravadorOutbox gravador, Clock clock
+            GravadorOutbox gravador, Clock clock, ObjectMapper json
     ) {
         this.usuarioAtual = usuarioAtual;
         this.configuracoes = configuracoes;
@@ -66,6 +72,7 @@ public class GerenciarSessaoService {
         this.eventos = eventos;
         this.gravador = gravador;
         this.clock = clock;
+        this.json = json;
     }
 
     @Transactional
@@ -121,16 +128,17 @@ public class GerenciarSessaoService {
             throw ex;
         }
 
+        if (acao == AcaoSessao.CONCLUIR) {
+            return new ResultadoTransicao(sessao, registrarConclusao(sessao, evento));
+        }
+
         sessoes.salvarComEvento(sessao, evento);
         if (evento.tipoEvento() == ABANDONADA) {
             registrarAbandono(sessao, acao == AcaoSessao.ABANDONAR
                     ? MotivoAbandonoSessao.ABANDONO_USUARIO
                     : MotivoAbandonoSessao.TETO_PAUSA_EXCEDIDO);
         }
-        if (acao != AcaoSessao.CONCLUIR) return new ResultadoTransicao(sessao, null);
-
-        SessaoConcluida concluida = publicarConclusao(sessao);
-        return new ResultadoTransicao(sessao, concluida.recompensa());
+        return new ResultadoTransicao(sessao, null);
     }
 
     @Transactional(readOnly = true)
@@ -139,23 +147,42 @@ public class GerenciarSessaoService {
     }
 
     @Transactional(readOnly = true)
-    public List<Sessao> listarHistorico(LocalDate dataInicio, LocalDate dataFim, int limite, int deslocamento) {
+    public List<ResultadoTransicao> listarHistorico(LocalDate dataInicio, LocalDate dataFim, int limite, int deslocamento) {
         if (dataInicio != null && dataFim != null && dataInicio.isAfter(dataFim)) {
             throw new IllegalArgumentException("Intervalo de datas invalido");
         }
-        return sessoes.listarHistorico(usuarioAtual.getUsuarioId(), dataInicio, dataFim, limite, deslocamento);
+        var historico = sessoes.listarHistorico(usuarioAtual.getUsuarioId(), dataInicio, dataFim, limite, deslocamento);
+        var concluidas = historico.stream()
+                .filter(sessao -> sessao.getStatus() == StatusSessao.COMPLETED)
+                .map(Sessao::getId)
+                .toList();
+        var conclusoes = new HashMap<UUID, SessaoEvento>();
+        for (SessaoEvento evento : sessoes.buscarConclusoes(concluidas)) {
+            conclusoes.putIfAbsent(evento.sessaoId(), evento);
+        }
+        return historico.stream().map(sessao -> {
+            SessaoEvento evento = conclusoes.get(sessao.getId());
+            var recompensa = evento == null ? null
+                    : json.readValue(evento.payload(), PayloadConclusao.class).recompensa();
+            return new ResultadoTransicao(sessao, recompensa);
+        }).toList();
     }
 
-    public SessaoConcluida publicarConclusao(Sessao sessao) {
+    SessaoConcluida.Recompensa registrarConclusao(Sessao sessao, SessaoEvento transicao) {
+        sessoes.salvar(sessao);
         SessaoConcluida evento = new SessaoConcluida(sessao.getId(), sessao.getUsuarioId(),
                 sessao.getTipo(), sessao.getDuracaoPlanejada(), sessao.getTerminadoEm().toInstant());
 
         eventos.publishEvent(evento);
+        var recompensa = evento.recompensa();
+        String payload = json.writeValueAsString(new PayloadConclusao(sessao.getTempoDeFoco(), recompensa));
+        sessoes.salvarEvento(new SessaoEvento(transicao.id(), transicao.sessaoId(), payload,
+                transicao.tipoEvento(), transicao.ocorridoEm(), transicao.reportadoEm(), transicao.origem()));
         gravador.gravar(new EventoEnvelope<>(
                 EventoMetadata.gerar(TipoEvento.SESSAO_CONCLUIDA, sessao.getId(), clock, 1),
                 new SessaoConcluidaPayloadV1(sessao.getUsuarioId(), sessao.getTipo(), sessao.getTempoDeFoco())
         ));
-        return evento;
+        return recompensa;
     }
 
     void registrarAbandono(Sessao sessao, MotivoAbandonoSessao motivo) {
