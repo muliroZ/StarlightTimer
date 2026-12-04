@@ -3,8 +3,10 @@ package dev.amigoes.starlighttimer.config.demo;
 import dev.amigoes.starlighttimer.enums.session.AcaoSessao;
 import dev.amigoes.starlighttimer.enums.session.TipoSessao;
 import dev.amigoes.starlighttimer.enums.social.AcaoPedidoAmizade;
+import dev.amigoes.starlighttimer.records.annotation.CriarAnotacaoCommand;
 import dev.amigoes.starlighttimer.records.identity.CadastroContaRequest;
 import dev.amigoes.starlighttimer.repository.identity.UsuarioRepository;
+import dev.amigoes.starlighttimer.service.annotation.GerenciarAnotacoesService;
 import dev.amigoes.starlighttimer.service.identity.CadastrarContaService;
 import dev.amigoes.starlighttimer.service.session.GerenciarSessaoService;
 import dev.amigoes.starlighttimer.service.social.GerenciarCirculoSocialService;
@@ -23,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -37,8 +40,23 @@ class DadosDemonstracao implements ApplicationRunner {
     private static final String NOVATA = "novata@example.test";
     private static final String REGULAR = "regular@example.test";
     private static final String VETERANA = "veterana@example.test";
+    private static final LocalTime VIRADA_DO_DIA = LocalTime.of(4, 0);
     private static final int SEGUNDOS_FOCO = 1500;
+    private static final int SEGUNDOS_FOCO_LONGO = 3000;
     private static final int SEGUNDOS_DESCANSO = 300;
+    private static final int REGULAR_DIAS_DA_ORBIT_ATUAL = 6;
+    private static final int VETERANA_INICIO_PRIMEIRA_ORBIT = 89;
+    private static final int VETERANA_FIM_PRIMEIRA_ORBIT = 80;
+    private static final int VETERANA_INICIO_ORBIT_ATUAL = 61;
+    private static final int VETERANA_DIAS_COM_ANOTACAO = 35;
+    private static final List<String> NOTAS = List.of(
+            "Revisei os resumos de cálculo e fechei a lista de integrais.",
+            "Terminei o capítulo de redes e separei as dúvidas para a monitoria.",
+            "Refatorei o módulo de relatórios; faltam os testes de borda.",
+            "Li dois artigos sobre detecção de exoplanetas por trânsito.",
+            "Organizei o plano da semana e priorizei a apresentação.",
+            "Revisei o vocabulário novo do podcast de inglês.",
+            "Fiz os exercícios de estatística e conferi o gabarito.");
 
     private final JdbcTemplate jdbc;
     private final UsuarioRepository usuarios;
@@ -46,13 +64,15 @@ class DadosDemonstracao implements ApplicationRunner {
     private final GerenciarSessaoService sessoes;
     private final PedidoAmizadeService pedidos;
     private final GerenciarCirculoSocialService circulo;
+    private final GerenciarAnotacoesService anotacoes;
     private final Clock relogio;
     private final RelogioDemonstracao relogioDemo;
     private final String senha;
 
     DadosDemonstracao(JdbcTemplate jdbc, UsuarioRepository usuarios, CadastrarContaService cadastro,
                       GerenciarSessaoService sessoes, PedidoAmizadeService pedidos,
-                      GerenciarCirculoSocialService circulo, Clock relogio, RelogioDemonstracao relogioDemo,
+                      GerenciarCirculoSocialService circulo, GerenciarAnotacoesService anotacoes,
+                      Clock relogio, RelogioDemonstracao relogioDemo,
                       @Value("${DEMO_PASSWORD:}") String senha) {
         this.jdbc = jdbc;
         this.usuarios = usuarios;
@@ -60,6 +80,7 @@ class DadosDemonstracao implements ApplicationRunner {
         this.sessoes = sessoes;
         this.pedidos = pedidos;
         this.circulo = circulo;
+        this.anotacoes = anotacoes;
         this.relogio = relogio;
         this.relogioDemo = relogioDemo;
         this.senha = senha;
@@ -87,20 +108,11 @@ class DadosDemonstracao implements ApplicationRunner {
         LocalDate ontemLogico = agora.minusHours(4).toLocalDate().minusDays(1);
         UUID novata = cadastrar(NOVATA, "Demo Novata", agora.toInstant());
         UUID regular = cadastrar(REGULAR, "Demo Regular", inicioDoDia(ontemLogico.minusDays(19)));
-        UUID veterana = cadastrar(VETERANA, "Demo Veterana", inicioDoDia(ontemLogico.minusDays(29)));
+        UUID veterana = cadastrar(VETERANA, "Demo Veterana",
+                inicioDoDia(ontemLogico.minusDays(VETERANA_INICIO_PRIMEIRA_ORBIT)));
 
-        comoUsuario(regular, () -> {
-            for (int diasAtras = 19; diasAtras >= 0; diasAtras--) {
-                if (diasAtras % 3 != 2) {
-                    forjarEstrelas(ontemLogico.minusDays(diasAtras), 4, false);
-                }
-            }
-        });
-        comoUsuario(veterana, () -> {
-            for (int diasAtras = 29; diasAtras >= 0; diasAtras--) {
-                forjarEstrelas(ontemLogico.minusDays(diasAtras), 2, true);
-            }
-        });
+        comoUsuario(regular, () -> carregarRegular(regular, ontemLogico));
+        comoUsuario(veterana, () -> carregarVeterana(veterana, ontemLogico));
 
         comoUsuario(regular, () -> {
             var pedido = pedidos.enviar(veterana);
@@ -119,21 +131,66 @@ class DadosDemonstracao implements ApplicationRunner {
         return dia.atTime(4, 0).atZone(FUSO).toInstant();
     }
 
-    private void forjarEstrelas(LocalDate dia, int quantidade, boolean comDescanso) {
-        for (int ciclo = 0; ciclo < quantidade; ciclo++) {
-            Instant inicio = dia.atTime(9 + ciclo, 0).atZone(FUSO).toInstant();
-            Instant fim = concluirCiclo(TipoSessao.FOCUS, SEGUNDOS_FOCO, inicio);
-            if (comDescanso) {
-                concluirCiclo(TipoSessao.SHORT_BREAK, SEGUNDOS_DESCANSO, fim);
+    private void carregarRegular(UUID usuario, LocalDate ontemLogico) {
+        for (int diasAtras = 19; diasAtras >= 0; diasAtras--) {
+            if (diasAtras >= REGULAR_DIAS_DA_ORBIT_ATUAL && diasAtras % 3 == 0) {
+                continue;
+            }
+            LocalDate dia = ontemLogico.minusDays(diasAtras);
+            String nota = diasAtras < REGULAR_DIAS_DA_ORBIT_ATUAL ? nota(diasAtras) : null;
+            forjarEstrela(usuario, dia, LocalTime.of(9, 0), SEGUNDOS_FOCO, true, nota);
+            forjarEstrela(usuario, dia, LocalTime.of(10, 0), SEGUNDOS_FOCO, true, null);
+            forjarEstrela(usuario, dia, LocalTime.of(11, 0), SEGUNDOS_FOCO, false, null);
+            forjarEstrela(usuario, dia, LocalTime.of(12, 0), SEGUNDOS_FOCO, false, null);
+        }
+    }
+
+    private void carregarVeterana(UUID usuario, LocalDate ontemLogico) {
+        for (int diasAtras = VETERANA_INICIO_PRIMEIRA_ORBIT; diasAtras >= VETERANA_FIM_PRIMEIRA_ORBIT; diasAtras--) {
+            LocalDate dia = ontemLogico.minusDays(diasAtras);
+            for (int hora = 6; hora <= 9; hora++) {
+                forjarEstrela(usuario, dia, LocalTime.of(hora, 0), SEGUNDOS_FOCO, true, null);
+            }
+        }
+        for (int diasAtras = VETERANA_INICIO_ORBIT_ATUAL; diasAtras >= 0; diasAtras--) {
+            LocalDate dia = ontemLogico.minusDays(diasAtras);
+            String nota = diasAtras < VETERANA_DIAS_COM_ANOTACAO ? nota(diasAtras) : null;
+            forjarEstrela(usuario, dia, LocalTime.of(9, 0), SEGUNDOS_FOCO, true, null);
+            forjarEstrela(usuario, dia, LocalTime.of(10, 0), SEGUNDOS_FOCO_LONGO, true, null);
+            forjarEstrela(usuario, dia, LocalTime.of(12, 0), SEGUNDOS_FOCO, true, nota);
+            if (diasAtras % 4 == 0) {
+                forjarEstrela(usuario, dia, LocalTime.of(15, 0), SEGUNDOS_FOCO, true, null);
+            }
+            if (diasAtras % 5 == 0) {
+                forjarEstrela(usuario, dia, LocalTime.of(1, 0), SEGUNDOS_FOCO, true, null);
             }
         }
     }
 
-    private Instant concluirCiclo(TipoSessao tipo, int duracao, Instant inicio) {
-        var sessao = relogioDemo.noInstante(inicio, () -> sessoes.iniciar(tipo, duracao, null));
+    private void forjarEstrela(UUID usuario, LocalDate dia, LocalTime horario, int duracao,
+                               boolean comDescanso, String nota) {
+        LocalDate data = horario.isBefore(VIRADA_DO_DIA) ? dia.plusDays(1) : dia;
+        Instant inicio = data.atTime(horario).atZone(FUSO).toInstant();
+        var foco = relogioDemo.noInstante(inicio, () -> sessoes.iniciar(TipoSessao.FOCUS, duracao, null));
         Instant fim = inicio.plusSeconds(duracao);
-        relogioDemo.noInstante(fim, () -> sessoes.transicionar(sessao.getId(), AcaoSessao.CONCLUIR, null));
-        return fim;
+        concluir(foco.getId(), fim);
+        if (nota != null) {
+            relogioDemo.noInstante(fim,
+                    () -> anotacoes.criar(usuario, new CriarAnotacaoCommand(foco.getId(), nota, dia)));
+        }
+        if (comDescanso) {
+            var descanso = relogioDemo.noInstante(fim,
+                    () -> sessoes.iniciar(TipoSessao.SHORT_BREAK, SEGUNDOS_DESCANSO, null));
+            concluir(descanso.getId(), fim.plusSeconds(SEGUNDOS_DESCANSO));
+        }
+    }
+
+    private void concluir(UUID sessao, Instant fim) {
+        relogioDemo.noInstante(fim, () -> sessoes.transicionar(sessao, AcaoSessao.CONCLUIR, null));
+    }
+
+    private String nota(int diasAtras) {
+        return NOTAS.get(diasAtras % NOTAS.size());
     }
 
     private void comoUsuario(UUID id, Runnable operacao) {

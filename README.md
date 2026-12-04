@@ -36,8 +36,8 @@ No perfil `demo`, entre com um dos e-mails abaixo e a senha de `DEMO_PASSWORD`.
 | Conta | Cenário |
 | --- | --- |
 | `novata@example.test` | Primeiro dia, sem ciclos concluídos. |
-| `regular@example.test` | Cerca de três semanas de histórico de foco. |
-| `veterana@example.test` | Orbit de 30 dias na carga inicial, com constelações desbloqueadas. |
+| `regular@example.test` | Cerca de três semanas de histórico de foco, com orbit de 6 dias e a primeira constelação. |
+| `veterana@example.test` | Cerca de três meses de histórico, orbit de 62 dias, 19 insígnias e todas as constelações. |
 
 ## Stack e arquitetura
 
