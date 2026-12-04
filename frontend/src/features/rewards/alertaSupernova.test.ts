@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { deveTocarAlerta, tocarAlertaSupernova } from "./alertaSupernova";
+import { deveTocarAlerta, prepararAudio, tocarAlertaSupernova } from "./alertaSupernova";
 
 type FakeParam = {
   setValueAtTime: (value: number, time: number) => void;
@@ -150,3 +150,35 @@ describe("tocarAlertaSupernova", () => {
     ).not.toThrow();
   });
 });
+
+describe("prepararAudio", () => {
+  test("reaproveita o contexto liberado no clique e não o fecha ao fim do alerta", () => {
+    const fake = criarContextoFalso();
+    prepararAudio(() => fake.ctx);
+    expect(fake.stats().resumeChamado).toBe(1);
+
+    let criadosDepois = 0;
+    prepararAudio(() => {
+      criadosDepois += 1;
+      return criarContextoFalso().ctx;
+    });
+    expect(criadosDepois).toBe(0);
+    expect(fake.stats().resumeChamado).toBe(2);
+
+    tocarAlertaSupernova();
+    expect(fake.osciladores).toHaveLength(2);
+    expect(fake.stats().startsChamados).toBe(2);
+
+    fake.osciladores[1]?.onended?.();
+    expect(fake.stats().closeChamado).toBe(0);
+  });
+
+  test("não lança exceção quando o construtor lança", () => {
+    expect(() =>
+      prepararAudio(() => {
+        throw new Error("AudioContext bloqueado");
+      }),
+    ).not.toThrow();
+  });
+});
+

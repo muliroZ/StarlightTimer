@@ -10,6 +10,7 @@ import ConstelacoesPage from "../features/constellations/ConstelacoesPage";
 import AmigosPage from "../features/friends/AmigosPage";
 import PerfilAmigoPage from "../features/friends/PerfilAmigoPage";
 import StarLogPage from "../features/history/StarLogPage";
+import PreviaPage from "../features/preview/PreviaPage";
 import PerfilPage from "../features/profile/PerfilPage";
 import ProfilePage from "../features/profile/ProfilePage";
 import "../features/auth/auth-pages.css";
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/cadastro" element={<CadastroPage />} />
           </Route>
+          <Route path="/previa" element={<PreviaPage />} />
           <Route element={<RequireAuth />}>
             <Route path="/" element={<TimerPage />} />
             <Route path="/star-log" element={<StarLogPage />} />

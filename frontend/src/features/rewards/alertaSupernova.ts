@@ -27,10 +27,88 @@ function fecharSeguro(ctx: AudioContext): void {
   }
 }
 
+let contextoCompartilhado: AudioContext | null = null;
+
+function retomarSeguro(ctx: AudioContext): void {
+  try {
+    const promessaResume = ctx.resume?.();
+    if (promessaResume && typeof promessaResume.catch === "function") {
+      void promessaResume.catch(() => undefined);
+    }
+  } catch {
+    return;
+  }
+}
+
+function contextoCompartilhadoAtivo(): AudioContext | null {
+  if (contextoCompartilhado === null || contextoCompartilhado.state === "closed") return null;
+  return contextoCompartilhado;
+}
+
+export function prepararAudio(criarContexto?: () => AudioContext): void {
+  let ctx = contextoCompartilhadoAtivo();
+  if (ctx === null) {
+    try {
+      ctx = criarContexto ? criarContexto() : criarContextoPadrao();
+    } catch {
+      return;
+    }
+    contextoCompartilhado = ctx;
+  }
+  if (ctx !== null) retomarSeguro(ctx);
+}
+
+function agendarSom(ctx: AudioContext, aoTerminar: () => void): void {
+  const inicio = ctx.currentTime;
+  const duracao = DURACAO_ALERTA_SEGUNDOS;
+
+  const ganhoMaster = ctx.createGain();
+  ganhoMaster.gain.setValueAtTime(0.0001, inicio);
+  ganhoMaster.gain.exponentialRampToValueAtTime(0.18, inicio + 0.08);
+  ganhoMaster.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
+  ganhoMaster.connect(ctx.destination);
+
+  const oscFundamental = ctx.createOscillator();
+  oscFundamental.type = "sine";
+  oscFundamental.frequency.setValueAtTime(523.25, inicio);
+  oscFundamental.frequency.exponentialRampToValueAtTime(659.25, inicio + 0.45);
+  oscFundamental.connect(ganhoMaster);
+
+  const oscHarmonico = ctx.createOscillator();
+  oscHarmonico.type = "triangle";
+  oscHarmonico.frequency.setValueAtTime(783.99, inicio + 0.06);
+  oscHarmonico.frequency.exponentialRampToValueAtTime(1046.5, inicio + 0.55);
+
+  const ganhoHarmonico = ctx.createGain();
+  ganhoHarmonico.gain.setValueAtTime(0.0001, inicio);
+  ganhoHarmonico.gain.exponentialRampToValueAtTime(0.35, inicio + 0.14);
+  ganhoHarmonico.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
+  oscHarmonico.connect(ganhoHarmonico);
+  ganhoHarmonico.connect(ganhoMaster);
+
+  oscHarmonico.onended = aoTerminar;
+
+  oscFundamental.start(inicio);
+  oscHarmonico.start(inicio + 0.06);
+  oscFundamental.stop(inicio + duracao);
+  oscHarmonico.stop(inicio + duracao);
+}
+
 export function tocarAlertaSupernova(
   criarContexto?: () => AudioContext,
   atrasoFechamentoMs = ATRASO_FECHAMENTO_MS,
 ): void {
+  const compartilhado = criarContexto ? null : contextoCompartilhadoAtivo();
+  if (compartilhado !== null) {
+    retomarSeguro(compartilhado);
+    try {
+      agendarSom(compartilhado, () => undefined);
+    } catch {
+      contextoCompartilhado = null;
+    }
+    return;
+  }
+
   let ctx: AudioContext | null;
   try {
     ctx = criarContexto ? criarContexto() : criarContextoPadrao();
@@ -53,50 +131,11 @@ export function tocarAlertaSupernova(
     fecharSeguro(contextoAtual);
   };
 
-  try {
-    const promessaResume = contextoAtual.resume?.();
-    if (promessaResume && typeof promessaResume.catch === "function") {
-      void promessaResume.catch(() => undefined);
-    }
-  } catch {
-    void 0;
-  }
+  retomarSeguro(contextoAtual);
 
   try {
-    const inicio = contextoAtual.currentTime;
-    const duracao = DURACAO_ALERTA_SEGUNDOS;
-
-    const ganhoMaster = contextoAtual.createGain();
-    ganhoMaster.gain.setValueAtTime(0.0001, inicio);
-    ganhoMaster.gain.exponentialRampToValueAtTime(0.18, inicio + 0.08);
-    ganhoMaster.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
-    ganhoMaster.connect(contextoAtual.destination);
-
-    const oscFundamental = contextoAtual.createOscillator();
-    oscFundamental.type = "sine";
-    oscFundamental.frequency.setValueAtTime(523.25, inicio);
-    oscFundamental.frequency.exponentialRampToValueAtTime(659.25, inicio + 0.45);
-    oscFundamental.connect(ganhoMaster);
-
-    const oscHarmonico = contextoAtual.createOscillator();
-    oscHarmonico.type = "triangle";
-    oscHarmonico.frequency.setValueAtTime(783.99, inicio + 0.06);
-    oscHarmonico.frequency.exponentialRampToValueAtTime(1046.5, inicio + 0.55);
-
-    const ganhoHarmonico = contextoAtual.createGain();
-    ganhoHarmonico.gain.setValueAtTime(0.0001, inicio);
-    ganhoHarmonico.gain.exponentialRampToValueAtTime(0.35, inicio + 0.14);
-    ganhoHarmonico.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
-    oscHarmonico.connect(ganhoHarmonico);
-    ganhoHarmonico.connect(ganhoMaster);
-
-    oscHarmonico.onended = fecharUmaVez;
     timeoutId = setTimeout(fecharUmaVez, atrasoFechamentoMs);
-
-    oscFundamental.start(inicio);
-    oscHarmonico.start(inicio + 0.06);
-    oscFundamental.stop(inicio + duracao);
-    oscHarmonico.stop(inicio + duracao);
+    agendarSom(contextoAtual, fecharUmaVez);
   } catch {
     fecharUmaVez();
   }

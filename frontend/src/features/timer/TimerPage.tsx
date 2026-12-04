@@ -14,7 +14,7 @@ import {
   segundosDePausaAcumulados,
 } from "./timerClock";
 import { useActiveSession } from "./useActiveSession";
-import type { EstadoSessao } from "./useActiveSession";
+import type { Conclusao, EstadoSessao } from "./useActiveSession";
 import "./timer-page.css";
 
 function formatarMinutos(segundos: number): number {
@@ -31,6 +31,7 @@ function AvisoRecompensa({
   tipoSessao,
   resumo,
   origem,
+  descansoEmAndamento,
   onContinuar,
 }: {
   sessaoId: string;
@@ -38,6 +39,7 @@ function AvisoRecompensa({
   tipoSessao: TipoSessao;
   resumo: ResumoRecompensa | null;
   origem: "ao-vivo" | "ausente";
+  descansoEmAndamento: boolean;
   onContinuar: () => void;
 }) {
   const ehDescanso = tipoSessao !== "FOCUS";
@@ -50,6 +52,9 @@ function AvisoRecompensa({
   return (
     <div className="timer-reward" role="status">
       <h2 className="timer-reward__title">{titulo}</h2>
+      {descansoEmAndamento && (
+        <p className="timer-reward__note">Pausa curta iniciada automaticamente.</p>
+      )}
 
       {resumo !== null && (
         <SequenciaRecompensas
@@ -61,7 +66,7 @@ function AvisoRecompensa({
 
       <div className="timer-reward__actions">
         <button type="button" className="timer-btn timer-btn--primary" onClick={onContinuar}>
-          Continuar
+          {descansoEmAndamento ? "Fechar" : "Continuar"}
         </button>
         <Link
           className="timer-reward__link"
@@ -204,6 +209,7 @@ export default function TimerPage() {
     semConexao,
     aviso,
     versaoResumo,
+    recompensaDuranteDescanso,
     iniciarFoco,
     iniciarDescanso,
     pausar,
@@ -212,6 +218,7 @@ export default function TimerPage() {
     continuar,
     tentarNovamente,
     tentarConcluirAgora,
+    dispensarRecompensa,
   } = useActiveSession();
 
   useEffect(() => {
@@ -230,6 +237,15 @@ export default function TimerPage() {
     void resetar();
     return true;
   };
+
+  const descansoComRecompensa = estado.tipo === "ativo"
+    && recompensaDuranteDescanso !== null
+    && recompensaDuranteDescanso.descansoSessaoId === estado.ancora.sessao.id;
+  const recompensaVisivel: Conclusao | null = estado.tipo === "concluido"
+    ? estado
+    : descansoComRecompensa
+      ? recompensaDuranteDescanso
+      : null;
 
   let textoPill = `focus cycle · ${formatarMinutos(configuracoes.focoEmSegundos)} min`;
   let elapsedSeconds = 0;
@@ -351,24 +367,25 @@ export default function TimerPage() {
               <p className="timer-notice" role="status">{aviso}</p>
             )}
 
-            {estado.tipo === "concluido" ? (
+            <TimerControls
+              estado={estado}
+              emVoo={emVoo}
+              onIniciarFoco={() => void iniciarFoco()}
+              onIniciarDescanso={() => void iniciarDescanso()}
+              onPausar={() => void pausar()}
+              onRetomar={() => void retomar()}
+              onResetar={confirmarReset}
+            />
+
+            {recompensaVisivel !== null && (
               <AvisoRecompensa
-                sessaoId={estado.sessaoId}
-                diaLocal={estado.diaLocal}
-                tipoSessao={estado.tipoSessao}
-                resumo={estado.resumo}
-                origem={estado.origem}
-                onContinuar={continuar}
-              />
-            ) : (
-              <TimerControls
-                estado={estado}
-                emVoo={emVoo}
-                onIniciarFoco={() => void iniciarFoco()}
-                onIniciarDescanso={() => void iniciarDescanso()}
-                onPausar={() => void pausar()}
-                onRetomar={() => void retomar()}
-                onResetar={confirmarReset}
+                sessaoId={recompensaVisivel.sessaoId}
+                diaLocal={recompensaVisivel.diaLocal}
+                tipoSessao={recompensaVisivel.tipoSessao}
+                resumo={recompensaVisivel.resumo}
+                origem={recompensaVisivel.origem}
+                descansoEmAndamento={descansoComRecompensa}
+                onContinuar={descansoComRecompensa ? dispensarRecompensa : continuar}
               />
             )}
           </>

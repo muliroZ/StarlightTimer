@@ -2,14 +2,13 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { ApiError } from "../../app/shared/api/client";
+import SeletorFuso from "../../app/shared/ui/SeletorFuso";
 import { register, RegistrationLoginError } from "./session";
 import { defaultTimeZone, validateCadastro } from "./validation";
 
-const timeZones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
-
 export default function CadastroPage() {
   const navigate = useNavigate();
-  const [timeZone] = useState(defaultTimeZone);
+  const [timeZone, setTimeZone] = useState(defaultTimeZone);
   const [errors, setErrors] = useState<ReturnType<typeof validateCadastro>>({});
   const [apiError, setApiError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -89,20 +88,14 @@ export default function CadastroPage() {
           </div>
           <div className="auth-field">
             <label htmlFor="cadastro-zone">Fuso horário</label>
-            <input
+            <SeletorFuso
               id="cadastro-zone"
               name="fusoHorario"
-              list={timeZones.length ? "cadastro-zones" : undefined}
-              defaultValue={timeZone}
-              required
-              aria-invalid={Boolean(errors.fusoHorario)}
-              aria-describedby={errors.fusoHorario ? "cadastro-zone-error" : undefined}
+              valor={timeZone}
+              invalido={Boolean(errors.fusoHorario)}
+              descritoPor={errors.fusoHorario ? "cadastro-zone-error" : undefined}
+              onChange={setTimeZone}
             />
-            {timeZones.length > 0 && (
-              <datalist id="cadastro-zones">
-                {timeZones.map((zone) => <option key={zone} value={zone} />)}
-              </datalist>
-            )}
             {errors.fusoHorario && <p id="cadastro-zone-error" className="auth-error">{errors.fusoHorario}</p>}
           </div>
           {apiError && <p className="auth-error" role="alert">{apiError}</p>}
