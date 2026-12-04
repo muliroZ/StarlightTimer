@@ -123,8 +123,8 @@ Entre em `/login` com a senha definida em `DEMO_PASSWORD` e um dos e-mails abaix
 | Conta | Estado inicial |
 | --- | --- |
 | `novata@example.test` | Primeiro dia, nível 1, sem estrelas ou XP. Recebeu um pedido da Regular. |
-| `regular@example.test` | 56 estrelas em 14 dias ativos ao longo de cerca de três semanas. É amiga da Veterana. |
-| `veterana@example.test` | 60 estrelas em 30 dias consecutivos, com descansos vinculados e constelações desbloqueadas. Bloqueou a Novata. |
+| `regular@example.test` | Nível 13, 60 estrelas em 15 dias ativos ao longo de cerca de três semanas, orbit atual de 6 dias e anotações recentes. Desbloqueou 8 insígnias e The First Firmament. É amiga da Veterana. |
+| `veterana@example.test` | Nível 32 (Celestial Warden), 255 estrelas em 72 dias ativos: uma orbit de 10 dias, 18 dias sem estrelas e a orbit atual de 62 dias, com focos de madrugada, amanhecer, almoço e tarde, descansos vinculados e anotações nos últimos 35 dias. Desbloqueou todas as constelações e 19 das 22 insígnias; A Thousand Suns, Event Horizon e Stellar Legacy ficam em progresso. Bloqueou a Novata. |
 
 O histórico termina no dia lógico anterior à primeira inicialização. Para verificar a carga, consulte `GET /api/v1/me/progressao` com o JWT de cada conta e compare `xpTotal` com a soma de `ganho_xp` por usuário. Confira a amizade em `GET /api/v1/me/amigos` e o pedido em `GET /api/v1/me/pedidos`. O teste `DadosDemonstracaoTest` também verifica o bloqueio, que fica em `lista_bloqueio`, e a reexecução da carga.
 
