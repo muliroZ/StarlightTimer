@@ -58,43 +58,90 @@
 .space-backdrop__constelacao {
   position: absolute;
   inline-size: clamp(9rem, 18vw, 16rem);
-  block-size: auto;
-  opacity: 0.32;
+  aspect-ratio: 1 / 1;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 4px var(--slt-stage-main-sequence-halo)) drop-shadow(0 0 12px var(--slt-stage-main-sequence-halo));
   user-select: none;
+  animation: space-backdrop-flutuar var(--flutuar-duracao, 16s) ease-in-out var(--flutuar-atraso, 0s) infinite alternate;
+}
+
+.space-backdrop__constelacao-arte {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background-color: var(--slt-stage-main-sequence);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  animation: space-backdrop-brilhar 7s ease-in-out infinite alternate;
 }
 
 .space-backdrop__constelacao--slot-0 {
   top: 14%;
   left: 4%;
+  --flutuar-duracao: 15s;
 }
 
 .space-backdrop__constelacao--slot-1 {
   top: 12%;
   right: 4%;
+  --flutuar-duracao: 18s;
+  --flutuar-atraso: -6s;
 }
 
 .space-backdrop__constelacao--slot-2 {
   bottom: 6%;
   left: 6%;
+  --flutuar-duracao: 17s;
+  --flutuar-atraso: -11s;
 }
 
 .space-backdrop__constelacao--slot-3 {
   bottom: 4%;
   right: 6%;
+  --flutuar-duracao: 14s;
+  --flutuar-atraso: -3s;
 }
 
 .space-backdrop__constelacao--slot-4 {
   top: 44%;
   left: 1%;
+  --flutuar-duracao: 19s;
+  --flutuar-atraso: -8s;
 }
 
 .space-backdrop__constelacao--slot-5 {
   top: 46%;
   right: 1%;
+  --flutuar-duracao: 16s;
+  --flutuar-atraso: -13s;
+}
+
+@keyframes space-backdrop-flutuar {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0.75rem, -1.1rem, 0) rotate(1.5deg);
+  }
+  100% {
+    transform: translate3d(-0.5rem, 0.7rem, 0) rotate(-1deg);
+  }
+}
+
+@keyframes space-backdrop-brilhar {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.75;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .space-backdrop__estrela--cintila {
+  .space-backdrop__estrela--cintila,
+  .space-backdrop__constelacao,
+  .space-backdrop__constelacao-arte {
     animation: none;
   }
 }
