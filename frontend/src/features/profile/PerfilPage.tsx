@@ -284,7 +284,7 @@ export default function PerfilPage() {
                   name="fusoHorario"
                   valor={fusoHorario}
                   invalido={Boolean(fieldErrors.fusoHorario)}
-                  descritoPor="config-fuso-d7-aviso"
+                  descritoPor="config-fuso-aviso"
                   onChange={setFusoHorario}
                 />
                 <button
@@ -298,10 +298,10 @@ export default function PerfilPage() {
               {fieldErrors.fusoHorario && <p className="auth-error">{fieldErrors.fusoHorario}</p>}
             </div>
 
-            <p id="config-fuso-d7-aviso" className="timezone-notice" role="status">
+            <p id="config-fuso-aviso" className="timezone-notice" role="status">
               {fusoAlterado
-                ? "Atenção (D-7): trocar o fuso horário ajusta apenas a virada dos próximos dias (às 04:00 no novo fuso). Seu histórico e os dias já concluídos no passado não mudam."
-                : "Regra D-7: seu dia lógico vira às 04:00 no fuso configurado. Alterar o fuso afeta apenas os próximos dias e não modifica o passado."}
+                ? "Atenção: trocar o fuso horário ajusta apenas a virada dos próximos dias (às 04:00 no novo fuso). Seu histórico e os dias já concluídos no passado não mudam."
+                : "O dia do aplicativo vira às 04:00 no fuso configurado. Alterar o fuso afeta apenas os próximos dias e não modifica o passado."}
             </p>
           </fieldset>
 
