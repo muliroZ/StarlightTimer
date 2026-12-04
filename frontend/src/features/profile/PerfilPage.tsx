@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { ApiError } from "../../app/shared/api/client";
 import SeletorFuso from "../../app/shared/ui/SeletorFuso";
 import { defaultTimeZone } from "../auth/validation";
+import { prepararAudio, tocarAlertaSupernova } from "../rewards/alertaSupernova";
 import {
   BREAK_MAX_MINUTES,
   BREAK_MIN_MINUTES,
@@ -234,7 +235,7 @@ export default function PerfilPage() {
                   Iniciar pausa automaticamente
                 </span>
                 <span id="switch-pausa-auto-hint" className="switch-hint">
-                  Preferência de começar a pausa curta logo após concluir um ciclo de foco.
+                  Começa a pausa curta logo após concluir um ciclo de foco.
                 </span>
               </div>
               <button
@@ -256,7 +257,7 @@ export default function PerfilPage() {
                   Som habilitado
                 </span>
                 <span id="switch-som-hint" className="switch-hint">
-                  Preferência de aviso sonoro ao fim dos ciclos de foco e pausa.
+                  Toca um aviso sonoro ao fim dos ciclos de foco e pausa.
                 </span>
               </div>
               <button
@@ -266,7 +267,14 @@ export default function PerfilPage() {
                 aria-checked={somHabilitado}
                 aria-labelledby="switch-som-label"
                 aria-describedby="switch-som-hint"
-                onClick={() => setSomHabilitado((prev) => !prev)}
+                onClick={() => {
+                  const proximo = !somHabilitado;
+                  setSomHabilitado(proximo);
+                  if (proximo) {
+                    prepararAudio();
+                    tocarAlertaSupernova();
+                  }
+                }}
               >
                 <span className="slt-switch-thumb" aria-hidden="true" />
               </button>

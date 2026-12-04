@@ -164,6 +164,12 @@
   font-size: 1.25rem;
 }
 
+.timer-reward__note {
+  margin: 0;
+  color: var(--slt-stage-cooling-nebula);
+  font-size: 0.9rem;
+}
+
 .timer-reward__actions {
   display: flex;
   flex-wrap: wrap;
