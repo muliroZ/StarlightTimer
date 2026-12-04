@@ -17,13 +17,15 @@ export default function SpaceBackdrop() {
   return (
     <div className="space-backdrop" aria-hidden="true">
       {constelacoes.map((constelacao) => (
-        <img
+        <span
           key={constelacao.codigo}
           className={`space-backdrop__constelacao space-backdrop__constelacao--slot-${constelacao.slot}`}
-          src={constelacao.caminho}
-          alt=""
-          draggable={false}
-        />
+        >
+          <span
+            className="space-backdrop__constelacao-arte"
+            style={{ maskImage: `url("${constelacao.caminho}")` }}
+          />
+        </span>
       ))}
       {estrelas.length > 0 && (
         <svg className="space-backdrop__estrelas" width="100%" height="100%" focusable="false">

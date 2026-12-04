@@ -39,6 +39,7 @@ export type ConfiguracoesTimer = {
   focoEmSegundos: number;
   pausaEmSegundos: number;
   somHabilitado: boolean;
+  iniciarPausaAuto: boolean;
 };
 
 export async function buscarSessaoAtiva(signal?: AbortSignal): Promise<SessaoDto | null> {
@@ -72,11 +73,13 @@ export async function buscarConfiguracoes(signal?: AbortSignal): Promise<Configu
     focoEmSegundos: number;
     pausaEmSegundos: number;
     somHabilitado?: unknown;
+    iniciarPausaAuto?: unknown;
   }>("/v1/me/configuracoes", { signal });
   return {
     usuarioId: typeof dados.usuarioId === "string" && dados.usuarioId.trim().length > 0 ? dados.usuarioId : null,
     focoEmSegundos: dados.focoEmSegundos,
     pausaEmSegundos: dados.pausaEmSegundos,
     somHabilitado: dados.somHabilitado === true,
+    iniciarPausaAuto: dados.iniciarPausaAuto === true,
   };
 }

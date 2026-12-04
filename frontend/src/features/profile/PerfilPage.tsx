@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { ApiError } from "../../app/shared/api/client";
+import SeletorFuso from "../../app/shared/ui/SeletorFuso";
 import { defaultTimeZone } from "../auth/validation";
+import { prepararAudio, tocarAlertaSupernova } from "../rewards/alertaSupernova";
 import {
   BREAK_MAX_MINUTES,
   BREAK_MIN_MINUTES,
@@ -18,8 +20,6 @@ import { definirPerfil } from "./perfilStore";
 import { fetchConfiguracoes, fetchPerfil, updateConfiguracoes, updateFusoHorario } from "./profileApi";
 import type { PerfilResponse } from "./profileApi";
 import "./perfil-page.css";
-
-const timeZones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
 
 export default function PerfilPage() {
   const [perfil, setPerfil] = useState<PerfilResponse | null>(null);
@@ -235,7 +235,7 @@ export default function PerfilPage() {
                   Iniciar pausa automaticamente
                 </span>
                 <span id="switch-pausa-auto-hint" className="switch-hint">
-                  Preferência de começar a pausa curta logo após concluir um ciclo de foco.
+                  Começa a pausa curta logo após concluir um ciclo de foco.
                 </span>
               </div>
               <button
@@ -257,7 +257,7 @@ export default function PerfilPage() {
                   Som habilitado
                 </span>
                 <span id="switch-som-hint" className="switch-hint">
-                  Preferência de aviso sonoro ao fim dos ciclos de foco e pausa.
+                  Toca um aviso sonoro ao fim dos ciclos de foco e pausa.
                 </span>
               </div>
               <button
@@ -267,7 +267,14 @@ export default function PerfilPage() {
                 aria-checked={somHabilitado}
                 aria-labelledby="switch-som-label"
                 aria-describedby="switch-som-hint"
-                onClick={() => setSomHabilitado((prev) => !prev)}
+                onClick={() => {
+                  const proximo = !somHabilitado;
+                  setSomHabilitado(proximo);
+                  if (proximo) {
+                    prepararAudio();
+                    tocarAlertaSupernova();
+                  }
+                }}
               >
                 <span className="slt-switch-thumb" aria-hidden="true" />
               </button>
@@ -278,17 +285,15 @@ export default function PerfilPage() {
             <legend className="profile-section-title">Fuso Horário</legend>
 
             <div className="auth-field">
-              <label htmlFor="config-fuso">Fuso horário (IANA)</label>
+              <label htmlFor="config-fuso">Fuso horário</label>
               <div className="timezone-row">
-                <input
+                <SeletorFuso
                   id="config-fuso"
                   name="fusoHorario"
-                  list={timeZones.length > 0 ? "perfil-timezones" : undefined}
-                  value={fusoHorario}
-                  maxLength={40}
-                  aria-invalid={Boolean(fieldErrors.fusoHorario)}
-                  aria-describedby="config-fuso-d7-aviso"
-                  onChange={(event) => setFusoHorario(event.target.value)}
+                  valor={fusoHorario}
+                  invalido={Boolean(fieldErrors.fusoHorario)}
+                  descritoPor="config-fuso-aviso"
+                  onChange={setFusoHorario}
                 />
                 <button
                   type="button"
@@ -298,20 +303,13 @@ export default function PerfilPage() {
                   Usar fuso atual
                 </button>
               </div>
-              {timeZones.length > 0 && (
-                <datalist id="perfil-timezones">
-                  {timeZones.map((zone) => (
-                    <option key={zone} value={zone} />
-                  ))}
-                </datalist>
-              )}
               {fieldErrors.fusoHorario && <p className="auth-error">{fieldErrors.fusoHorario}</p>}
             </div>
 
-            <p id="config-fuso-d7-aviso" className="timezone-notice" role="status">
+            <p id="config-fuso-aviso" className="timezone-notice" role="status">
               {fusoAlterado
-                ? "Atenção (D-7): trocar o fuso horário ajusta apenas a virada dos próximos dias (às 04:00 no novo fuso). Seu histórico e os dias já concluídos no passado não mudam."
-                : "Regra D-7: seu dia lógico vira às 04:00 no fuso configurado. Alterar o fuso afeta apenas os próximos dias e não modifica o passado."}
+                ? "Atenção: trocar o fuso horário ajusta apenas a virada dos próximos dias (às 04:00 no novo fuso). Seu histórico e os dias já concluídos no passado não mudam."
+                : "O dia do aplicativo vira às 04:00 no fuso configurado. Alterar o fuso afeta apenas os próximos dias e não modifica o passado."}
             </p>
           </fieldset>
 

@@ -3,7 +3,7 @@ import { ApiError, falhaTransitoria } from "../../app/shared/api/client";
 import { listarHistorico } from "../history/historyApi";
 import type { PaginaSessoes } from "../history/historyApi";
 import { buscarProgressao } from "../profile/profileApi";
-import { deveTocarAlerta, tocarAlertaSupernova } from "../rewards/alertaSupernova";
+import { deveTocarAlerta, prepararAudio, tocarAlertaSupernova } from "../rewards/alertaSupernova";
 import {
   montarRecompensa,
   recompensaPorDiferenca,
@@ -34,19 +34,24 @@ import {
 } from "./timerClock";
 import type { Ancora } from "./timerClock";
 
+export type Conclusao = {
+  sessaoId: string;
+  diaLocal: string;
+  tipoSessao: TipoSessao;
+  resumo: ResumoRecompensa | null;
+  origem: "ao-vivo" | "ausente";
+};
+
+export type RecompensaDuranteDescanso = Conclusao & {
+  descansoSessaoId: string;
+};
+
 export type EstadoSessao =
   | { tipo: "carregando" }
   | { tipo: "ocioso" }
   | { tipo: "ativo"; ancora: Ancora }
   | { tipo: "finalizando"; ancora: Ancora; proximaTentativaEm: number }
-  | {
-    tipo: "concluido";
-    sessaoId: string;
-    diaLocal: string;
-    tipoSessao: TipoSessao;
-    resumo: ResumoRecompensa | null;
-    origem: "ao-vivo" | "ausente";
-  }
+  | ({ tipo: "concluido" } & Conclusao)
   | { tipo: "erro"; mensagem: string };
 
 export type UseActiveSessionResult = {
@@ -57,6 +62,7 @@ export type UseActiveSessionResult = {
   semConexao: boolean;
   aviso: string | null;
   versaoResumo: number;
+  recompensaDuranteDescanso: RecompensaDuranteDescanso | null;
   iniciarFoco: () => Promise<void>;
   iniciarDescanso: () => Promise<void>;
   pausar: () => Promise<void>;
@@ -66,6 +72,7 @@ export type UseActiveSessionResult = {
   tentarNovamente: () => Promise<void>;
   tentarConcluirAgora: () => void;
   limparAviso: () => void;
+  dispensarRecompensa: () => void;
 };
 
 type OrigemSync = "inicial" | "janela" | "recuperacao";
@@ -98,11 +105,13 @@ export function useActiveSession(): UseActiveSessionResult {
     focoEmSegundos: FOCO_PADRAO_SEGUNDOS,
     pausaEmSegundos: DESCANSO_PADRAO_SEGUNDOS,
     somHabilitado: false,
+    iniciarPausaAuto: false,
   });
   const [emVoo, setEmVoo] = useState(false);
   const [semConexao, setSemConexao] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
   const [versaoResumo, setVersaoResumo] = useState(0);
+  const [recompensaDuranteDescanso, setRecompensaDuranteDescanso] = useState<RecompensaDuranteDescanso | null>(null);
 
   const mountedRef = useRef(true);
   const epochRef = useRef(0);
@@ -110,7 +119,7 @@ export function useActiveSession(): UseActiveSessionResult {
   const emVooRef = useRef(false);
   const semConexaoRef = useRef(false);
   const usuarioIdRef = useRef<string | null>(null);
-  const configCarregadaRef = useRef<{ somHabilitado: boolean } | null>(null);
+  const configCarregadaRef = useRef<{ somHabilitado: boolean; iniciarPausaAuto: boolean } | null>(null);
   const configPromessaRef = useRef<Promise<void> | null>(null);
   const syncControllerRef = useRef<AbortController | null>(null);
   const mutationControllerRef = useRef<AbortController | null>(null);
@@ -215,6 +224,7 @@ export function useActiveSession(): UseActiveSessionResult {
   }, []);
 
   const concluirSessaoRef = useRef<(ancora: Ancora) => Promise<void>>(async () => {});
+  const iniciarDescansoAutomaticoRef = useRef<(conclusao: Conclusao) => Promise<void>>(async () => {});
 
   const agendarReconexaoConclusao = useCallback((ancora: Ancora) => {
     limparRetry();
@@ -471,14 +481,18 @@ export function useActiveSession(): UseActiveSessionResult {
       definirEmVoo(false);
       setAviso(null);
       setVersaoResumo((v) => v + 1);
-      atualizarEstado({
-        tipo: "concluido",
+      const conclusao: Conclusao = {
         sessaoId: concluida.id,
         diaLocal: concluida.diaLocal,
         tipoSessao: concluida.tipo,
         resumo,
         origem: "ao-vivo",
-      });
+      };
+      atualizarEstado({ tipo: "concluido", ...conclusao });
+
+      if (concluida.tipo === "FOCUS" && configCarregadaRef.current?.iniciarPausaAuto === true) {
+        void iniciarDescansoAutomaticoRef.current(conclusao);
+      }
     } catch (erro: unknown) {
       if (!mountedRef.current || epoch !== epochRef.current || controller.signal.aborted) return;
 
@@ -554,12 +568,16 @@ export function useActiveSession(): UseActiveSessionResult {
       .then((dados) => {
         if (!mountedRef.current || configController.signal.aborted) return;
         usuarioIdRef.current = dados.usuarioId;
-        configCarregadaRef.current = { somHabilitado: dados.somHabilitado };
+        configCarregadaRef.current = {
+          somHabilitado: dados.somHabilitado,
+          iniciarPausaAuto: dados.iniciarPausaAuto,
+        };
         setConfiguracoes((atual) => ({
           usuarioId: dados.usuarioId,
           focoEmSegundos: dados.focoEmSegundos > 0 ? dados.focoEmSegundos : atual.focoEmSegundos,
           pausaEmSegundos: dados.pausaEmSegundos > 0 ? dados.pausaEmSegundos : atual.pausaEmSegundos,
           somHabilitado: dados.somHabilitado,
+          iniciarPausaAuto: dados.iniciarPausaAuto,
         }));
 
         const atual = estadoRef.current;
@@ -650,7 +668,13 @@ export function useActiveSession(): UseActiveSessionResult {
     return () => clearInterval(id);
   }, [concluirSessao, estado]);
 
-  const iniciar = useCallback(async (tipo: "FOCUS" | "SHORT_BREAK") => {
+  const prepararAudioSeHabilitado = useCallback(() => {
+    if (deveTocarAlerta(configCarregadaRef.current)) {
+      prepararAudio();
+    }
+  }, []);
+
+  const iniciar = useCallback(async (tipo: "FOCUS" | "SHORT_BREAK", recompensaAnterior: Conclusao | null = null) => {
     if (!mountedRef.current || emVooRef.current) return;
 
     limparRetry();
@@ -674,6 +698,9 @@ export function useActiveSession(): UseActiveSessionResult {
       tentativas409Ref.current = 0;
       conclusaoEnviadaParaIdRef.current = null;
       definirEmVoo(false);
+      setRecompensaDuranteDescanso(
+        recompensaAnterior !== null ? { ...recompensaAnterior, descansoSessaoId: sessao.id } : null,
+      );
       atualizarEstado({ tipo: "ativo", ancora: criarAncora(sessao, agora) });
       capturarSnapshotEmSegundoPlano(sessao.id, false);
     } catch (erro: unknown) {
@@ -701,8 +728,18 @@ export function useActiveSession(): UseActiveSessionResult {
     }
   }, [atualizarEstado, capturarSnapshotEmSegundoPlano, definirEmVoo, definirSemConexao, limparRetry, sincronizar]);
 
-  const iniciarFoco = useCallback(() => iniciar("FOCUS"), [iniciar]);
-  const iniciarDescanso = useCallback(() => iniciar("SHORT_BREAK"), [iniciar]);
+  useEffect(() => {
+    iniciarDescansoAutomaticoRef.current = (conclusao) => iniciar("SHORT_BREAK", conclusao);
+  }, [iniciar]);
+
+  const iniciarFoco = useCallback(() => {
+    prepararAudioSeHabilitado();
+    return iniciar("FOCUS");
+  }, [iniciar, prepararAudioSeHabilitado]);
+  const iniciarDescanso = useCallback(() => {
+    prepararAudioSeHabilitado();
+    return iniciar("SHORT_BREAK");
+  }, [iniciar, prepararAudioSeHabilitado]);
 
   const pausar = useCallback(async () => {
     if (!mountedRef.current || emVooRef.current) return;
@@ -762,6 +799,7 @@ export function useActiveSession(): UseActiveSessionResult {
     if (!mountedRef.current || emVooRef.current) return;
     const atual = estadoRef.current;
     if (atual.tipo !== "ativo" || atual.ancora.sessao.status !== "PAUSED") return;
+    prepararAudioSeHabilitado();
 
     limparRetry();
     syncControllerRef.current?.abort();
@@ -817,7 +855,7 @@ export function useActiveSession(): UseActiveSessionResult {
         mutationControllerRef.current = null;
       }
     }
-  }, [atualizarEstado, definirEmVoo, definirSemConexao, limparRegistroAtivo, limparRetry, sincronizar]);
+  }, [atualizarEstado, definirEmVoo, definirSemConexao, limparRegistroAtivo, limparRetry, prepararAudioSeHabilitado, sincronizar]);
 
   const resetar = useCallback(async () => {
     if (!mountedRef.current || emVooRef.current) return;
@@ -886,6 +924,10 @@ export function useActiveSession(): UseActiveSessionResult {
     setAviso(null);
   }, []);
 
+  const dispensarRecompensa = useCallback(() => {
+    setRecompensaDuranteDescanso(null);
+  }, []);
+
   return {
     estado,
     agoraMs,
@@ -894,6 +936,7 @@ export function useActiveSession(): UseActiveSessionResult {
     semConexao,
     aviso,
     versaoResumo,
+    recompensaDuranteDescanso,
     iniciarFoco,
     iniciarDescanso,
     pausar,
@@ -903,5 +946,6 @@ export function useActiveSession(): UseActiveSessionResult {
     tentarNovamente,
     tentarConcluirAgora,
     limparAviso,
+    dispensarRecompensa,
   };
 }
