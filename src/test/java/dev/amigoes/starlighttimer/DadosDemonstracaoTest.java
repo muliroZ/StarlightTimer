@@ -70,21 +70,28 @@ class DadosDemonstracaoTest extends AbstractIntegrationTest {
         assertThat(progressoNovata.insignias()).noneMatch(ProgressaoResponse.Insignia::desbloqueada);
 
         var progressoRegular = progressao(regular);
-        assertThat(progressoRegular.estrelasForjadas()).isEqualTo(56);
-        assertThat(progressoRegular.orbitAtual()).isEqualTo(2);
-        assertThat(progressoRegular.xpTotal()).isEqualTo(1850);
-        assertThat(progressoRegular.constelacoes()).noneMatch(ProgressaoResponse.Constelacao::desbloqueada);
+        assertThat(progressoRegular.estrelasForjadas()).isEqualTo(60);
+        assertThat(progressoRegular.orbitAtual()).isEqualTo(6);
+        assertThat(progressoRegular.xpTotal()).isEqualTo(2350);
+        assertThat(progressoRegular.nivel()).isEqualTo(13);
+        assertThat(progressoRegular.insignias()).filteredOn(ProgressaoResponse.Insignia::desbloqueada)
+                .extracting(ProgressaoResponse.Insignia::codigo)
+                .contains("BADGE_MERIDIAN", "BADGE_FIRST_ORBIT", "BADGE_COOLING_NEBULA")
+                .doesNotContain("BADGE_STEADY_ORBIT", "BADGE_CELESTIAL_SCRIBE");
+        assertThat(progressoRegular.constelacoes()).filteredOn(ProgressaoResponse.Constelacao::desbloqueada)
+                .extracting(ProgressaoResponse.Constelacao::codigo)
+                .containsExactly("THE_FIRST_FIRMAMENT");
 
         var progressoVeterana = progressao(veterana);
-        assertThat(progressoVeterana.estrelasForjadas()).isEqualTo(60);
-        assertThat(progressoVeterana.orbitAtual()).isEqualTo(30);
-        assertThat(progressoVeterana.xpTotal()).isEqualTo(3400);
-        assertThat(progressoVeterana.insignias()).filteredOn(ProgressaoResponse.Insignia::desbloqueada)
+        assertThat(progressoVeterana.estrelasForjadas()).isEqualTo(255);
+        assertThat(progressoVeterana.orbitAtual()).isEqualTo(62);
+        assertThat(progressoVeterana.xpTotal()).isEqualTo(13850);
+        assertThat(progressoVeterana.nivel()).isEqualTo(32);
+        assertThat(progressoVeterana.patente().codigo()).isEqualTo("CELESTIAL_WARDEN");
+        assertThat(progressoVeterana.insignias()).filteredOn(insignia -> !insignia.desbloqueada())
                 .extracting(ProgressaoResponse.Insignia::codigo)
-                .contains("BADGE_COOLING_NEBULA", "BADGE_UNBROKEN_ORBIT");
-        assertThat(progressoVeterana.constelacoes()).filteredOn(ProgressaoResponse.Constelacao::desbloqueada)
-                .extracting(ProgressaoResponse.Constelacao::codigo)
-                .containsExactlyInAnyOrder("THE_FIRST_FIRMAMENT", "THE_ETERNAL_COMPASS");
+                .containsExactlyInAnyOrder("BADGE_A_THOUSAND_SUNS", "BADGE_EVENT_HORIZON", "BADGE_STELLAR_LEGACY");
+        assertThat(progressoVeterana.constelacoes()).allMatch(ProgressaoResponse.Constelacao::desbloqueada);
 
         for (String email : List.of(NOVATA, REGULAR, VETERANA)) {
             UUID id = idDaConta(email);
