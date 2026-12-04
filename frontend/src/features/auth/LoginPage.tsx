@@ -76,6 +76,7 @@ export default function LoginPage() {
           </button>
         </form>
         <p className="auth-alternate">Ainda não tem conta? <Link to="/cadastro">Criar conta</Link></p>
+        <p className="auth-alternate">Quer conhecer antes? <Link to="/previa">Ver a prévia do app</Link></p>
       </section>
     </div>
   );
