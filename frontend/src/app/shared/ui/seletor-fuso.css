@@ -1,0 +1,33 @@
+.seletor-fuso {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.58rem 1rem;
+  border: 1px solid var(--slt-border);
+  border-radius: var(--slt-radius-pill);
+  background: var(--slt-control);
+  color: var(--slt-text);
+  color-scheme: dark;
+  font: inherit;
+  cursor: pointer;
+}
+
+.seletor-fuso:focus,
+.seletor-fuso:hover {
+  background: var(--slt-control-hi);
+}
+
+.seletor-fuso:focus-visible {
+  outline: 2px solid var(--slt-link);
+  outline-offset: 3px;
+}
+
+.seletor-fuso[aria-invalid="true"] {
+  border-color: var(--slt-stage-red-giant);
+}
+
+.seletor-fuso optgroup,
+.seletor-fuso option {
+  background: var(--slt-deep-1);
+  color: var(--slt-text);
+}

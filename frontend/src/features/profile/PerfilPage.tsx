@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { ApiError } from "../../app/shared/api/client";
+import SeletorFuso from "../../app/shared/ui/SeletorFuso";
 import { defaultTimeZone } from "../auth/validation";
 import {
   BREAK_MAX_MINUTES,
@@ -18,8 +19,6 @@ import { definirPerfil } from "./perfilStore";
 import { fetchConfiguracoes, fetchPerfil, updateConfiguracoes, updateFusoHorario } from "./profileApi";
 import type { PerfilResponse } from "./profileApi";
 import "./perfil-page.css";
-
-const timeZones = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
 
 export default function PerfilPage() {
   const [perfil, setPerfil] = useState<PerfilResponse | null>(null);
@@ -278,17 +277,15 @@ export default function PerfilPage() {
             <legend className="profile-section-title">Fuso Horário</legend>
 
             <div className="auth-field">
-              <label htmlFor="config-fuso">Fuso horário (IANA)</label>
+              <label htmlFor="config-fuso">Fuso horário</label>
               <div className="timezone-row">
-                <input
+                <SeletorFuso
                   id="config-fuso"
                   name="fusoHorario"
-                  list={timeZones.length > 0 ? "perfil-timezones" : undefined}
-                  value={fusoHorario}
-                  maxLength={40}
-                  aria-invalid={Boolean(fieldErrors.fusoHorario)}
-                  aria-describedby="config-fuso-d7-aviso"
-                  onChange={(event) => setFusoHorario(event.target.value)}
+                  valor={fusoHorario}
+                  invalido={Boolean(fieldErrors.fusoHorario)}
+                  descritoPor="config-fuso-d7-aviso"
+                  onChange={setFusoHorario}
                 />
                 <button
                   type="button"
@@ -298,13 +295,6 @@ export default function PerfilPage() {
                   Usar fuso atual
                 </button>
               </div>
-              {timeZones.length > 0 && (
-                <datalist id="perfil-timezones">
-                  {timeZones.map((zone) => (
-                    <option key={zone} value={zone} />
-                  ))}
-                </datalist>
-              )}
               {fieldErrors.fusoHorario && <p className="auth-error">{fieldErrors.fusoHorario}</p>}
             </div>
 
